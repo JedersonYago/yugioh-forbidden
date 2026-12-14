@@ -32,7 +32,69 @@ const UI = {
       status.innerText = "Nenhum save encontrado. Inicie um Novo Jogo.";
       btnCont.disabled = true;
     }
+
+    this.vincularCliquesZonasAuxiliares();
     this.iniciarMotorVisualCanvas();
+  },
+
+  vincularCliquesZonasAuxiliares() {
+    const pGY = document.getElementById("player-gy");
+    const eGY = document.getElementById("enemy-gy");
+    const pDeck = document.getElementById("player-deck-box");
+
+    if (pGY) {
+      pGY.style.cursor = "pointer";
+      pGY.onclick = () => this.abrirVisualizadorZona("SEU CEMITÉRIO (GY)", DuelEngine.players[0].graveyard);
+    }
+    if (eGY) {
+      eGY.style.cursor = "pointer";
+      eGY.onclick = () => this.abrirVisualizadorZona("CEMITÉRIO DO ADVERSÁRIO (GY)", DuelEngine.players[1].graveyard);
+    }
+    if (pDeck) {
+      pDeck.style.cursor = "pointer";
+      pDeck.onclick = () => this.abrirVisualizadorZona("SEU DECK PRINCIPAL", DuelEngine.players[0].mainDeck);
+    }
+  },
+
+  abrirVisualizadorZona(titulo, listaCartas, onSelectCallback = null) {
+    const modal = document.getElementById("zone-viewer-modal");
+    const titleEl = document.getElementById("zone-viewer-title");
+    const subEl = document.getElementById("zone-viewer-subtitle");
+    const listEl = document.getElementById("zone-viewer-list");
+    const closeBtn = document.getElementById("zone-viewer-close-btn");
+
+    titleEl.innerText = `${titulo} (${listaCartas.length})`;
+    subEl.innerText = onSelectCallback
+      ? "Selecione um card para ativar o efeito!"
+      : "Passe o cursor ou clique em um card para visualizar no Analisador";
+
+    listEl.innerHTML = "";
+    if (listaCartas.length === 0) {
+      listEl.innerHTML = `<p style="color:#8ba3c7; padding:20px;">Nenhum card nesta zona no momento.</p>`;
+    } else {
+      listaCartas.forEach(c => {
+        c.sincronizarImagem();
+        const cardEl = this.criarElementoCarta(c, false, false);
+        cardEl.style.width = "88px";
+        cardEl.style.height = "118px";
+        cardEl.onmouseenter = () => this.inspecionarCarta(c);
+        cardEl.onclick = () => {
+          this.inspecionarCarta(c);
+          if (onSelectCallback) {
+            this.fecharVisualizadorZona();
+            onSelectCallback(c);
+          }
+        };
+        listEl.appendChild(cardEl);
+      });
+    }
+
+    closeBtn.style.display = onSelectCallback ? "none" : "inline-block";
+    modal.classList.remove("hidden");
+  },
+
+  fecharVisualizadorZona() {
+    document.getElementById("zone-viewer-modal").classList.add("hidden");
   },
 
   alternarAudio() {
@@ -93,7 +155,6 @@ const UI = {
     this.historyLogs = [];
     this.resetarSelecoes();
     this.abrirTela("screen-duel");
-    this.registrarLog(tagMode ? "Tag Duel 2v2 iniciado!" : "Duelo 1v1 iniciado!");
     this.renderizar(true);
   },
 
@@ -115,9 +176,10 @@ const UI = {
   },
 
   registrarLog(mensagem) {
-    document.getElementById("duel-log").innerText = mensagem;
+    const logBanner = document.getElementById("duel-log");
+    if (logBanner) logBanner.innerText = mensagem;
     this.historyLogs.unshift(mensagem);
-    if (this.historyLogs.length > 18) this.historyLogs.pop();
+    if (this.historyLogs.length > 25) this.historyLogs.pop();
 
     const histEl = document.getElementById("battle-history");
     if (histEl) {
@@ -233,6 +295,7 @@ const UI = {
   },
 
   renderizarArteCarta(card) {
+    card.sincronizarImagem();
     if (card.imageCropped) {
       return `<img src="${card.imageCropped}" alt="${card.name}" class="card-art-img" loading="lazy">`;
     }
@@ -272,7 +335,7 @@ const UI = {
     meta.innerHTML = `
       <span class="tag-badge">${card.attribute}</span>
       <span class="tag-badge">${card.race}</span>
-      ${card.archetype ? `<span class="tag-badge">${card.archetype}</span>` : ""}
+      <span class="tag-badge">ZONA: ${card.zone}</span>
     `;
 
     desc.innerText = card.desc;
@@ -282,7 +345,7 @@ const UI = {
     if (DuelEngine.currentPlayer !== 0 || DuelEngine.duelOver) return;
     DuelEngine.currentPhase = fase;
     this.resetarSelecoes();
-    this.registrarLog(`Fase alterada para ${fase}.`);
+    DuelLogger.log(`Fase alterada para ${fase}.`);
     this.renderizar();
   },
 
@@ -310,7 +373,6 @@ const UI = {
           setTimeout(avancarTurnosIA, 950);
         });
       } else if (!DuelEngine.duelOver) {
-        this.registrarLog("Sua vez! Você comprou 1 card.");
         this.renderizar();
       }
     };
@@ -331,6 +393,7 @@ const UI = {
 
     document.getElementById("turn-indicator").innerText = `TURNO ${DuelEngine.turnCount} • ${activePlayer.name.toUpperCase()}`;
 
+    // Atualiza contadores em tempo real de todas as zonas
     document.getElementById("player-deck-count").innerText = p0.mainDeck.length;
     document.getElementById("enemy-deck-count").innerText = p1.mainDeck.length;
     document.getElementById("player-gy").querySelector(".zone-count").innerText = p0.graveyard.length;
@@ -425,12 +488,12 @@ const UI = {
           setDiv.className = "card-set-horizontal";
           if (isPlayer && idx === this.lastSummonedSlot) setDiv.classList.add("anim-summon");
           slot.appendChild(setDiv);
-          if (isPlayer) slot.onmouseenter = () => this.inspecionarCarta(m.card);
+          if (isPlayer) slot.onmouseenter = () => this.inspecionarCarta(m);
         } else {
-          const cardEl = this.criarElementoCarta(m.card, isPlayer && this.selectedAttackerSlot === idx, m.position === "ATK");
+          const cardEl = this.criarElementoCarta(m, isPlayer && this.selectedAttackerSlot === idx, m.position === "ATK");
           if (m.position === "DEF") cardEl.classList.add("in-defense-horizontal");
           if (isPlayer && idx === this.lastSummonedSlot) cardEl.classList.add("anim-summon");
-          cardEl.onmouseenter = () => this.inspecionarCarta(m.card);
+          cardEl.onmouseenter = () => this.inspecionarCarta(m);
           slot.appendChild(cardEl);
         }
       }
@@ -443,12 +506,19 @@ const UI = {
   renderizarZonasST(elId, zones, isPlayer) {
     const row = document.getElementById(elId);
     row.innerHTML = "";
-    zones.forEach(st => {
+    zones.forEach((st, idx) => {
       const slot = document.createElement("div");
       slot.className = "slot";
       if (st) {
         slot.innerHTML = `<div class="card-back" style="width:62px; height:84px;"></div>`;
-        if (isPlayer) slot.onmouseenter = () => this.inspecionarCarta(st.card);
+        if (isPlayer) {
+          slot.onmouseenter = () => this.inspecionarCarta(st);
+          slot.onclick = () => {
+            if (st.subtype === "QUICK_PLAY" && DuelEngine.currentPlayer === 0) {
+              this.ativarCardComSelecaoAlvo(st);
+            }
+          };
+        }
       }
       row.appendChild(slot);
     });
@@ -477,7 +547,7 @@ const UI = {
     }
 
     if (this.selectedHandIdx === null) {
-      prompt.innerText = "Selecione um card da mão ou clique em um monstro seu no campo para mudar posição.";
+      prompt.innerText = "Selecione um card da mão ou clique em GY / Deck / Monstro em campo.";
       return;
     }
 
@@ -496,19 +566,16 @@ const UI = {
   },
 
   prepararInvocacao(modo, req) {
-    const monstersCount = DuelEngine.players[0].monsterZones.filter(m => m !== null).length;
-    if (DuelEngine.players[0].normalSummonUsed) {
-      this.registrarLog("Você já realizou sua Invocação Normal neste turno!");
-      return;
-    }
-    if (monstersCount < req) {
-      this.registrarLog(`Requer ${req} monstro(s) no campo para oferecer como Tributo!`);
+    const c = DuelEngine.players[0].hand[this.selectedHandIdx];
+    const check = RuleEngine.canNormalSummon(0, c);
+    if (!check.ok) {
+      DuelLogger.log(check.reason);
       return;
     }
     this.pendingMode = modo;
     this.requiredTributes = req;
     this.selectedTributes = [];
-    this.registrarLog(req > 0
+    DuelLogger.log(req > 0
       ? `Selecione ${req} monstro(s) no seu campo para sacrificar.`
       : "Escolha uma zona iluminada no seu campo para invocar.");
     this.renderizar();
@@ -544,6 +611,7 @@ const UI = {
       return;
     }
 
+    // Se não está invocando, clicar no monstro em campo muda sua posição (ATK <-> DEF / Flip)
     if (!this.pendingMode) {
       const m = DuelEngine.players[0].monsterZones[slotIdx];
       if (m) {
@@ -560,7 +628,7 @@ const UI = {
     if (this.selectedTributes.length < this.requiredTributes) {
       if (zones[slotIdx] && !this.selectedTributes.includes(slotIdx)) {
         this.selectedTributes.push(slotIdx);
-        this.registrarLog(`Tributo ${this.selectedTributes.length}/${this.requiredTributes} selecionado.`);
+        DuelLogger.log(`Tributo ${this.selectedTributes.length}/${this.requiredTributes} selecionado.`);
         this.renderizar();
       }
       return;
@@ -570,6 +638,28 @@ const UI = {
 
     const cardInvocada = DuelEngine.players[0].hand[this.selectedHandIdx];
     const eraTributo = this.requiredTributes > 0;
+    const eff = cardInvocada.effects[0];
+
+    // Se o monstro tem efeito desencadeado de invocar do GY (ex: Sincronizador Sucata) e há alvos no GY
+    if (this.pendingMode === "ATK" && eff && eff.targetType === "GY_MONSTER_LV3_OR_LESS") {
+      const validTargets = DuelEngine.players[0].graveyard.filter(c => c.type === "MONSTER" && c.level <= 3);
+      if (validTargets.length > 0) {
+        const handIdx = this.selectedHandIdx;
+        const mode = this.pendingMode;
+        const tribs = [...this.selectedTributes];
+        this.abrirVisualizadorZona("ESCOLHA 1 MONSTRO NV.3 OU MENOS NO GY", validTargets, (chosenGYCard) => {
+          const res = DuelEngine.normalSummon(0, handIdx, slotIdx, mode, tribs, chosenGYCard);
+          if (res.ok) {
+            this.lastSummonedSlot = slotIdx;
+            SoundFX.playSummon(eraTributo);
+          }
+          this.resetarSelecoes();
+          this.renderizar();
+        });
+        return;
+      }
+    }
+
     const res = DuelEngine.normalSummon(0, this.selectedHandIdx, slotIdx, this.pendingMode, this.selectedTributes);
 
     if (res.ok) {
@@ -599,7 +689,7 @@ const UI = {
       setTimeout(() => {
         const res = DuelEngine.declareAttack(0, atkSlot, slotIdx);
         this.registrarLog(res.msg);
-        if (res.msg.includes("CORRENTE")) {
+        if (res.trapActivated) {
           SoundFX.playSpellTrap();
           this.dispararCinematica("ARMADILHA ATIVADA!", "TRAP");
         }
@@ -612,7 +702,54 @@ const UI = {
 
   usarMagiaArmadilha() {
     const card = DuelEngine.players[0].hand[this.selectedHandIdx];
-    const res = DuelEngine.activateSpellOrSetTrap(0, this.selectedHandIdx);
+    this.ativarCardComSelecaoAlvo(card);
+  },
+
+  ativarCardComSelecaoAlvo(card) {
+    const check = RuleEngine.canActivateSpellOrTrap(0, card, card.zone);
+    if (!check.ok) {
+      DuelLogger.log(check.reason);
+      return;
+    }
+
+    const eff = card.effects[0];
+    // Se precisa selecionar monstro no Cemitério (ex: Reviver Monstro)
+    if (card.type === "SPELL" && eff && eff.targetType === "ANY_GY_MONSTER") {
+      const gyMonsters = [
+        ...DuelEngine.players[0].graveyard.filter(c => c.type === "MONSTER"),
+        ...DuelEngine.players[1].graveyard.filter(c => c.type === "MONSTER")
+      ];
+      this.abrirVisualizadorZona("ESCOLHA 1 MONSTRO NO CEMITÉRIO PARA REVIVER", gyMonsters, (targetMonster) => {
+        const res = DuelEngine.activateOrSetST(0, card, targetMonster);
+        if (res.ok) {
+          SoundFX.playSpellTrap();
+          this.dispararCinematica(`MAGIA ATIVADA: ${card.name.toUpperCase()}`, "SPELL");
+        }
+        this.resetarSelecoes();
+        this.renderizar();
+      });
+      return;
+    }
+
+    // Se precisa selecionar Magia/Armadilha no campo (ex: Tufão Espacial Místico)
+    if (card.type === "SPELL" && eff && eff.targetType === "FIELD_ST") {
+      const fieldSTs = [
+        ...DuelEngine.players[1].stZones.filter(z => z !== null),
+        ...DuelEngine.players[0].stZones.filter(z => z && z.uid !== card.uid)
+      ];
+      this.abrirVisualizadorZona("ESCOLHA 1 MAGIA/ARMADILHA NO CAMPO PARA DESTRUIR", fieldSTs, (targetST) => {
+        const res = DuelEngine.activateOrSetST(0, card, targetST);
+        if (res.ok) {
+          SoundFX.playSpellTrap();
+          this.dispararCinematica(`MAGIA ATIVADA: ${card.name.toUpperCase()}`, "SPELL");
+        }
+        this.resetarSelecoes();
+        this.renderizar();
+      });
+      return;
+    }
+
+    const res = DuelEngine.activateOrSetST(0, card);
     if (res.ok) {
       SoundFX.playSpellTrap();
       if (card.type === "SPELL") {

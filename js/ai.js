@@ -2,9 +2,21 @@ const DuelAI = {
   executarTurnoIA(playerId, onComplete) {
     const p = DuelEngine.players[playerId];
     const fieldOwner = DuelEngine.players[DuelEngine.getTeamLeader(playerId)];
+    const enemyField = DuelEngine.players[1 - DuelEngine.getTeamLeader(playerId)];
     let logs = [`Turno de ${p.name}:`];
 
-    // 1. Invoca o monstro mais forte de Nível <= 4 disponível na mão
+    // 1. Se o oponente tem monstros fortes e a IA tem Buraco Negro ou Reviver Monstro
+    const monsterRebornIdx = p.hand.findIndex(c => c.id === "SPELL_002");
+    if (monsterRebornIdx !== -1 && fieldOwner.monsterZones.some(z => z === null)) {
+      const allGYMonsters = [...fieldOwner.graveyard, ...enemyField.graveyard].filter(c => c.type === "MONSTER");
+      if (allGYMonsters.length > 0) {
+        allGYMonsters.sort((a, b) => b.atk - a.atk);
+        const res = DuelEngine.activateOrSetST(playerId, p.hand[monsterRebornIdx], allGYMonsters[0]);
+        if (res.ok) logs.push(res.msg);
+      }
+    }
+
+    // 2. Invocação Normal (prioriza tributar se tiver monstro nível 6+ na mão e vantagem)
     let bestIdx = -1;
     let bestAtk = -1;
     p.hand.forEach((c, idx) => {
@@ -22,21 +34,36 @@ const DuelAI = {
       }
     }
 
-    // 2. Baixa uma Armadilha se tiver na mão
-    const trapIdx = p.hand.findIndex(c => c.type === "TRAP");
-    if (trapIdx !== -1) {
-      const resTrap = DuelEngine.activateSpellOrSetTrap(playerId, trapIdx);
+    // 3. Baixa Armadilhas disponíveis na mão
+    const trapCard = p.hand.find(c => c.type === "TRAP");
+    if (trapCard) {
+      const resTrap = DuelEngine.activateOrSetST(playerId, trapCard);
       if (resTrap.ok) logs.push(resTrap.msg);
     }
 
-    // 3. Battle Phase (a partir do turno 2)
+    // 4. Battle Phase (a partir do turno 2)
     if (DuelEngine.turnCount > 1) {
-      const enemyField = DuelEngine.players[1 - DuelEngine.getTeamLeader(playerId)];
       fieldOwner.monsterZones.forEach((m, slotIdx) => {
         if (m && m.position === "ATK" && !m.attacked && !DuelEngine.duelOver) {
-          const targetIdx = enemyField.monsterZones.findIndex(em => em !== null);
-          const atkRes = DuelEngine.declareAttack(playerId, slotIdx, targetIdx);
-          if (atkRes.ok) logs.push(atkRes.msg);
+          // Escolhe alvo mais fraco que o atacante
+          let bestTargetIdx = -1;
+          let lowestVal = 99999;
+
+          enemyField.monsterZones.forEach((em, eIdx) => {
+            if (em) {
+              const val = em.faceDown ? 1500 : (em.position === "ATK" ? em.atk : em.def);
+              if (m.atk > val && val < lowestVal) {
+                lowestVal = val;
+                bestTargetIdx = eIdx;
+              }
+            }
+          });
+
+          const hasAnyEnemy = enemyField.monsterZones.some(em => em !== null);
+          if (!hasAnyEnemy || bestTargetIdx !== -1) {
+            const atkRes = DuelEngine.declareAttack(playerId, slotIdx, bestTargetIdx === -1 ? 0 : bestTargetIdx);
+            if (atkRes.ok) logs.push(atkRes.msg);
+          }
         }
       });
     }

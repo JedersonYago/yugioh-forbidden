@@ -1,7 +1,7 @@
 const CARDS_DB = {
   MON_001: {
     id: "MON_001",
-    konamiId: 21844576, // Herói Elemental Avian
+    konamiId: 21844576,
     name: "Herói Elemental Avian",
     type: "MONSTER",
     subtype: "NORMAL",
@@ -11,11 +11,12 @@ const CARDS_DB = {
     atk: 1000,
     def: 1000,
     archetype: "Herói Elemental",
-    desc: "Um HERÓI Elemental alado que gira pelos céus e manipula o vento."
+    desc: "Um HERÓI Elemental alado que gira pelos céus e manipula o vento.",
+    effects: []
   },
   MON_002: {
     id: "MON_002",
-    konamiId: 84327329, // Herói Elemental Clayman
+    konamiId: 84327329,
     name: "Herói Elemental Clayman",
     type: "MONSTER",
     subtype: "EFFECT",
@@ -25,27 +26,36 @@ const CARDS_DB = {
     atk: 800,
     def: 2000,
     archetype: "Herói Elemental",
-    desc: "[Efeito] Quando este card é Invocado por Invocação-Normal em Ataque: compre 1 card.",
-    effect: { trigger: "ON_NORMAL_SUMMON", speed: 1, action: "DRAW", value: 1 }
+    desc: "Quando este card é Invocado por Invocação-Normal em Ataque: compre 1 card.",
+    effects: [
+      {
+        trigger: "ON_NORMAL_SUMMON",
+        speed: 1,
+        optional: true,
+        targetType: "NONE",
+        action: "DRAW",
+        value: 1
+      }
+    ]
   },
   MON_003: {
     id: "MON_003",
-    konamiId: 89631139, // Dragão Branco de Olhos Azuis
+    konamiId: 89631139,
     name: "Dragão Branco de Olhos Azuis",
     type: "MONSTER",
-    subtype: "EFFECT",
+    subtype: "NORMAL",
     attribute: "LUZ",
     race: "Dragão",
     level: 8,
     atk: 3000,
     def: 2500,
     archetype: "Olhos Azuis",
-    desc: "Requer 2 Tributos. Ao ser Invocado por Invocação-Normal: destrua 1 monstro do oponente.",
-    effect: { trigger: "ON_NORMAL_SUMMON", speed: 1, action: "DESTROY_ENEMY_MONSTER", value: 1 }
+    desc: "Este dragão lendário é uma poderosa máquina de destruição. Praticamente invencível, muito poucos enfrentaram esta magnífica criatura e viveram para contar a história.",
+    effects: []
   },
   MON_004: {
     id: "MON_004",
-    konamiId: 63977008, // Sincronizador Sucata (Junk Synchron)
+    konamiId: 63977008,
     name: "Sincronizador Sucata",
     type: "MONSTER",
     subtype: "TUNER",
@@ -55,11 +65,21 @@ const CARDS_DB = {
     atk: 1300,
     def: 500,
     archetype: "Sincronizador",
-    desc: "[Regulador] Usado junto com monstros não-Reguladores para realizar Invocações-Sincro."
+    desc: "[Regulador] Quando este card for Invocado por Invocação-Normal: você pode escolher 1 monstro de Nível 3 ou menos no seu Cemitério; Invoque-o por Invocação-Especial em Posição de Defesa.",
+    effects: [
+      {
+        trigger: "ON_NORMAL_SUMMON",
+        speed: 1,
+        optional: true,
+        targetType: "GY_MONSTER_LV3_OR_LESS",
+        action: "SPECIAL_SUMMON_FROM_GY",
+        position: "DEF"
+      }
+    ]
   },
   MON_005: {
     id: "MON_005",
-    konamiId: 70781052, // Caveira Invocada
+    konamiId: 70781052,
     name: "Caveira Invocada",
     type: "MONSTER",
     subtype: "NORMAL",
@@ -69,11 +89,12 @@ const CARDS_DB = {
     atk: 2500,
     def: 1200,
     archetype: "Arquidemônio",
-    desc: "Requer 1 Tributo. Um demônio com poderes das trevas para confundir os inimigos."
+    desc: "Um demônio com poderes das trevas para confundir os inimigos. Entre os monstros do tipo Demônio, é dos mais fortes.",
+    effects: []
   },
   MON_006: {
     id: "MON_006",
-    konamiId: 46986414, // Mago Negro
+    konamiId: 46986414,
     name: "Mago Negro",
     type: "MONSTER",
     subtype: "NORMAL",
@@ -83,11 +104,12 @@ const CARDS_DB = {
     atk: 2500,
     def: 2100,
     archetype: "Mago Negro",
-    desc: "Requer 2 Tributos. O mago definitivo em termos de ataque e defesa."
+    desc: "O mago definitivo em termos de ataque e defesa.",
+    effects: []
   },
   EXTRA_001: {
     id: "EXTRA_001",
-    konamiId: 73580471, // Dragão da Rosa Negra (Black Rose Dragon - Nível 7 Sincro)
+    konamiId: 73580471,
     name: "Dragão da Rosa Negra",
     type: "MONSTER",
     subtype: "SYNCHRO",
@@ -97,12 +119,20 @@ const CARDS_DB = {
     atk: 2400,
     def: 1800,
     archetype: "Dragão Rosa",
-    desc: "1 Regulador (Nível 3) + 1 não-Regulador (Nível 4). Ao ser Invocado: ganhe 1000 LP.",
-    effect: { trigger: "ON_SYNCHRO_SUMMON", speed: 1, action: "GAIN_LP", value: 1000 }
+    desc: "1 Regulador + 1 ou mais monstros não-Reguladores. Quando este card for Invocado por Invocação-Sincro: você pode destruir todos os cards no campo.",
+    effects: [
+      {
+        trigger: "ON_SYNCHRO_SUMMON",
+        speed: 1,
+        optional: true,
+        targetType: "NONE",
+        action: "DESTROY_ALL_FIELD"
+      }
+    ]
   },
   EXTRA_002: {
     id: "EXTRA_002",
-    konamiId: 44508094, // Dragão Poeira Estelar (Stardust Dragon - Nível 8 Sincro)
+    konamiId: 44508094,
     name: "Dragão Poeira Estelar",
     type: "MONSTER",
     subtype: "SYNCHRO",
@@ -112,12 +142,21 @@ const CARDS_DB = {
     atk: 2500,
     def: 2000,
     archetype: "Poeira Estelar",
-    desc: "1 Regulador + 1 ou mais monstros não-Reguladores. Ao ser Invocado: ganhe 1500 LP.",
-    effect: { trigger: "ON_SYNCHRO_SUMMON", speed: 1, action: "GAIN_LP", value: 1500 }
+    desc: "1 Regulador + 1 ou mais monstros não-Reguladores. Uma vez por turno: você pode ganhar 1000 LP.",
+    effects: [
+      {
+        trigger: "IGNITION",
+        speed: 1,
+        optional: true,
+        targetType: "NONE",
+        action: "GAIN_LP",
+        value: 1000
+      }
+    ]
   },
   SPELL_001: {
     id: "SPELL_001",
-    konamiId: 53129443, // Buraco Negro (Dark Hole)
+    konamiId: 53129443,
     name: "Buraco Negro",
     type: "SPELL",
     subtype: "NORMAL",
@@ -127,12 +166,64 @@ const CARDS_DB = {
     atk: 0,
     def: 0,
     archetype: "Universal",
-    desc: "Destrua 1 monstro que seu oponente controla.",
-    effect: { trigger: "ACTIVATE", speed: 1, action: "DESTROY_ENEMY_MONSTER", value: 1 }
+    desc: "Destrua todos os monstros no campo.",
+    effects: [
+      {
+        trigger: "ACTIVATE",
+        speed: 1,
+        targetType: "NONE",
+        action: "DESTROY_ALL_MONSTERS"
+      }
+    ]
+  },
+  SPELL_002: {
+    id: "SPELL_002",
+    konamiId: 83764718,
+    name: "Reviver Monstro",
+    type: "SPELL",
+    subtype: "NORMAL",
+    attribute: "MAGIA",
+    race: "Normal",
+    level: 0,
+    atk: 0,
+    def: 0,
+    archetype: "Universal",
+    desc: "Escolha 1 monstro em qualquer Cemitério; Invoque-o por Invocação-Especial.",
+    effects: [
+      {
+        trigger: "ACTIVATE",
+        speed: 1,
+        targetType: "ANY_GY_MONSTER",
+        action: "SPECIAL_SUMMON_FROM_GY",
+        position: "ATK"
+      }
+    ]
+  },
+  SPELL_003: {
+    id: "SPELL_003",
+    konamiId: 5318639,
+    name: "Tufão Espacial Místico",
+    type: "SPELL",
+    subtype: "QUICK_PLAY",
+    attribute: "MAGIA",
+    race: "Rápida",
+    level: 0,
+    atk: 0,
+    def: 0,
+    archetype: "Universal",
+    desc: "Escolha 1 Magia/Armadilha no campo; destrua o alvo.",
+    effects: [
+      {
+        trigger: "ACTIVATE",
+        speed: 2,
+        targetType: "FIELD_ST",
+        action: "DESTROY_TARGET_ST"
+      }
+    ]
   },
   TRAP_001: {
     id: "TRAP_001",
-    konamiId: 44095762, // Força Espelho (Mirror Force)
+    konamiId: 44095762,
     name: "Força Espelho",
     type: "TRAP",
     subtype: "NORMAL",
@@ -142,19 +233,49 @@ const CARDS_DB = {
     atk: 0,
     def: 0,
     archetype: "Universal",
-    desc: "Quando um monstro do oponente declarar um ataque: destrua o monstro atacante.",
-    effect: { trigger: "ON_ATTACK_DECLARED", speed: 2, action: "DESTROY_ATTACKER", value: 1 }
+    desc: "Quando um monstro do oponente declarar um ataque: destrua todos os monstros em Posição de Ataque que seu oponente controla.",
+    effects: [
+      {
+        trigger: "ON_ATTACK_DECLARED",
+        speed: 2,
+        targetType: "NONE",
+        action: "DESTROY_OPPONENT_ATK_MONSTERS"
+      }
+    ]
+  },
+  TRAP_002: {
+    id: "TRAP_002",
+    konamiId: 41420027,
+    name: "Julgamento Solene",
+    type: "TRAP",
+    subtype: "COUNTER",
+    attribute: "ARMADILHA",
+    race: "Resposta",
+    level: 0,
+    atk: 0,
+    def: 0,
+    archetype: "Universal",
+    desc: "Quando um ou mais monstros seriam Invocados, OU um Card de Magia/Armadilha for ativado: pague metade dos seus PV; negue a Invocação ou ativação e, se isso acontecer, destrua esse card.",
+    effects: [
+      {
+        trigger: "ON_CHAIN_LINK",
+        speed: 3,
+        cost: "HALF_LP",
+        targetType: "LAST_CHAIN_LINK",
+        action: "NEGATE_AND_DESTROY"
+      }
+    ]
   }
 };
 
 function getTributosNecessarios(card) {
-  if (card.type !== "MONSTER" || card.subtype === "SYNCHRO") return 0;
+  if (card.type !== "MONSTER") return 0;
+  if (["FUSION", "SYNCHRO", "XYZ", "LINK"].includes(card.subtype)) return 0;
   if (card.level >= 7) return 2;
   if (card.level >= 5) return 1;
   return 0;
 }
 
-// Carrega as imagens oficiais recortadas via API do YGOPRODeck
 async function carregarImagensOficiais() {
   const ids = Object.values(CARDS_DB).map(c => c.konamiId).join(",");
   try {
@@ -163,9 +284,7 @@ async function carregarImagensOficiais() {
     if (!json.data) return;
 
     const mapPorKonamiId = {};
-    json.data.forEach(item => {
-      mapPorKonamiId[item.id] = item;
-    });
+    json.data.forEach(item => { mapPorKonamiId[item.id] = item; });
 
     Object.values(CARDS_DB).forEach(card => {
       const apiCard = mapPorKonamiId[card.konamiId];
@@ -175,7 +294,6 @@ async function carregarImagensOficiais() {
         if (apiCard.name) card.name = apiCard.name;
       }
     });
-    console.log("Imagens oficiais carregadas com sucesso!");
   } catch (err) {
     console.warn("Modo offline: usando artes vetoriais de fallback.", err);
   }

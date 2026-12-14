@@ -16,11 +16,15 @@ const UI = {
   displayedPlayerLP: 8000,
   displayedEnemyLP: 8000,
   historyLogs: [],
-  activeBeams: [], // Feixes de energia no Canvas
+  activeBeams: [],
 
-  init() {
+  async init() {
     const status = document.getElementById("save-status");
     const btnCont = document.getElementById("btn-continue");
+    status.innerText = "A carregar imagens oficiais dos cards...";
+
+    await carregarImagensOficiais();
+
     if (GameState.hasSave()) {
       status.innerText = "Save encontrado! Pronto para continuar.";
       btnCont.disabled = false;
@@ -100,7 +104,6 @@ const UI = {
   voltarMenuPosDuelo() {
     document.getElementById("result-modal").classList.add("hidden");
     this.abrirTela("screen-menu");
-    this.init();
   },
 
   resetarSelecoes() {
@@ -141,7 +144,6 @@ const UI = {
     setTimeout(() => layer.classList.add("hidden"), 1150);
   },
 
-  // Dispara raio de energia no Canvas entre dois elementos da tela
   dispararRaioAtaque(fromEl, toEl, cor = "#00f0ff") {
     if (!fromEl || !toEl) return;
     const r1 = fromEl.getBoundingClientRect();
@@ -230,6 +232,13 @@ const UI = {
     }, 28);
   },
 
+  renderizarArteCarta(card) {
+    if (card.imageCropped) {
+      return `<img src="${card.imageCropped}" alt="${card.name}" class="card-art-img" loading="lazy">`;
+    }
+    return CARD_SVGS[card.race] || CARD_SVGS.Normal;
+  },
+
   inspecionarCarta(card) {
     const preview = document.getElementById("inspector-card-preview");
     const meta = document.getElementById("inspector-meta");
@@ -242,7 +251,7 @@ const UI = {
     else if (card.subtype === "EFFECT") cls += " effect";
 
     const stars = card.level > 0 ? "★".repeat(Math.min(card.level, 12)) : "";
-    const svg = CARD_SVGS[card.race] || CARD_SVGS.Normal;
+    const arteHTML = this.renderizarArteCarta(card);
 
     preview.innerHTML = `
       <div class="${cls}">
@@ -252,8 +261,7 @@ const UI = {
         </div>
         <div class="big-card-stars">${stars}</div>
         <div class="big-card-art">
-          ${svg}
-          <small style="color:#ffd166; margin-top:4px;">${card.subtype}</small>
+          ${arteHTML}
         </div>
         <div class="big-card-footer">
           ${card.type === "MONSTER" ? `ATK/${card.atk}  DEF/${card.def}` : card.type}
@@ -378,7 +386,7 @@ const UI = {
     if (isSelected) cls += " selected";
     if (inFieldAttack) cls += " holo-aura-active";
 
-    const svg = CARD_SVGS[c.race] || CARD_SVGS.Normal;
+    const arteHTML = this.renderizarArteCarta(c);
 
     div.className = cls;
     div.innerHTML = `
@@ -386,7 +394,7 @@ const UI = {
         <span class="card-title">${c.name}</span>
         <span class="card-level">${c.level > 0 ? "★" + c.level : c.attribute[0]}</span>
       </div>
-      <div class="card-art">${svg}</div>
+      <div class="card-art">${arteHTML}</div>
       <div class="card-stats">${c.type === "MONSTER" ? `A:${c.atk} D:${c.def}` : c.type}</div>
     `;
     return div;
@@ -513,7 +521,6 @@ const UI = {
       const m = DuelEngine.players[0].monsterZones[slotIdx];
       if (m && m.position === "ATK" && !m.attacked) {
         this.selectedAttackerSlot = slotIdx;
-        // Ataque Direto com Raio no Canvas até ao HUD do Inimigo
         if (!DuelEngine.players[1].monsterZones.some(em => em !== null)) {
           const atkSlotEl = document.getElementById("player-monster-row").children[slotIdx];
           const enemyHudEl = document.getElementById("hud-enemy-box");
@@ -638,7 +645,6 @@ const UI = {
     document.getElementById("extra-modal").classList.add("hidden");
   },
 
-  // Motor Visual Canvas: Partículas Ambientais + Feixes de Laser de Ataque
   iniciarMotorVisualCanvas() {
     const canvas = document.getElementById("arena-particles");
     if (!canvas) return;
@@ -663,7 +669,6 @@ const UI = {
     const loop = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // 1. Partículas Ambientais
       for (const p of particles) {
         p.x += p.vx;
         p.y += p.vy;
@@ -677,7 +682,6 @@ const UI = {
         ctx.fill();
       }
 
-      // 2. Feixes de Ataque Estilo Anime
       for (let i = this.activeBeams.length - 1; i >= 0; i--) {
         const b = this.activeBeams[i];
         ctx.save();
@@ -692,12 +696,10 @@ const UI = {
         ctx.lineTo(b.x2, b.y2);
         ctx.stroke();
 
-        // Núcleo branco do laser
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 3 * b.life;
         ctx.stroke();
 
-        // Explosão no ponto de impacto
         ctx.beginPath();
         ctx.arc(b.x2, b.y2, (1 - b.life) * 48, 0, Math.PI * 2);
         ctx.strokeStyle = b.color;

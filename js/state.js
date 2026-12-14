@@ -14,17 +14,19 @@ const GameState = {
           "MON_001", "MON_001", "MON_001",
           "MON_002", "MON_002", "MON_002",
           "MON_004", "MON_004", "MON_004",
-          "MON_005", "MON_005", "MON_003",
-          "SPELL_001", "SPELL_001", "SPELL_001",
-          "TRAP_001", "TRAP_001", "TRAP_001",
-          "MON_001", "MON_002", "MON_004", "MON_005",
-          "MON_001", "MON_002", "MON_004", "SPELL_001",
-          "TRAP_001", "MON_001", "MON_002", "MON_004",
-          "MON_001", "MON_002", "MON_004", "MON_005",
-          "SPELL_001", "TRAP_001", "MON_001", "MON_002",
-          "MON_004", "MON_003"
+          "MON_005", "MON_005", "MON_006",
+          "MON_003", "MON_003", "SPELL_001",
+          "SPELL_001", "SPELL_001", "TRAP_001",
+          "TRAP_001", "TRAP_001", "MON_001",
+          "MON_002", "MON_004", "MON_005",
+          "MON_001", "MON_002", "MON_004",
+          "SPELL_001", "TRAP_001", "MON_001",
+          "MON_002", "MON_004", "MON_006",
+          "MON_002", "MON_004", "MON_005",
+          "SPELL_001", "TRAP_001", "MON_001",
+          "MON_003"
         ],
-        extra: ["EXTRA_001", "EXTRA_001"]
+        extra: ["EXTRA_001", "EXTRA_002"]
       }
     }
   },

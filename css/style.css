@@ -1112,3 +1112,23 @@ button {
   gap: 12px;
   justify-content: center;
 }
+
+/* =========================================================
+   ARTES OFICIAIS NOS CARDS E INSPETOR
+   ========================================================= */
+.card-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card-art {
+  overflow: hidden;
+  padding: 0;
+}
+
+.big-card-art {
+  overflow: hidden;
+  padding: 0;
+}

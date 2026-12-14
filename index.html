@@ -2,36 +2,73 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Protótipo Forbidden Memories</title>
+  <title>Yu-Gi-Oh! Forbidden Memories - Arena</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="arena">
-    <!-- Status do Oponente -->
-    <div class="player-bar">
-      <h2>Oponente (Heishin)</h2>
-      <div class="lp">LP: <span id="enemy-lp">8000</span></div>
+  <div class="game-container">
+    <!-- Painel Superior: LP e Controles -->
+    <div class="hud-top">
+      <div class="lp-box enemy">Heishin LP: <span id="enemy-lp">8000</span></div>
+      <div id="log">Selecione as cartas na mão na ordem da fusão!</div>
+      <div class="lp-box player">Seus LP: <span id="player-lp">8000</span></div>
     </div>
 
-    <!-- Campo de Batalha -->
-    <div class="field">
-      <div class="slot" id="enemy-slot">Vazio</div>
-      <div class="vs">VS</div>
-      <div class="slot" id="player-slot">Seu Campo</div>
+    <!-- Mão do Oponente (Verso das cartas) -->
+    <div class="hand-row enemy-hand" id="enemy-hand"></div>
+
+    <!-- Mesa Principal (Laterais + Tabuleiro 5x4) -->
+    <div class="table-area">
+      <!-- Coluna Esquerda (Extra Deck Inimigo, Cemitério Inimigo, Campo Jogador, Deck Jogador) -->
+      <div class="side-column">
+        <div class="side-slot card-back" title="Extra Deck Oponente">EXTRA</div>
+        <div class="side-slot icon-slot" title="Cemitério Oponente">💀</div>
+        <div class="side-slot icon-slot" title="Carta de Campo">✦</div>
+        <div class="side-slot card-back" title="Seu Deck">DECK</div>
+      </div>
+
+      <!-- Tabuleiro Central -->
+      <div class="board">
+        <!-- Linha 1: Mágicas/Armadilhas Oponente -->
+        <div class="board-row" id="enemy-st-row"></div>
+        <!-- Linha 2: Monstros Oponente -->
+        <div class="board-row" id="enemy-monster-row"></div>
+
+        <!-- Barra de Fases Central -->
+        <div class="phase-bar">
+          <span class="phase">DP</span> →
+          <span class="phase">SP</span> →
+          <span class="phase active">M1</span> →
+          <span class="phase" onclick="atacar()" title="Clique para atacar">BP</span> →
+          <span class="phase">M2</span> →
+          <span class="phase" onclick="passarTurno()" title="Passar turno">EP</span>
+        </div>
+
+        <!-- Linha 3: Monstros Jogador -->
+        <div class="board-row" id="player-monster-row"></div>
+        <!-- Linha 4: Mágicas/Armadilhas Jogador -->
+        <div class="board-row" id="player-st-row"></div>
+      </div>
+
+      <!-- Coluna Direita (Deck Inimigo, Campo Inimigo, Cemitério Jogador, Extra Deck Jogador) -->
+      <div class="side-column">
+        <div class="side-slot card-back" title="Deck Oponente">DECK</div>
+        <div class="side-slot icon-slot" title="Campo Oponente">✦</div>
+        <div class="side-slot icon-slot" title="Seu Cemitério">💀</div>
+        <div class="side-slot card-back" title="Seu Extra Deck">EXTRA</div>
+      </div>
     </div>
 
-    <!-- Log de ações -->
-    <div id="log">Clique nas cartas da mão para selecionar a ordem da fusão!</div>
+    <!-- Mão do Jogador -->
+    <div class="hand-row player-hand" id="player-hand"></div>
 
-    <!-- Controles e Mão do Jogador -->
+    <!-- Botões de Ação -->
     <div class="controls">
-      <button onclick="invocarCarta()">Invocar / Fundir Selecionadas</button>
-      <button onclick="atacar()">Atacar!</button>
+      <button onclick="prepararInvocacao()">Fundir / Preparar Carta</button>
+      <button onclick="atacar()">Batalhar (BP)</button>
       <button onclick="limparSelecao()">Limpar Seleção</button>
+      <button onclick="passarTurno()">Passar Turno (EP)</button>
     </div>
-
-    <div class="hand" id="player-hand"></div>
-    <div class="lp">Seus LP: <span id="player-lp">8000</span></div>
   </div>
 
   <script src="game.js"></script>

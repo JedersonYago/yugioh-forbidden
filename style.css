@@ -1,111 +1,251 @@
-body {
-  background-color: #121218;
-  color: #f0f0f0;
-  font-family: Arial, sans-serif;
-  display: flex;
-  justify-content: center;
+* {
+  box-sizing: border-box;
   margin: 0;
-  padding: 20px;
+  padding: 0;
 }
 
-.arena {
-  width: 800px;
-  text-align: center;
-}
-
-.player-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #1e1e2a;
-  padding: 10px 20px;
-  border-radius: 8px;
-}
-
-.lp {
-  font-size: 22px;
-  font-weight: bold;
-  color: #ffcc00;
-}
-
-.field {
+body {
+  background: radial-gradient(circle, #1e1e24 0%, #0d0d10 100%);
+  color: #fff;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 40px;
-  margin: 30px 0;
-}
-
-.slot {
-  width: 150px;
-  height: 210px;
-  border: 2px dashed #555;
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  background: #1a1a24;
+  min-height: 100vh;
   padding: 10px;
 }
 
-.hand {
+.game-container {
   display: flex;
-  justify-content: center;
-  gap: 15px;
-  margin: 20px 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 900px;
+  width: 100%;
 }
 
-.card {
-  width: 130px;
-  height: 190px;
-  background: linear-gradient(145deg, #a67c52, #6e4e2e);
-  border: 3px solid #d4af37;
-  border-radius: 8px;
-  padding: 8px;
+/* Barra superior */
+.hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  background: #141418;
+  padding: 8px 15px;
+  border: 1px solid #333;
+  border-radius: 6px;
+}
+
+.lp-box {
+  font-weight: bold;
+  font-size: 16px;
+}
+.lp-box.enemy { color: #ff5555; }
+.lp-box.player { color: #50fa7b; }
+#log { color: #f1fa8c; font-size: 14px; font-weight: bold; text-align: center; }
+
+/* Mãos (Topo e Base) */
+.hand-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  min-height: 115px;
+}
+
+/* Área da Mesa (Laterais + Tabuleiro) */
+.table-area {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.side-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.side-slot {
+  width: 72px;
+  height: 102px;
+  border: 1px solid #555;
+  background: #1c1c21;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 11px;
+  color: #888;
+  border-radius: 4px;
+}
+
+.icon-slot {
+  font-size: 28px;
+  color: #666;
+}
+
+/* Verso das cartas (Deck e Mão do Oponente) */
+.card-back {
+  width: 72px;
+  height: 102px;
+  background: repeating-radial-gradient(circle, #4a2511, #2b1408 10px, #1a0c04 15px);
+  border: 2px solid #8c6239;
+  border-radius: 4px;
+  box-shadow: 2px 3px 6px rgba(0,0,0,0.8);
+  color: transparent;
+}
+
+/* Tabuleiro Central */
+.board {
+  background: linear-gradient(135deg, #252529 0%, #161619 100%);
+  border: 2px solid #444;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 0 25px rgba(0,0,0,0.9);
+}
+
+.board-row {
+  display: grid;
+  grid-template-columns: repeat(5, 76px);
+  gap: 8px;
+}
+
+.slot {
+  width: 76px;
+  height: 106px;
+  border: 1px solid #555;
+  background: rgba(255, 255, 255, 0.03);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 4px;
+  position: relative;
+  transition: 0.15s;
+}
+
+.slot.clickable:hover {
+  border-color: #00ffcc;
+  background: rgba(0, 255, 204, 0.12);
   cursor: pointer;
+}
+
+/* Faixa de Fases no meio */
+.phase-bar {
+  background: #111;
+  border-top: 1px solid #444;
+  border-bottom: 1px solid #444;
+  padding: 5px 0;
+  text-align: center;
+  letter-spacing: 3px;
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: bold;
+  font-size: 14px;
+  color: #ccc;
+}
+
+.phase {
+  padding: 2px 6px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.phase.active {
+  background: #d4af37;
+  color: #000;
+}
+
+/* Estilo das Cartas */
+.card {
+  width: 76px;
+  height: 108px;
+  background: linear-gradient(160deg, #b8864b, #6e4720);
+  border: 2px solid #e0b84c;
+  border-radius: 4px;
+  padding: 4px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: transform 0.15s;
+  font-size: 10px;
+  cursor: pointer;
   position: relative;
+  transition: transform 0.15s;
+  user-select: none;
 }
 
-.card:hover {
-  transform: translateY(-8px);
+.hand-row .card:hover {
+  transform: translateY(-10px);
 }
 
 .card.selected {
   border-color: #00ffcc;
-  box-shadow: 0 0 15px #00ffcc;
-  transform: translateY(-15px);
+  box-shadow: 0 0 12px #00ffcc;
+  transform: translateY(-14px);
+}
+
+.card-title {
+  font-weight: bold;
+  background: rgba(0,0,0,0.4);
+  padding: 2px;
+  border-radius: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-art {
+  flex: 1;
+  background: #222;
+  margin: 3px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: #aaa;
+  border: 1px solid #333;
+}
+
+.card-stats {
+  background: rgba(0,0,0,0.6);
+  padding: 2px;
+  font-weight: bold;
+  font-size: 9px;
 }
 
 .badge {
   position: absolute;
-  top: -10px;
-  right: -10px;
+  top: -8px;
+  right: -8px;
   background: #00ffcc;
   color: #000;
   font-weight: bold;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: 12px;
+  z-index: 5;
+}
+
+/* Botões */
+.controls {
+  display: flex;
+  gap: 10px;
+  margin-top: 5px;
 }
 
 button {
   background: #d4af37;
-  color: #000;
+  color: #111;
   border: none;
-  padding: 10px 18px;
+  padding: 8px 14px;
   font-weight: bold;
-  border-radius: 5px;
+  border-radius: 4px;
   cursor: pointer;
-  margin: 0 5px;
 }
 
-button:hover { background: #f0c84b; }
-#log { color: #8be9fd; margin-bottom: 15px; font-weight: bold; }
+button:hover { background: #f3ca4c; }

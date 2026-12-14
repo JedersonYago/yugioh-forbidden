@@ -1,144 +1,196 @@
-// Banco de dados simples de cartas
 const cartasDB = {
   1: { id: 1, nome: "Bebê Dragão", tipo: "Dragão", atk: 1200, def: 700 },
   2: { id: 2, nome: "Chama Negra", tipo: "Piro", atk: 1000, def: 800 },
   3: { id: 3, nome: "Guerreiro Celta", tipo: "Guerreiro", atk: 1400, def: 1200 },
-  4: { id: 4, nome: "Dragão Negro de Fogo", tipo: "Dragão", atk: 2400, def: 2000 },
-  5: { id: 5, nome: "Espadachim das Chamas", tipo: "Guerreiro", atk: 1800, def: 1600 }
+  4: { id: 4, nome: "Dragão de Fogo", tipo: "Dragão", atk: 2400, def: 2000 },
+  5: { id: 5, nome: "Espadachim Chamas", tipo: "Guerreiro", atk: 1800, def: 1600 },
+  6: { id: 6, nome: "Mago Negro", tipo: "Mago", atk: 2100, def: 1800 }
 };
 
-// Regras de fusão (por Tipo ou ID)
 const receitasFusao = [
   { mat1: "Dragão", mat2: "Piro", resultado: 4 },
   { mat1: "Guerreiro", mat2: "Piro", resultado: 5 }
 ];
 
-// Estado do jogo
+// Estado do jogo (5 slots por fileira)
 let maoJogador = [cartasDB[1], cartasDB[2], cartasDB[3], cartasDB[1], cartasDB[2]];
-let selecaoIndices = []; // Guarda a ordem dos cliques (1º, 2º, 3º...)
-let campoJogador = null;
-let campoInimigo = { nome: "Mago Negro", atk: 2100, def: 1800 };
+let selecaoIndices = [];
+let cartaProntaParaInvocar = null;
+
+let campoMonstrosJogador = [null, null, null, null, null];
+let campoSTJogador = [null, null, null, null, null];
+
+let campoMonstrosInimigo = [null, null, cartasDB[6], null, null]; // Mago Negro no meio
+let campoSTInimigo = [null, null, null, null, null];
+
 let lpJogador = 8000;
 let lpInimigo = 8000;
+
+function criarHTMLCarta(carta, ordem = -1) {
+  return `
+    <div class="card ${ordem !== -1 ? 'selected' : ''}">
+      ${ordem !== -1 ? `<div class="badge">${ordem + 1}</div>` : ""}
+      <div class="card-title">${carta.nome}</div>
+      <div class="card-art">[${carta.tipo}]</div>
+      <div class="card-stats">A:${carta.atk} D:${carta.def}</div>
+    </div>
+  `;
+}
 
 function atualizarTela() {
   document.getElementById("player-lp").innerText = lpJogador;
   document.getElementById("enemy-lp").innerText = lpInimigo;
 
-  // Renderiza campo inimigo
-  document.getElementById("enemy-slot").innerHTML = campoInimigo
-    ? `<strong>${campoInimigo.nome}</strong><br>ATK: ${campoInimigo.atk}<br>DEF: ${campoInimigo.def}`
-    : "Vazio";
+  // Mão do Oponente (5 cartas viradas)
+  const enemyHand = document.getElementById("enemy-hand");
+  enemyHand.innerHTML = "";
+  for (let i = 0; i < 5; i++) {
+    enemyHand.innerHTML += `<div class="card-back"></div>`;
+  }
 
-  // Renderiza campo do jogador
-  document.getElementById("player-slot").innerHTML = campoJogador
-    ? `<strong>${campoJogador.nome}</strong><br>ATK: ${campoJogador.atk}<br>DEF: ${campoJogador.def}`
-    : "Seu Campo";
+  // Renderiza as 4 fileiras de 5 slots
+  renderizarFileira("enemy-st-row", campoSTInimigo, false);
+  renderizarFileira("enemy-monster-row", campoMonstrosInimigo, false);
+  renderizarFileira("player-monster-row", campoMonstrosJogador, true);
+  renderizarFileira("player-st-row", campoSTJogador, false);
 
-  // Renderiza mão do jogador
+  // Mão do Jogador
   const handDiv = document.getElementById("player-hand");
   handDiv.innerHTML = "";
-
   maoJogador.forEach((carta, index) => {
     const ordem = selecaoIndices.indexOf(index);
-    const cardDiv = document.createElement("div");
-    cardDiv.className = "card" + (ordem !== -1 ? " selected" : "");
-    cardDiv.onclick = () => alternarSelecao(index);
+    const wrapper = document.createElement("div");
+    wrapper.innerHTML = criarHTMLCarta(carta, ordem);
+    wrapper.onclick = () => alternarSelecao(index);
+    handDiv.appendChild(wrapper.firstElementChild);
+  });
+}
 
-    cardDiv.innerHTML = `
-      ${ordem !== -1 ? `<div class="badge">${ordem + 1}</div>` : ""}
-      <strong>${carta.nome}</strong>
-      <small>[${carta.tipo}]</small>
-      <div>ATK ${carta.atk}<br>DEF ${carta.def}</div>
-    `;
-    handDiv.appendChild(cardDiv);
+function renderizarFileira(elementId, arraySlots, isPlayerMonsterRow) {
+  const rowDiv = document.getElementById(elementId);
+  rowDiv.innerHTML = "";
+
+  arraySlots.forEach((carta, slotIndex) => {
+    const slotDiv = document.createElement("div");
+    slotDiv.className = "slot" + (isPlayerMonsterRow && cartaProntaParaInvocar && !carta ? " clickable" : "");
+
+    if (carta) {
+      slotDiv.innerHTML = criarHTMLCarta(carta);
+    }
+
+    if (isPlayerMonsterRow) {
+      slotDiv.onclick = () => clicarSlotMonstro(slotIndex);
+    }
+    rowDiv.appendChild(slotDiv);
   });
 }
 
 function alternarSelecao(index) {
+  if (cartaProntaParaInvocar) return; // Já fundiu, agora precisa escolher o slot
   const pos = selecaoIndices.indexOf(index);
-  if (pos === -1) {
-    selecaoIndices.push(index); // Adiciona na ordem do clique
-  } else {
-    selecaoIndices.splice(pos, 1); // Remove se clicar de novo
-  }
+  if (pos === -1) selecaoIndices.push(index);
+  else selecaoIndices.splice(pos, 1);
   atualizarTela();
 }
 
 function limparSelecao() {
   selecaoIndices = [];
+  cartaProntaParaInvocar = null;
+  document.getElementById("log").innerText = "Seleção limpa.";
   atualizarTela();
 }
 
-// Lógica de Fusão em Cadeia estilo Forbidden Memories
 function tentarFundir(cartaA, cartaB) {
   for (let r of receitasFusao) {
-    const matchDireto = (cartaA.tipo === r.mat1 && cartaB.tipo === r.mat2);
-    const matchInverso = (cartaA.tipo === r.mat2 && cartaB.tipo === r.mat1);
-    if (matchDireto || matchInverso) {
+    if ((cartaA.tipo === r.mat1 && cartaB.tipo === r.mat2) ||
+        (cartaA.tipo === r.mat2 && cartaB.tipo === r.mat1)) {
       return cartasDB[r.resultado];
     }
   }
-  return null; // Falhou a fusão
+  return null;
 }
 
-function invocarCarta() {
-  if (selecaoIndices.length === 0) return;
+function prepararInvocacao() {
+  if (selecaoIndices.length === 0) {
+    document.getElementById("log").innerText = "Clique em pelo menos 1 carta da mão primeiro!";
+    return;
+  }
 
-  // Pega as cartas na exata ordem em que você clicou
   let cartasEscolhidas = selecaoIndices.map(i => maoJogador[i]);
   let cartaFinal = cartasEscolhidas[0];
 
-  // Vai fundindo uma por uma em cadeia (1ª + 2ª = Resultado, Resultado + 3ª...)
   for (let i = 1; i < cartasEscolhidas.length; i++) {
     const fusao = tentarFundir(cartaFinal, cartasEscolhidas[i]);
-    if (fusao) {
-      cartaFinal = fusao;
-      document.getElementById("log").innerText = `FUSÃO REALIZADA: ${cartaFinal.nome}!`;
-    } else {
-      // No Forbidden Memories, se a fusão falha, a nova carta atropela a anterior
-      cartaFinal = cartasEscolhidas[i];
-      document.getElementById("log").innerText = `Fusão falhou! Sobrou apenas ${cartaFinal.nome}.`;
-    }
+    cartaFinal = fusao ? fusao : cartasEscolhidas[i];
   }
 
-  campoJogador = cartaFinal;
+  cartaProntaParaInvocar = cartaFinal;
+  document.getElementById("log").innerText = `Clique em um dos 5 slots vazios para invocar: ${cartaFinal.nome}!`;
+  atualizarTela();
+}
 
-  // Remove as cartas usadas da mão (ordenando do maior índice pro menor para não bugar o array)
+function clicarSlotMonstro(slotIndex) {
+  if (!cartaProntaParaInvocar) return;
+  if (campoMonstrosJogador[slotIndex] !== null) {
+    document.getElementById("log").innerText = "Esse espaço já está ocupado!";
+    return;
+  }
+
+  campoMonstrosJogador[slotIndex] = cartaProntaParaInvocar;
+  document.getElementById("log").innerText = `${cartaProntaParaInvocar.nome} invocado no slot ${slotIndex + 1}!`;
+
+  // Remove cartas usadas da mão
   selecaoIndices.sort((a, b) => b - a).forEach(idx => maoJogador.splice(idx, 1));
   selecaoIndices = [];
+  cartaProntaParaInvocar = null;
   atualizarTela();
 }
 
 function atacar() {
-  if (!campoJogador) {
-    document.getElementById("log").innerText = "Você precisa invocar um monstro primeiro!";
+  // Pega o monstro mais forte do jogador e do inimigo para simular o combate rápido
+  const idxAtacante = campoMonstrosJogador.findIndex(c => c !== null);
+  if (idxAtacante === -1) {
+    document.getElementById("log").innerText = "Você não tem monstros no campo!";
     return;
   }
 
-  if (campoInimigo) {
-    if (campoJogador.atk > campoInimigo.atk) {
-      const dano = campoJogador.atk - campoInimigo.atk;
+  const atacante = campoMonstrosJogador[idxAtacante];
+  const idxAlvo = campoMonstrosInimigo.findIndex(c => c !== null);
+
+  if (idxAlvo !== -1) {
+    const alvo = campoMonstrosInimigo[idxAlvo];
+    if (atacante.atk > alvo.atk) {
+      const dano = atacante.atk - alvo.atk;
       lpInimigo -= dano;
-      document.getElementById("log").innerText = `${campoJogador.nome} destruiu ${campoInimigo.nome}! (-${dano} LP)`;
-      campoInimigo = null;
-    } else if (campoJogador.atk < campoInimigo.atk) {
-      const dano = campoInimigo.atk - campoJogador.atk;
+      campoMonstrosInimigo[idxAlvo] = null;
+      document.getElementById("log").innerText = `${atacante.nome} destruiu ${alvo.nome}! (-${dano} LP)`;
+    } else if (atacante.atk < alvo.atk) {
+      const dano = alvo.atk - atacante.atk;
       lpJogador -= dano;
-      document.getElementById("log").innerText = `${campoJogador.nome} foi destruído! (-${dano} LP)`;
-      campoJogador = null;
+      campoMonstrosJogador[idxAtacante] = null;
+      document.getElementById("log").innerText = `${atacante.nome} foi destruído! (-${dano} LP)`;
     } else {
+      campoMonstrosJogador[idxAtacante] = null;
+      campoMonstrosInimigo[idxAlvo] = null;
       document.getElementById("log").innerText = "Empate! Ambos destruídos.";
-      campoJogador = null;
-      campoInimigo = null;
     }
   } else {
-    lpInimigo -= campoJogador.atk;
-    document.getElementById("log").innerText = `Ataque direto! -${campoJogador.atk} LP no oponente!`;
+    lpInimigo -= atacante.atk;
+    document.getElementById("log").innerText = `Ataque direto! -${atacante.atk} LP no oponente!`;
   }
 
   atualizarTela();
 }
 
-// Inicia o jogo
+function passarTurno() {
+  // Compra cartas até completar 5 na mão (regra clássica do Forbidden Memories)
+  const idsDisponiveis = [1, 2, 3];
+  while (maoJogador.length < 5) {
+    const randomId = idsDisponiveis[Math.floor(Math.random() * idsDisponiveis.length)];
+    maoJogador.push(cartasDB[randomId]);
+  }
+  document.getElementById("log").innerText = "Novo turno! Sua mão foi preenchida até 5 cartas.";
+  atualizarTela();
+}
+
 atualizarTela();

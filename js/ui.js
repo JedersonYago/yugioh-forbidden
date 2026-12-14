@@ -400,7 +400,7 @@ const UI = {
     return div;
   },
 
- renderizarZonasMonstros(elId, zones, isPlayer) {
+  renderizarZonasMonstros(elId, zones, isPlayer) {
     const row = document.getElementById(elId);
     row.innerHTML = "";
     zones.forEach((m, idx) => {
@@ -421,14 +421,15 @@ const UI = {
 
       if (m) {
         if (m.faceDown) {
+          // Carta baixada em Defesa fica fisicamente horizontal com verso espiral!
           const setDiv = document.createElement("div");
-          setDiv.className = "card-set";
+          setDiv.className = "card-set-horizontal";
           if (isPlayer && idx === this.lastSummonedSlot) setDiv.classList.add("anim-summon");
           slot.appendChild(setDiv);
           if (isPlayer) slot.onmouseenter = () => this.inspecionarCarta(m.card);
         } else {
           const cardEl = this.criarElementoCarta(m.card, isPlayer && this.selectedAttackerSlot === idx, m.position === "ATK");
-          if (m.position === "DEF") cardEl.classList.add("in-defense");
+          if (m.position === "DEF") cardEl.classList.add("in-defense-horizontal");
           if (isPlayer && idx === this.lastSummonedSlot) cardEl.classList.add("anim-summon");
           cardEl.onmouseenter = () => this.inspecionarCarta(m.card);
           slot.appendChild(cardEl);
@@ -447,7 +448,7 @@ const UI = {
       const slot = document.createElement("div");
       slot.className = "slot";
       if (st) {
-        slot.innerHTML = `<div class="card-back" style="width:62px; height:84px; border-color:#00f0ff;"></div>`;
+        slot.innerHTML = `<div class="card-back" style="width:62px; height:84px;"></div>`;
         if (isPlayer) slot.onmouseenter = () => this.inspecionarCarta(st.card);
       }
       row.appendChild(slot);
@@ -657,13 +658,14 @@ const UI = {
     resize();
     window.addEventListener("resize", resize);
 
-    const particles = Array.from({ length: 42 }, () => ({
+    // Partículas de brisa marítima / energia dourada e ciano
+    const particles = Array.from({ length: 36 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      r: Math.random() * 2 + 0.6,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: -Math.random() * 0.45 - 0.15,
-      color: Math.random() > 0.45 ? "rgba(0, 240, 255, 0.45)" : "rgba(180, 70, 255, 0.4)"
+      r: Math.random() * 2.2 + 0.8,
+      vx: Math.random() * 0.4 + 0.1,
+      vy: -Math.random() * 0.35 - 0.1,
+      color: Math.random() > 0.45 ? "rgba(255, 245, 180, 0.55)" : "rgba(0, 240, 255, 0.45)"
     }));
 
     const loop = () => {
@@ -673,7 +675,6 @@ const UI = {
         p.x += p.vx;
         p.y += p.vy;
         if (p.y < 0) p.y = canvas.height;
-        if (p.x < 0) p.x = canvas.width;
         if (p.x > canvas.width) p.x = 0;
 
         ctx.beginPath();

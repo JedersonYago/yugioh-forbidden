@@ -38,27 +38,33 @@
       </div>
       <div class="academy-body">
         <h2>Entrada Principal da Academia</h2>
-        <p>Bem-vindo à Academia! Entre na Arena Holográfica para testar suas estratégias em Duelos Individuais ou Tag Duels.</p>
+        <p>Bem-vindo à Academia! Vá até a praia da ilha para duelar sob o sol em Duelos Individuais ou Tag Duels.</p>
         <div class="academy-actions">
-          <button class="btn-primary" onclick="UI.iniciarDueloRapido(false)">Desafiar Duelista (1v1)</button>
-          <button class="btn-primary" onclick="UI.iniciarDueloRapido(true)">Iniciar Tag Duel (2v2)</button>
+          <button class="btn-primary" onclick="UI.iniciarDueloRapido(false)">Duelo na Praia (1v1)</button>
+          <button class="btn-primary" onclick="UI.iniciarDueloRapido(true)">Tag Duel na Praia (2v2)</button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- TELA 3: ARENA DE DUELO HOLOGRÁFICA PREMIUM -->
+  <!-- TELA 3: ARENA DE DUELO NA PRAIA DE ANIME -->
   <section id="screen-duel" class="screen duel-universe">
-    <!-- Cenário de Fundo: Estádio / Domo da Academia -->
-    <div class="stadium-backdrop">
-      <div class="stadium-skyline"></div>
-      <div class="stadium-spotlights">
-        <div class="beam beam-left"></div>
-        <div class="beam beam-right"></div>
-        <div class="beam beam-center"></div>
+    <!-- Cenário de Fundo: Praia de Anime (Ilha da Academia) -->
+    <div class="anime-beach-backdrop">
+      <div class="beach-sun"></div>
+      <div class="beach-cloud cloud-1"></div>
+      <div class="beach-cloud cloud-2"></div>
+      <div class="beach-cloud cloud-3"></div>
+      <div class="beach-ocean">
+        <div class="ocean-glint"></div>
+        <div class="ocean-wave wave-1"></div>
+        <div class="ocean-wave wave-2"></div>
       </div>
-      <div class="stadium-stands"></div>
-      <div class="stadium-floor-grid"></div>
+      <div class="beach-shore-foam"></div>
+      <div class="beach-sand"></div>
+      <!-- Palmeiras estilizadas nas laterais -->
+      <div class="palm-tree palm-left"></div>
+      <div class="palm-tree palm-right"></div>
     </div>
 
     <!-- Partículas Ambientais + Raios de Ataque e Anéis Sincro -->
@@ -114,7 +120,7 @@
       <main class="arena-viewport" id="arena-viewport">
         <!-- HUD SUPERIOR: STATUS DOS DUELISTAS -->
         <header class="duel-hud">
-          <!-- Duelista Jogador (Azul Elétrico) -->
+          <!-- Duelista Jogador -->
           <div class="duelist-card player-side" id="hud-player-box">
             <div class="avatar-hex player-avatar">
               <span>P1</span>
@@ -137,7 +143,7 @@
             <div class="live-banner" id="duel-log">SISTEMA DE DUELO ONLINE</div>
           </div>
 
-          <!-- Duelista Adversário (Vermelho / Violeta) -->
+          <!-- Duelista Adversário -->
           <div class="duelist-card enemy-side" id="hud-enemy-box">
             <div class="lp-wrapper">
               <div class="lp-readout enemy-lp" id="enemy-lp">8000</div>
@@ -279,7 +285,7 @@
       </div>
     </div>
 
-    <!-- TELA CINEMATOGRÁFICA DE RESULTADO DO DUELO (VITÓRIA / DERROTA) -->
+    <!-- TELA CINEMATOGRÁFICA DE RESULTADO DO DUELO -->
     <div id="result-modal" class="modal hidden">
       <div class="result-card" id="result-card-box">
         <div class="result-subtitle" id="result-reason">PONTOS DE VIDA ZERADOS</div>

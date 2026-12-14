@@ -13,6 +13,7 @@ body {
   align-items: center;
   min-height: 100vh;
   padding: 10px;
+  overflow-x: hidden;
 }
 
 .game-container {
@@ -39,6 +40,7 @@ body {
 .lp-box {
   font-weight: bold;
   font-size: 16px;
+  transition: transform 0.2s, color 0.2s;
 }
 .lp-box.enemy { color: #ff5555; }
 .lp-box.player { color: #50fa7b; }
@@ -52,7 +54,7 @@ body {
   min-height: 115px;
 }
 
-/* Área da Mesa (Laterais + Tabuleiro) */
+/* Área da Mesa */
 .table-area {
   display: flex;
   align-items: center;
@@ -83,7 +85,7 @@ body {
   color: #666;
 }
 
-/* Verso das cartas (Deck e Mão do Oponente) */
+/* Verso das cartas */
 .card-back {
   width: 72px;
   height: 102px;
@@ -171,7 +173,7 @@ body {
   font-size: 10px;
   cursor: pointer;
   position: relative;
-  transition: transform 0.15s;
+  transition: transform 0.15s, box-shadow 0.15s;
   user-select: none;
 }
 
@@ -249,3 +251,91 @@ button {
 }
 
 button:hover { background: #f3ca4c; }
+
+/* =========================================
+   ANIMAÇÕES DO DUELO (ESTILO PS1)
+   ========================================= */
+
+/* 1. Compra de carta entrando na mão */
+@keyframes drawCardAnim {
+  0% {
+    opacity: 0;
+    transform: translate(-180px, -120px) scale(0.4) rotate(-25deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(0, -8px) scale(1.05) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+}
+
+.anim-draw {
+  animation: drawCardAnim 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 2. Invocação Normal (Impacto no campo) */
+@keyframes summonAnim {
+  0% {
+    transform: scale(1.6);
+    opacity: 0;
+    box-shadow: 0 0 25px #ffd700;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+    box-shadow: none;
+  }
+}
+
+.anim-summon {
+  animation: summonAnim 0.35s ease-out forwards;
+}
+
+/* 3. Invocação por Fusão (Brilho Azul/Roxo intenso) */
+@keyframes fusionSummonAnim {
+  0% {
+    transform: scale(1.8) rotate(10deg);
+    filter: brightness(2.5);
+    box-shadow: 0 0 35px #00ffcc, 0 0 60px #9d00ff;
+  }
+  50% {
+    transform: scale(0.95);
+    filter: brightness(1.5);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    filter: brightness(1);
+    box-shadow: none;
+  }
+}
+
+.anim-fusion {
+  animation: fusionSummonAnim 0.6s ease-out forwards;
+}
+
+/* 4. Avanço de Ataque */
+@keyframes attackForward {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-45px) scale(1.12); z-index: 10; }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.anim-attack {
+  animation: attackForward 0.4s ease-in-out;
+}
+
+/* 5. Tremor de Dano / Destruição */
+@keyframes damageShake {
+  0%, 100% { transform: translateX(0); filter: brightness(1); }
+  20% { transform: translateX(-8px); filter: brightness(2) sepia(1) hue-rotate(-50deg); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+.anim-damage {
+  animation: damageShake 0.4s ease-in-out;
+}

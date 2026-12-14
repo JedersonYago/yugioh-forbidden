@@ -400,7 +400,7 @@ const UI = {
     return div;
   },
 
-  renderizarZonasMonstros(elId, zones, isPlayer) {
+ renderizarZonasMonstros(elId, zones, isPlayer) {
     const row = document.getElementById(elId);
     row.innerHTML = "";
     zones.forEach((m, idx) => {
@@ -428,8 +428,8 @@ const UI = {
           if (isPlayer) slot.onmouseenter = () => this.inspecionarCarta(m.card);
         } else {
           const cardEl = this.criarElementoCarta(m.card, isPlayer && this.selectedAttackerSlot === idx, m.position === "ATK");
+          if (m.position === "DEF") cardEl.classList.add("in-defense");
           if (isPlayer && idx === this.lastSummonedSlot) cardEl.classList.add("anim-summon");
-          if (m.position === "DEF") cardEl.style.transform = "rotate(90deg) scale(0.85)";
           cardEl.onmouseenter = () => this.inspecionarCarta(m.card);
           slot.appendChild(cardEl);
         }

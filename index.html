@@ -49,20 +49,22 @@
 
   <!-- TELA 3: ARENA DE DUELO HOLOGRÁFICA PREMIUM -->
   <section id="screen-duel" class="screen duel-universe">
-    <!-- Partículas Ambientais em Canvas -->
+    <!-- Partículas Ambientais + Raios de Ataque e Anéis Sincro -->
     <canvas id="arena-particles"></canvas>
 
-    <!-- Camada de Efeitos Cinematográficos (Invocações, Ataques, Vitória/Derrota) -->
+    <!-- Camada de Efeitos Cinematográficos -->
     <div id="cinematic-layer" class="cinematic-layer hidden">
-      <div class="cinematic-ring"></div>
+      <div class="cinematic-ring" id="cinematic-ring"></div>
+      <div class="cinematic-ring secondary" id="cinematic-ring-2"></div>
       <div class="cinematic-banner" id="cinematic-text">INVOCAÇÃO-SINCRO!</div>
     </div>
 
     <div class="duel-shell">
       <!-- PAINEL ESQUERDO: INSPETOR DE CARTA 3D + HISTÓRICO -->
       <aside class="holo-sidebar left-sidebar">
-        <div class="panel-title">
-          <span class="dot cyan"></span> ANALISADOR DE CARD
+        <div class="panel-title" style="justify-content: space-between;">
+          <span><span class="dot cyan"></span> ANALISADOR DE CARD</span>
+          <button class="audio-toggle" id="btn-audio-toggle" onclick="UI.alternarAudio()" title="Ativar/Silenciar Som">🔊</button>
         </div>
 
         <div id="inspector-card-preview" class="inspector-stage">
@@ -111,7 +113,10 @@
                 <div class="lp-bar-fill player-fill" id="player-lp-bar" style="width: 100%;"></div>
               </div>
             </div>
-            <div class="lp-readout player-lp" id="player-lp">8000</div>
+            <div class="lp-wrapper">
+              <div class="lp-readout player-lp" id="player-lp">8000</div>
+              <div id="player-lp-float" class="lp-float-anchor"></div>
+            </div>
           </div>
 
           <!-- Núcleo Central de Turno e Status -->
@@ -122,7 +127,10 @@
 
           <!-- Duelista Adversário (Vermelho / Violeta) -->
           <div class="duelist-card enemy-side" id="hud-enemy-box">
-            <div class="lp-readout enemy-lp" id="enemy-lp">8000</div>
+            <div class="lp-wrapper">
+              <div class="lp-readout enemy-lp" id="enemy-lp">8000</div>
+              <div id="enemy-lp-float" class="lp-float-anchor"></div>
+            </div>
             <div class="duelist-info" style="text-align: right;">
               <div class="duelist-name" id="enemy-name">Oponente</div>
               <div class="lp-bar-bg">
@@ -141,12 +149,10 @@
         <!-- PALCO 3D DO TABULEIRO -->
         <div class="perspective-stage">
           <div class="holo-board" id="holo-board">
-            <!-- Grade Energética de Fundo -->
             <div class="board-grid-overlay"></div>
 
-            <!-- COLUNA ESQUERDA DO TABULEIRO (Zonas Auxiliares) -->
+            <!-- COLUNA ESQUERDA -->
             <div class="board-wing left-wing">
-              <!-- Lado Adversário -->
               <div class="aux-zone enemy-zone" title="Extra Deck do Adversário">
                 <span class="zone-label">EXTRA</span>
                 <div class="deck-stack enemy-stack" id="enemy-extra-count">0</div>
@@ -162,7 +168,6 @@
 
               <div class="wing-divider"></div>
 
-              <!-- Lado Jogador -->
               <div class="aux-zone player-zone" title="Zona de Campo">
                 <span class="zone-label">FIELD</span>
                 <span class="zone-icon">✦</span>
@@ -177,14 +182,11 @@
               </div>
             </div>
 
-            <!-- NÚCLEO CENTRAL DO TABULEIRO (5x4 ZONAS + BARRA DE FASES) -->
+            <!-- NÚCLEO CENTRAL 5x4 -->
             <div class="board-core">
-              <!-- Zonas de Magia/Armadilha do Adversário -->
               <div class="zone-row enemy-row" id="enemy-st-row"></div>
-              <!-- Zonas de Monstros do Adversário -->
               <div class="zone-row enemy-row" id="enemy-monster-row"></div>
 
-              <!-- DIVISOR HOLOGRÁFICO CENTRAL + BARRA DE FASES -->
               <div class="center-nexus">
                 <div class="nexus-core-emblem"></div>
                 <div class="phase-track">
@@ -202,15 +204,12 @@
                 </div>
               </div>
 
-              <!-- Zonas de Monstros do Jogador -->
               <div class="zone-row player-row" id="player-monster-row"></div>
-              <!-- Zonas de Magia/Armadilha do Jogador -->
               <div class="zone-row player-row" id="player-st-row"></div>
             </div>
 
-            <!-- COLUNA DIREITA DO TABULEIRO (Zonas Auxiliares) -->
+            <!-- COLUNA DIREITA -->
             <div class="board-wing right-wing">
-              <!-- Lado Adversário -->
               <div class="aux-zone enemy-zone" title="Deck do Adversário">
                 <span class="zone-label">DECK</span>
                 <div class="deck-stack enemy-stack" id="enemy-deck-count">40</div>
@@ -226,7 +225,6 @@
 
               <div class="wing-divider"></div>
 
-              <!-- Lado Jogador -->
               <div class="aux-zone player-zone" id="player-gy" title="Seu Cemitério">
                 <span class="zone-label">GY</span>
                 <span class="zone-count">0</span>
@@ -252,7 +250,7 @@
           <div class="console-actions" id="action-buttons"></div>
         </div>
 
-        <!-- MÃO DO JOGADOR (LEQUE 3D INTERATIVO) -->
+        <!-- MÃO DO JOGADOR -->
         <div class="hand-zone player-hand-zone" id="player-hand"></div>
       </main>
     </div>
@@ -268,9 +266,27 @@
         <button class="holo-btn cyan" onclick="UI.fecharExtraDeck()">FECHAR PORTAL</button>
       </div>
     </div>
+
+    <!-- TELA CINEMATOGRÁFICA DE RESULTADO DO DUELO (VITÓRIA / DERROTA) -->
+    <div id="result-modal" class="modal hidden">
+      <div class="result-card" id="result-card-box">
+        <div class="result-subtitle" id="result-reason">PONTOS DE VIDA ZERADOS</div>
+        <h2 class="result-title" id="result-title">DUEL WINNER</h2>
+        <div class="result-stats">
+          <div class="stat-row"><span>RANK DO DUELO:</span> <strong id="result-rank" class="rank-s">S</strong></div>
+          <div class="stat-row"><span>TURNOS JOGADOS:</span> <strong id="result-turns">1</strong></div>
+          <div class="stat-row"><span>RECOMPENSA DP:</span> <strong id="result-dp" style="color:#ffd166;">+500 DP</strong></div>
+        </div>
+        <div class="result-actions">
+          <button class="btn-primary" onclick="UI.revanche()">REVANCHE</button>
+          <button class="btn-secondary" onclick="UI.voltarMenuPosDuelo()">MENU PRINCIPAL</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- Scripts Modulares -->
+  <script src="js/audio.js"></script>
   <script src="js/cards.js"></script>
   <script src="js/state.js"></script>
   <script src="js/duelEngine.js"></script>

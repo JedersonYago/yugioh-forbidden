@@ -1,6 +1,14 @@
+const CARD_SVGS = {
+  Guerreiro: `<svg class="card-svg" viewBox="0 0 64 64" fill="none" stroke="#ff9e66" stroke-width="3"><path d="M48 8L16 40M12 36l16 16M16 48l-8 8M42 8h14v14"/></svg>`,
+  Dragão: `<svg class="card-svg" viewBox="0 0 64 64" fill="none" stroke="#ffd166" stroke-width="3"><path d="M14 46C14 26 28 14 48 12c-4 10-2 18 4 24-12 2-20 8-22 18-6-4-12-6-16-8z"/><circle cx="38" cy="22" r="2.5" fill="#fff"/></svg>`,
+  Rocha: `<svg class="card-svg" viewBox="0 0 64 64" fill="none" stroke="#a3b18a" stroke-width="3"><polygon points="32,8 54,22 48,52 16,52 10,22"/><polyline points="16,52 32,32 48,52"/></svg>`,
+  Máquina: `<svg class="card-svg" viewBox="0 0 64 64" fill="none" stroke="#00f0ff" stroke-width="3"><circle cx="32" cy="32" r="14"/><circle cx="32" cy="32" r="5"/><path d="M32 6v8M32 50v8M6 32h8M50 32h8M14 14l6 6M44 44l6 6M50 14l-6 6M14 50l6-6"/></svg>`,
+  Normal: `<svg class="card-svg" viewBox="0 0 64 64" fill="none" stroke="#52e8bf" stroke-width="3"><polygon points="32,8 56,32 32,56 8,32"/><circle cx="32" cy="32" r="8"/></svg>`
+};
+
 const UI = {
   selectedHandIdx: null,
-  pendingMode: null, // 'ATK' ou 'SET'
+  pendingMode: null,
   requiredTributes: 0,
   selectedTributes: [],
   selectedAttackerSlot: null,
@@ -8,6 +16,7 @@ const UI = {
   displayedPlayerLP: 8000,
   displayedEnemyLP: 8000,
   historyLogs: [],
+  activeBeams: [], // Feixes de energia no Canvas
 
   init() {
     const status = document.getElementById("save-status");
@@ -19,7 +28,12 @@ const UI = {
       status.innerText = "Nenhum save encontrado. Inicie um Novo Jogo.";
       btnCont.disabled = true;
     }
-    this.iniciarParticulasArena();
+    this.iniciarMotorVisualCanvas();
+  },
+
+  alternarAudio() {
+    const muted = SoundFX.toggleMute();
+    document.getElementById("btn-audio-toggle").innerText = muted ? "🔇" : "🔊";
   },
 
   abrirTela(screenId) {
@@ -28,12 +42,14 @@ const UI = {
   },
 
   iniciarNovoJogo() {
+    SoundFX.init();
     GameState.save();
     this.atualizarHudAcademia();
     this.abrirTela("screen-academy");
   },
 
   continuarJogo() {
+    SoundFX.init();
     if (GameState.load()) {
       this.atualizarHudAcademia();
       this.abrirTela("screen-academy");
@@ -50,6 +66,10 @@ const UI = {
   },
 
   iniciarDueloRapido(tagMode) {
+    SoundFX.init();
+    SoundFX.playDraw();
+    document.getElementById("result-modal").classList.add("hidden");
+
     const deck = GameState.profile.decks.principal;
     const participantes = tagMode
       ? [
@@ -73,6 +93,16 @@ const UI = {
     this.renderizar(true);
   },
 
+  revanche() {
+    this.iniciarDueloRapido(DuelEngine.isTagDuel);
+  },
+
+  voltarMenuPosDuelo() {
+    document.getElementById("result-modal").classList.add("hidden");
+    this.abrirTela("screen-menu");
+    this.init();
+  },
+
   resetarSelecoes() {
     this.selectedHandIdx = null;
     this.pendingMode = null;
@@ -84,7 +114,7 @@ const UI = {
   registrarLog(mensagem) {
     document.getElementById("duel-log").innerText = mensagem;
     this.historyLogs.unshift(mensagem);
-    if (this.historyLogs.length > 15) this.historyLogs.pop();
+    if (this.historyLogs.length > 18) this.historyLogs.pop();
 
     const histEl = document.getElementById("battle-history");
     if (histEl) {
@@ -94,21 +124,67 @@ const UI = {
     }
   },
 
-  dispararCinematica(texto) {
+  dispararCinematica(texto, tipo = "NORMAL") {
     const layer = document.getElementById("cinematic-layer");
     const label = document.getElementById("cinematic-text");
+    const r2 = document.getElementById("cinematic-ring-2");
     if (!layer || !label) return;
 
     label.innerText = texto;
+    r2.style.display = (tipo === "SYNCHRO") ? "block" : "none";
+
     layer.classList.remove("hidden");
-    // Reinicia animação CSS
     layer.style.animation = "none";
     layer.offsetHeight;
     layer.style.animation = "";
 
-    setTimeout(() => {
-      layer.classList.add("hidden");
-    }, 1150);
+    setTimeout(() => layer.classList.add("hidden"), 1150);
+  },
+
+  // Dispara raio de energia no Canvas entre dois elementos da tela
+  dispararRaioAtaque(fromEl, toEl, cor = "#00f0ff") {
+    if (!fromEl || !toEl) return;
+    const r1 = fromEl.getBoundingClientRect();
+    const r2 = toEl.getBoundingClientRect();
+    this.activeBeams.push({
+      x1: r1.left + r1.width / 2,
+      y1: r1.top + r1.height / 2,
+      x2: r2.left + r2.width / 2,
+      y2: r2.top + r2.height / 2,
+      color: cor,
+      life: 1.0
+    });
+  },
+
+  mostrarDanoFlutuante(isPlayer, delta) {
+    const anchor = document.getElementById(isPlayer ? "player-lp-float" : "enemy-lp-float");
+    if (!anchor) return;
+    const tag = document.createElement("div");
+    tag.className = "floating-delta " + (delta < 0 ? "damage" : "heal");
+    tag.innerText = delta < 0 ? `${delta}` : `+${delta}`;
+    anchor.appendChild(tag);
+    setTimeout(() => tag.remove(), 1250);
+  },
+
+  mostrarResultadoDuelo(playerWon, reason, rewardDP) {
+    SoundFX.playVictory(playerWon);
+    const modal = document.getElementById("result-modal");
+    const box = document.getElementById("result-card-box");
+    const title = document.getElementById("result-title");
+    const rank = document.getElementById("result-rank");
+
+    box.classList.toggle("defeat", !playerWon);
+    title.innerText = playerWon ? "DUEL WINNER" : "YOU LOSE";
+    document.getElementById("result-reason").innerText = reason;
+    document.getElementById("result-turns").innerText = DuelEngine.turnCount;
+    document.getElementById("result-dp").innerText = `+${rewardDP} DP`;
+
+    if (!playerWon) rank.innerText = "C";
+    else if (DuelEngine.turnCount <= 5) rank.innerText = "S";
+    else if (DuelEngine.turnCount <= 9) rank.innerText = "A";
+    else rank.innerText = "B";
+
+    modal.classList.remove("hidden");
   },
 
   sacudirArena() {
@@ -137,11 +213,12 @@ const UI = {
     el.classList.add("lp-hit-flash");
 
     const diff = valorAlvo - valorAtual;
-    const steps = 18;
+    const steps = 16;
     let step = 0;
 
     const timer = setInterval(() => {
       step++;
+      SoundFX.playLPTick();
       const current = Math.round(valorAtual + (diff * (step / steps)));
       el.innerText = current;
       if (step >= steps) {
@@ -150,7 +227,7 @@ const UI = {
         if (isPlayer) this.displayedPlayerLP = valorAlvo;
         else this.displayedEnemyLP = valorAlvo;
       }
-    }, 22);
+    }, 28);
   },
 
   inspecionarCarta(card) {
@@ -165,6 +242,7 @@ const UI = {
     else if (card.subtype === "EFFECT") cls += " effect";
 
     const stars = card.level > 0 ? "★".repeat(Math.min(card.level, 12)) : "";
+    const svg = CARD_SVGS[card.race] || CARD_SVGS.Normal;
 
     preview.innerHTML = `
       <div class="${cls}">
@@ -174,7 +252,7 @@ const UI = {
         </div>
         <div class="big-card-stars">${stars}</div>
         <div class="big-card-art">
-          <span>${card.race}</span>
+          ${svg}
           <small style="color:#ffd166; margin-top:4px;">${card.subtype}</small>
         </div>
         <div class="big-card-footer">
@@ -205,18 +283,25 @@ const UI = {
     this.resetarSelecoes();
 
     const avancarTurnosIA = () => {
+      if (DuelEngine.duelOver) return;
       DuelEngine.nextTurn();
+      SoundFX.playDraw();
       this.renderizar();
       const atual = DuelEngine.players[DuelEngine.currentPlayer];
       if (!atual.isHuman && !DuelEngine.duelOver) {
         this.registrarLog(`${atual.name} está analisando o campo...`);
         DuelAI.executarTurnoIA(atual.id, (logIA) => {
           this.registrarLog(logIA);
-          if (logIA.includes("-")) this.sacudirArena();
+          if (logIA.includes("atacou") || logIA.includes("destruiu")) {
+            SoundFX.playAttack();
+            this.sacudirArena();
+          } else if (logIA.includes("invocado")) {
+            SoundFX.playSummon(false);
+          }
           this.renderizar();
           setTimeout(avancarTurnosIA, 950);
         });
-      } else {
+      } else if (!DuelEngine.duelOver) {
         this.registrarLog("Sua vez! Você comprou 1 card.");
         this.renderizar();
       }
@@ -250,20 +335,15 @@ const UI = {
       document.getElementById(`phase-${f}`).classList.toggle("active", DuelEngine.currentPhase === f);
     });
 
-    // Mão oponente
     const enemyHand = document.getElementById("enemy-hand");
     enemyHand.innerHTML = "";
     for (let i = 0; i < p1.hand.length; i++) enemyHand.innerHTML += `<div class="card-back"></div>`;
 
-    // Zonas Oponente
     this.renderizarZonasST("enemy-st-row", p1.stZones, false);
     this.renderizarZonasMonstros("enemy-monster-row", p1.monsterZones, false);
-
-    // Zonas Jogador
     this.renderizarZonasMonstros("player-monster-row", p0.monsterZones, true);
     this.renderizarZonasST("player-st-row", p0.stZones, true);
 
-    // Mão Jogador
     const handDiv = document.getElementById("player-hand");
     handDiv.innerHTML = "";
     p0.hand.forEach((c, idx) => {
@@ -274,7 +354,8 @@ const UI = {
       }
       cardEl.onmouseenter = () => this.inspecionarCarta(c);
       cardEl.onclick = () => {
-        if (DuelEngine.currentPlayer !== 0) return;
+        if (DuelEngine.currentPlayer !== 0 || DuelEngine.duelOver) return;
+        SoundFX.playDraw();
         this.resetarSelecoes();
         this.selectedHandIdx = idx;
         this.inspecionarCarta(c);
@@ -287,7 +368,7 @@ const UI = {
     this.lastSummonedSlot = -1;
   },
 
-  criarElementoCarta(c, isSelected = false) {
+  criarElementoCarta(c, isSelected = false, inFieldAttack = false) {
     const div = document.createElement("div");
     let cls = "card";
     if (c.type === "SPELL") cls += " spell";
@@ -295,6 +376,9 @@ const UI = {
     else if (c.subtype === "SYNCHRO") cls += " synchro";
     else if (c.subtype === "EFFECT") cls += " effect";
     if (isSelected) cls += " selected";
+    if (inFieldAttack) cls += " holo-aura-active";
+
+    const svg = CARD_SVGS[c.race] || CARD_SVGS.Normal;
 
     div.className = cls;
     div.innerHTML = `
@@ -302,7 +386,7 @@ const UI = {
         <span class="card-title">${c.name}</span>
         <span class="card-level">${c.level > 0 ? "★" + c.level : c.attribute[0]}</span>
       </div>
-      <div class="card-art">${c.subtype}</div>
+      <div class="card-art">${svg}</div>
       <div class="card-stats">${c.type === "MONSTER" ? `A:${c.atk} D:${c.def}` : c.type}</div>
     `;
     return div;
@@ -335,7 +419,7 @@ const UI = {
           slot.appendChild(setDiv);
           if (isPlayer) slot.onmouseenter = () => this.inspecionarCarta(m.card);
         } else {
-          const cardEl = this.criarElementoCarta(m.card, isPlayer && this.selectedAttackerSlot === idx);
+          const cardEl = this.criarElementoCarta(m.card, isPlayer && this.selectedAttackerSlot === idx, m.position === "ATK");
           if (isPlayer && idx === this.lastSummonedSlot) cardEl.classList.add("anim-summon");
           if (m.position === "DEF") cardEl.style.transform = "rotate(90deg) scale(0.85)";
           cardEl.onmouseenter = () => this.inspecionarCarta(m.card);
@@ -366,6 +450,11 @@ const UI = {
     const prompt = document.getElementById("action-prompt");
     const btns = document.getElementById("action-buttons");
     btns.innerHTML = "";
+
+    if (DuelEngine.duelOver) {
+      prompt.innerText = "Duelo encerrado.";
+      return;
+    }
 
     if (DuelEngine.currentPlayer !== 0) {
       prompt.innerText = "Aguardando resolução do turno do oponente...";
@@ -418,15 +507,22 @@ const UI = {
   },
 
   clicarSlotJogador(slotIdx) {
-    if (DuelEngine.currentPlayer !== 0) return;
+    if (DuelEngine.currentPlayer !== 0 || DuelEngine.duelOver) return;
 
     if (DuelEngine.currentPhase === "BP") {
       const m = DuelEngine.players[0].monsterZones[slotIdx];
       if (m && m.position === "ATK" && !m.attacked) {
         this.selectedAttackerSlot = slotIdx;
+        // Ataque Direto com Raio no Canvas até ao HUD do Inimigo
         if (!DuelEngine.players[1].monsterZones.some(em => em !== null)) {
-          const cardEl = document.getElementById("player-monster-row").children[slotIdx].querySelector(".card");
+          const atkSlotEl = document.getElementById("player-monster-row").children[slotIdx];
+          const enemyHudEl = document.getElementById("hud-enemy-box");
+          const cardEl = atkSlotEl.querySelector(".card");
           if (cardEl) cardEl.classList.add("anim-attack");
+
+          SoundFX.playAttack();
+          this.dispararRaioAtaque(atkSlotEl, enemyHudEl, "#00f0ff");
+
           setTimeout(() => {
             const res = DuelEngine.declareAttack(0, slotIdx, 0);
             this.registrarLog(res.msg);
@@ -461,8 +557,9 @@ const UI = {
 
     if (res.ok) {
       this.lastSummonedSlot = slotIdx;
+      SoundFX.playSummon(eraTributo);
       if (eraTributo) {
-        this.dispararCinematica(`INVOCAÇÃO POR TRIBUTO: ${cardInvocada.name.toUpperCase()}!`);
+        this.dispararCinematica(`INVOCAÇÃO POR TRIBUTO: ${cardInvocada.name.toUpperCase()}!`, "TRIBUTE");
       }
     }
 
@@ -472,16 +569,22 @@ const UI = {
   },
 
   clicarSlotOponente(slotIdx) {
-    if (DuelEngine.currentPhase === "BP" && this.selectedAttackerSlot !== null) {
+    if (DuelEngine.currentPhase === "BP" && this.selectedAttackerSlot !== null && !DuelEngine.duelOver) {
       const atkSlot = this.selectedAttackerSlot;
-      const cardEl = document.getElementById("player-monster-row").children[atkSlot].querySelector(".card");
+      const atkSlotEl = document.getElementById("player-monster-row").children[atkSlot];
+      const defSlotEl = document.getElementById("enemy-monster-row").children[slotIdx];
+      const cardEl = atkSlotEl.querySelector(".card");
       if (cardEl) cardEl.classList.add("anim-attack");
+
+      SoundFX.playAttack();
+      this.dispararRaioAtaque(atkSlotEl, defSlotEl, "#ffd166");
 
       setTimeout(() => {
         const res = DuelEngine.declareAttack(0, atkSlot, slotIdx);
         this.registrarLog(res.msg);
         if (res.msg.includes("CORRENTE")) {
-          this.dispararCinematica("ARMADILHA ATIVADA!");
+          SoundFX.playSpellTrap();
+          this.dispararCinematica("ARMADILHA ATIVADA!", "TRAP");
         }
         this.sacudirArena();
         this.selectedAttackerSlot = null;
@@ -493,8 +596,11 @@ const UI = {
   usarMagiaArmadilha() {
     const card = DuelEngine.players[0].hand[this.selectedHandIdx];
     const res = DuelEngine.activateSpellOrSetTrap(0, this.selectedHandIdx);
-    if (res.ok && card.type === "SPELL") {
-      this.dispararCinematica(`MAGIA ATIVADA: ${card.name.toUpperCase()}`);
+    if (res.ok) {
+      SoundFX.playSpellTrap();
+      if (card.type === "SPELL") {
+        this.dispararCinematica(`MAGIA ATIVADA: ${card.name.toUpperCase()}`, "SPELL");
+      }
     }
     this.registrarLog(res.msg);
     this.resetarSelecoes();
@@ -515,7 +621,8 @@ const UI = {
         const res = DuelEngine.synchroSummon(0, idx);
         if (res.ok) {
           this.lastSummonedSlot = res.slot;
-          this.dispararCinematica(`INVOCAÇÃO-SINCRO: ${c.name.toUpperCase()}!`);
+          SoundFX.playSynchro();
+          this.dispararCinematica(`INVOCAÇÃO-SINCRO: ${c.name.toUpperCase()}!`, "SYNCHRO");
         }
         this.registrarLog(res.msg);
         this.fecharExtraDeck();
@@ -531,8 +638,8 @@ const UI = {
     document.getElementById("extra-modal").classList.add("hidden");
   },
 
-  // Partículas Holográficas Ambientais
-  iniciarParticulasArena() {
+  // Motor Visual Canvas: Partículas Ambientais + Feixes de Laser de Ataque
+  iniciarMotorVisualCanvas() {
     const canvas = document.getElementById("arena-particles");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -555,6 +662,8 @@ const UI = {
 
     const loop = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 1. Partículas Ambientais
       for (const p of particles) {
         p.x += p.vx;
         p.y += p.vy;
@@ -567,6 +676,39 @@ const UI = {
         ctx.fillStyle = p.color;
         ctx.fill();
       }
+
+      // 2. Feixes de Ataque Estilo Anime
+      for (let i = this.activeBeams.length - 1; i >= 0; i--) {
+        const b = this.activeBeams[i];
+        ctx.save();
+        ctx.globalAlpha = b.life;
+        ctx.strokeStyle = b.color;
+        ctx.shadowColor = b.color;
+        ctx.shadowBlur = 22;
+        ctx.lineWidth = 8 * b.life;
+
+        ctx.beginPath();
+        ctx.moveTo(b.x1, b.y1);
+        ctx.lineTo(b.x2, b.y2);
+        ctx.stroke();
+
+        // Núcleo branco do laser
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3 * b.life;
+        ctx.stroke();
+
+        // Explosão no ponto de impacto
+        ctx.beginPath();
+        ctx.arc(b.x2, b.y2, (1 - b.life) * 48, 0, Math.PI * 2);
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+
+        b.life -= 0.035;
+        if (b.life <= 0) this.activeBeams.splice(i, 1);
+      }
+
       requestAnimationFrame(loop);
     };
     loop();

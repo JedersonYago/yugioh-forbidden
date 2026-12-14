@@ -1,8 +1,8 @@
 const DuelEngine = {
   isTagDuel: false,
   turnCount: 1,
-  currentPlayer: 0, // 0: Jogador, 1: Oponente 1 (ou 0: Jogador, 1: Oponente 1, 2: Parceiro, 3: Oponente 2)
-  currentPhase: "M1", // DP, SP, M1, BP, M2, EP
+  currentPlayer: 0,
+  currentPhase: "M1",
   duelOver: false,
   players: [],
 
@@ -19,7 +19,7 @@ const DuelEngine = {
       return {
         id: idx,
         name: cfg.name,
-        team: idx % 2, // 0 = Time Jogador, 1 = Time Adversário
+        team: idx % 2,
         isHuman: cfg.isHuman || false,
         lp: startingLP,
         mainDeck: main,
@@ -32,13 +32,11 @@ const DuelEngine = {
       };
     });
 
-    // Compra inicial de 5 cartas para cada participante
     this.players.forEach((_, idx) => {
       for (let i = 0; i < 5; i++) this.drawCard(idx, false);
     });
   },
 
-  // No Tag Duel 2v2, os parceiros do mesmo time compartilham o campo e os LP
   getTeamLeader(playerId) {
     return this.isTagDuel ? (playerId % 2) : playerId;
   },
@@ -64,7 +62,6 @@ const DuelEngine = {
     const req = getTributosNecessarios(card);
     if (tributeSlots.length !== req) return { ok: false, msg: `Requer ${req} tributo(s).` };
 
-    // Envia tributos para o cemitério
     tributeSlots.forEach(s => {
       if (fieldOwner.monsterZones[s]) {
         fieldOwner.graveyard.push(fieldOwner.monsterZones[s].card);
@@ -78,12 +75,11 @@ const DuelEngine = {
     p.normalSummonUsed = true;
     fieldOwner.monsterZones[targetSlot] = {
       card,
-      position, // "ATK" ou "DEF"
+      position,
       faceDown: position === "DEF",
       attacked: false
     };
 
-    // Dispara efeito de Invocação Normal (se virado para cima)
     let logExtra = "";
     if (position === "ATK" && card.effect && card.effect.trigger === "ON_NORMAL_SUMMON") {
       logExtra = " | " + this.resolveEffect(playerId, card.effect);
@@ -92,7 +88,6 @@ const DuelEngine = {
     return { ok: true, msg: `${card.name} invocado em ${position}!${logExtra}` };
   },
 
-  // Verifica se é possível fazer Invocação-Sincro (Regulador Nível 3 + Não-Regulador Nível 4 = Nível 7)
   canSynchroSummon(playerId, extraIdx) {
     const fieldOwner = this.players[this.getTeamLeader(playerId)];
     const synchroCard = this.players[playerId].extraDeck[extraIdx];
@@ -125,7 +120,6 @@ const DuelEngine = {
     const fieldOwner = this.players[this.getTeamLeader(playerId)];
     const synchroCard = p.extraDeck.splice(extraIdx, 1)[0];
 
-    // Envia materiais ao Cemitério
     fieldOwner.graveyard.push(fieldOwner.monsterZones[materials.tunerSlot].card);
     fieldOwner.graveyard.push(fieldOwner.monsterZones[materials.nonTunerSlot].card);
     fieldOwner.monsterZones[materials.tunerSlot] = null;
@@ -179,7 +173,6 @@ const DuelEngine = {
 
     atkMon.attacked = true;
 
-    // Corrente de Resposta: Verifica se o defensor tem Armadilha baixada (Barreira Espelhada)
     const trapIdx = defField.stZones.findIndex(st => st && st.card.effect && st.card.effect.trigger === "ON_ATTACK_DECLARED");
     if (trapIdx !== -1) {
       const trap = defField.stZones[trapIdx].card;
@@ -190,11 +183,10 @@ const DuelEngine = {
       return { ok: true, msg: `CORRENTE! ${trap.name} ativada! ${atkMon.card.name} foi destruído!` };
     }
 
-    // Ataque Direto
     const hasEnemyMonsters = defField.monsterZones.some(m => m !== null);
     if (!hasEnemyMonsters) {
       this.changeLP(enemyLeaderId, -atkMon.card.atk);
-      return { ok: true, msg: `${atkMon.card.name} atacou diretamente! (-${atkMon.card.atk} LP)` };
+      return { ok: true, direct: true, msg: `${atkMon.card.name} atacou diretamente! (-${atkMon.card.atk} LP)` };
     }
 
     const defMon = defField.monsterZones[defSlot];
@@ -209,9 +201,9 @@ const DuelEngine = {
       if (defMon.position === "ATK") {
         const dmg = atkMon.card.atk - defVal;
         this.changeLP(enemyLeaderId, -dmg);
-        return { ok: true, msg: `${atkMon.card.name} destruiu ${defMon.card.name}! (-${dmg} LP)` };
+        return { ok: true, destroyedEnemySlot: defSlot, msg: `${atkMon.card.name} destruiu ${defMon.card.name}! (-${dmg} LP)` };
       }
-      return { ok: true, msg: `${atkMon.card.name} destruiu ${defMon.card.name} em Defesa!` };
+      return { ok: true, destroyedEnemySlot: defSlot, msg: `${atkMon.card.name} destruiu ${defMon.card.name} em Defesa!` };
     } else if (atkMon.card.atk < defVal) {
       const dmg = defVal - atkMon.card.atk;
       this.changeLP(this.getTeamLeader(attackerId), -dmg);
@@ -227,7 +219,7 @@ const DuelEngine = {
         defField.graveyard.push(defMon.card);
         defField.monsterZones[defSlot] = null;
       }
-      return { ok: true, msg: "Empate na batalha!" };
+      return { ok: true, destroyedEnemySlot: defSlot, msg: "Empate na batalha!" };
     }
   },
 
@@ -259,14 +251,31 @@ const DuelEngine = {
 
   changeLP(leaderId, delta) {
     this.players[leaderId].lp = Math.max(0, this.players[leaderId].lp + delta);
+    if (typeof UI !== "undefined") {
+      UI.mostrarDanoFlutuante(leaderId === 0, delta);
+    }
     if (this.players[leaderId].lp === 0) {
-      this.endDuel(1 - leaderId, "Pontos de Vida zerados!");
+      this.endDuel(1 - leaderId, "PONTOS DE VIDA ZERADOS");
     }
   },
 
   endDuel(winningTeam, reason) {
+    if (this.duelOver) return;
     this.duelOver = true;
-    alert(`FIM DE DUELO! Time ${winningTeam === 0 ? "Jogador" : "Oponente"} venceu! (${reason})`);
+    const playerWon = winningTeam === 0;
+    const reward = playerWon ? (this.isTagDuel ? 800 : 500) : 100;
+
+    if (typeof GameState !== "undefined") {
+      GameState.profile.money += reward;
+      GameState.profile.exp += playerWon ? 150 : 40;
+      GameState.save();
+    }
+
+    if (typeof UI !== "undefined") {
+      setTimeout(() => {
+        UI.mostrarResultadoDuelo(playerWon, reason, reward);
+      }, 850);
+    }
   },
 
   nextTurn() {

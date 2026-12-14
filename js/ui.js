@@ -421,7 +421,6 @@ const UI = {
 
       if (m) {
         if (m.faceDown) {
-          // Carta baixada em Defesa fica fisicamente horizontal com verso espiral!
           const setDiv = document.createElement("div");
           setDiv.className = "card-set-horizontal";
           if (isPlayer && idx === this.lastSummonedSlot) setDiv.classList.add("anim-summon");
@@ -478,7 +477,7 @@ const UI = {
     }
 
     if (this.selectedHandIdx === null) {
-      prompt.innerText = "Selecione um card da mão ou avance para a Battle Phase (BP).";
+      prompt.innerText = "Selecione um card da mão ou clique em um monstro seu no campo para mudar posição.";
       return;
     }
 
@@ -545,7 +544,17 @@ const UI = {
       return;
     }
 
-    if (!this.pendingMode) return;
+    if (!this.pendingMode) {
+      const m = DuelEngine.players[0].monsterZones[slotIdx];
+      if (m) {
+        const res = DuelEngine.changeBattlePosition(0, slotIdx);
+        if (res.ok) SoundFX.playDraw();
+        this.registrarLog(res.msg);
+        this.renderizar();
+      }
+      return;
+    }
+
     const zones = DuelEngine.players[0].monsterZones;
 
     if (this.selectedTributes.length < this.requiredTributes) {
@@ -658,7 +667,6 @@ const UI = {
     resize();
     window.addEventListener("resize", resize);
 
-    // Partículas de brisa marítima / energia dourada e ciano
     const particles = Array.from({ length: 36 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,

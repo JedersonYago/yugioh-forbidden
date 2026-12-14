@@ -71,21 +71,51 @@ const DuelEngine = {
 
     if (fieldOwner.monsterZones[targetSlot] !== null) return { ok: false, msg: "Espaço ocupado!" };
 
+    const isSetOrDef = (position === "SET" || position === "DEF");
+    const finalPos = isSetOrDef ? "DEF" : "ATK";
+
     p.hand.splice(handIdx, 1);
     p.normalSummonUsed = true;
     fieldOwner.monsterZones[targetSlot] = {
       card,
-      position,
-      faceDown: position === "DEF",
-      attacked: false
+      position: finalPos,
+      faceDown: (position === "SET"),
+      attacked: false,
+      changedPosThisTurn: true
     };
 
     let logExtra = "";
-    if (position === "ATK" && card.effect && card.effect.trigger === "ON_NORMAL_SUMMON") {
+    if (finalPos === "ATK" && card.effect && card.effect.trigger === "ON_NORMAL_SUMMON") {
       logExtra = " | " + this.resolveEffect(playerId, card.effect);
     }
 
-    return { ok: true, msg: `${card.name} invocado em ${position}!${logExtra}` };
+    const msgAcao = position === "SET"
+      ? "Um monstro foi baixado em Modo de Defesa!"
+      : `${card.name} foi invocado em Modo de Ataque!${logExtra}`;
+
+    return { ok: true, msg: msgAcao };
+  },
+
+  changeBattlePosition(playerId, slotIdx) {
+    if (this.currentPlayer !== playerId || (this.currentPhase !== "M1" && this.currentPhase !== "M2")) {
+      return { ok: false, msg: "Só é possível mudar posição na Main Phase." };
+    }
+    const fieldOwner = this.players[this.getTeamLeader(playerId)];
+    const mon = fieldOwner.monsterZones[slotIdx];
+    if (!mon) return { ok: false, msg: "Nenhum monstro neste slot." };
+    if (mon.changedPosThisTurn) {
+      return { ok: false, msg: "Este monstro já mudou de posição ou foi invocado neste turno." };
+    }
+
+    mon.changedPosThisTurn = true;
+    if (mon.faceDown) {
+      mon.faceDown = false;
+      mon.position = "ATK";
+      return { ok: true, msg: `Invocação-Virar! ${mon.card.name} mudou para Modo de Ataque!` };
+    }
+
+    mon.position = (mon.position === "ATK") ? "DEF" : "ATK";
+    return { ok: true, msg: `${mon.card.name} mudou para Modo de ${mon.position === "ATK" ? "Ataque" : "Defesa"}!` };
   },
 
   canSynchroSummon(playerId, extraIdx) {
@@ -130,7 +160,8 @@ const DuelEngine = {
       card: synchroCard,
       position: "ATK",
       faceDown: false,
-      attacked: false
+      attacked: false,
+      changedPosThisTurn: true
     };
 
     let extraLog = "";
@@ -286,7 +317,12 @@ const DuelEngine = {
     activeP.normalSummonUsed = false;
 
     const fieldOwner = this.players[this.getTeamLeader(this.currentPlayer)];
-    fieldOwner.monsterZones.forEach(m => { if (m) m.attacked = false; });
+    fieldOwner.monsterZones.forEach(m => {
+      if (m) {
+        m.attacked = false;
+        m.changedPosThisTurn = false;
+      }
+    });
 
     this.drawCard(this.currentPlayer, true);
   }

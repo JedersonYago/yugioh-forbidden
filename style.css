@@ -1,0 +1,111 @@
+body {
+  background-color: #121218;
+  color: #f0f0f0;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: 20px;
+}
+
+.arena {
+  width: 800px;
+  text-align: center;
+}
+
+.player-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1e1e2a;
+  padding: 10px 20px;
+  border-radius: 8px;
+}
+
+.lp {
+  font-size: 22px;
+  font-weight: bold;
+  color: #ffcc00;
+}
+
+.field {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 40px;
+  margin: 30px 0;
+}
+
+.slot {
+  width: 150px;
+  height: 210px;
+  border: 2px dashed #555;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: #1a1a24;
+  padding: 10px;
+}
+
+.hand {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.card {
+  width: 130px;
+  height: 190px;
+  background: linear-gradient(145deg, #a67c52, #6e4e2e);
+  border: 3px solid #d4af37;
+  border-radius: 8px;
+  padding: 8px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.15s;
+  position: relative;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+}
+
+.card.selected {
+  border-color: #00ffcc;
+  box-shadow: 0 0 15px #00ffcc;
+  transform: translateY(-15px);
+}
+
+.badge {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  background: #00ffcc;
+  color: #000;
+  font-weight: bold;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+button {
+  background: #d4af37;
+  color: #000;
+  border: none;
+  padding: 10px 18px;
+  font-weight: bold;
+  border-radius: 5px;
+  cursor: pointer;
+  margin: 0 5px;
+}
+
+button:hover { background: #f0c84b; }
+#log { color: #8be9fd; margin-bottom: 15px; font-weight: bold; }

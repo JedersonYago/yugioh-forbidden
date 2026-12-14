@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Protótipo Forbidden Memories</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="arena">
+    <!-- Status do Oponente -->
+    <div class="player-bar">
+      <h2>Oponente (Heishin)</h2>
+      <div class="lp">LP: <span id="enemy-lp">8000</span></div>
+    </div>
+
+    <!-- Campo de Batalha -->
+    <div class="field">
+      <div class="slot" id="enemy-slot">Vazio</div>
+      <div class="vs">VS</div>
+      <div class="slot" id="player-slot">Seu Campo</div>
+    </div>
+
+    <!-- Log de ações -->
+    <div id="log">Clique nas cartas da mão para selecionar a ordem da fusão!</div>
+
+    <!-- Controles e Mão do Jogador -->
+    <div class="controls">
+      <button onclick="invocarCarta()">Invocar / Fundir Selecionadas</button>
+      <button onclick="atacar()">Atacar!</button>
+      <button onclick="limparSelecao()">Limpar Seleção</button>
+    </div>
+
+    <div class="hand" id="player-hand"></div>
+    <div class="lp">Seus LP: <span id="player-lp">8000</span></div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

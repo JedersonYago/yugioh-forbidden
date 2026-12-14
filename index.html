@@ -25,7 +25,7 @@
     </div>
   </section>
 
-  <!-- TELA 2: ACADEMIA (BASE PARA ETAPA 2) -->
+  <!-- TELA 2: ACADEMIA -->
   <section id="screen-academy" class="screen">
     <div class="academy-panel">
       <div class="academy-header">
@@ -38,7 +38,7 @@
       </div>
       <div class="academy-body">
         <h2>Entrada Principal da Academia</h2>
-        <p>Bem-vindo à Academia! Na próxima etapa, você poderá caminhar entre os dormitórios, loja de pacotes, refeitório e conversar com os personagens para aumentar a afinidade.</p>
+        <p>Bem-vindo à Academia! Entre na Arena Holográfica para testar suas estratégias em Duelos Individuais ou Tag Duels.</p>
         <div class="academy-actions">
           <button class="btn-primary" onclick="UI.iniciarDueloRapido(false)">Desafiar Duelista (1v1)</button>
           <button class="btn-primary" onclick="UI.iniciarDueloRapido(true)">Iniciar Tag Duel (2v2)</button>
@@ -47,98 +47,225 @@
     </div>
   </section>
 
-  <!-- TELA 3: CAMPO DE DUELO (ESTILO TAG FORCE PSP) -->
-  <section id="screen-duel" class="screen">
-    <div class="duel-layout">
+  <!-- TELA 3: ARENA DE DUELO HOLOGRÁFICA PREMIUM -->
+  <section id="screen-duel" class="screen duel-universe">
+    <!-- Partículas Ambientais em Canvas -->
+    <canvas id="arena-particles"></canvas>
 
-      <!-- Painel Esquerdo: Detalhes da Carta (Clássico PSP) -->
-      <aside class="card-inspector">
-        <div class="inspector-header">DETALHES DA CARTA</div>
-        <div id="inspector-card-preview" class="inspector-preview">
-          <p class="placeholder-text">Passe o mouse ou clique em uma carta para inspecionar</p>
+    <!-- Camada de Efeitos Cinematográficos (Invocações, Ataques, Vitória/Derrota) -->
+    <div id="cinematic-layer" class="cinematic-layer hidden">
+      <div class="cinematic-ring"></div>
+      <div class="cinematic-banner" id="cinematic-text">INVOCAÇÃO-SINCRO!</div>
+    </div>
+
+    <div class="duel-shell">
+      <!-- PAINEL ESQUERDO: INSPETOR DE CARTA 3D + HISTÓRICO -->
+      <aside class="holo-sidebar left-sidebar">
+        <div class="panel-title">
+          <span class="dot cyan"></span> ANALISADOR DE CARD
         </div>
+
+        <div id="inspector-card-preview" class="inspector-stage">
+          <div class="inspector-empty">
+            <span>◈</span>
+            <p>Passe o cursor ou selecione uma carta para projetar</p>
+          </div>
+        </div>
+
+        <div class="inspector-meta" id="inspector-meta">
+          <span class="tag-badge">AGUARDANDO SINAL</span>
+        </div>
+
         <div class="inspector-desc" id="inspector-desc">
-          Selecione uma carta na mão ou no campo para ver seu atributo, nível, ATK/DEF e efeito completo.
+          Os dados táticos, atributos, nível e efeitos do card selecionado aparecerão neste terminal.
         </div>
-        <div class="duel-system-btns">
-          <button class="btn-small" onclick="UI.abrirExtraDeck()">Extra Deck (<span id="extra-count">0</span>)</button>
-          <button class="btn-small btn-danger" onclick="UI.renderizar()">Desistir</button>
+
+        <!-- Histórico de Acontecimentos -->
+        <div class="panel-title" style="margin-top: 8px;">
+          <span class="dot gold"></span> LOG DE BATALHA
+        </div>
+        <div id="battle-history" class="battle-history"></div>
+
+        <div class="sidebar-footer">
+          <button class="holo-btn cyan" onclick="UI.abrirExtraDeck()">
+            EXTRA DECK [<span id="extra-count">0</span>]
+          </button>
+          <button class="holo-btn danger" onclick="UI.abrirTela('screen-menu')">
+            ENCERRAR
+          </button>
         </div>
       </aside>
 
-      <!-- Centro: Arena de Duelo -->
-      <main class="arena-center">
-        <!-- HUD Superior -->
-        <div class="hud-top">
-          <div class="lp-box enemy">
-            <span id="enemy-name">Oponente</span>
-            <div class="lp-value" id="enemy-lp">8000</div>
-          </div>
-          <div class="turn-info">
-            <div id="turn-indicator">TURNO 1 - SUA VEZ</div>
-            <div id="duel-log">Duelo iniciado!</div>
-          </div>
-          <div class="lp-box player">
-            <span id="player-name">Você</span>
-            <div class="lp-value" id="player-lp">8000</div>
-          </div>
-        </div>
-
-        <!-- Mão do Oponente -->
-        <div class="hand-row enemy-hand" id="enemy-hand"></div>
-
-        <!-- Tabuleiro 5x4 + Zonas Laterais -->
-        <div class="table-area">
-          <div class="side-column">
-            <div class="side-slot card-back" title="Extra Deck Oponente">EXTRA</div>
-            <div class="side-slot icon-slot" id="enemy-gy" title="Cemitério Oponente">💀 0</div>
-            <div class="side-slot icon-slot" title="Carta de Campo">✦</div>
-            <div class="side-slot card-back" id="player-deck-count" title="Seu Deck">40</div>
+      <!-- CENTRO: ARENA 3D EM PERSPECTIVA -->
+      <main class="arena-viewport" id="arena-viewport">
+        <!-- HUD SUPERIOR: STATUS DOS DUELISTAS -->
+        <header class="duel-hud">
+          <!-- Duelista Jogador (Azul Elétrico) -->
+          <div class="duelist-card player-side" id="hud-player-box">
+            <div class="avatar-hex player-avatar">
+              <span>P1</span>
+            </div>
+            <div class="duelist-info">
+              <div class="duelist-name" id="player-name">Você</div>
+              <div class="lp-bar-bg">
+                <div class="lp-bar-fill player-fill" id="player-lp-bar" style="width: 100%;"></div>
+              </div>
+            </div>
+            <div class="lp-readout player-lp" id="player-lp">8000</div>
           </div>
 
-          <div class="board">
-            <div class="board-row" id="enemy-st-row"></div>
-            <div class="board-row" id="enemy-monster-row"></div>
+          <!-- Núcleo Central de Turno e Status -->
+          <div class="turn-core">
+            <div class="turn-badge" id="turn-indicator">TURNO 1 • SUA VEZ</div>
+            <div class="live-banner" id="duel-log">SISTEMA DE DUELO ONLINE</div>
+          </div>
 
-            <!-- Barra de Fases Oficial -->
-            <div class="phase-bar">
-              <span class="phase" id="phase-DP">DP</span> →
-              <span class="phase" id="phase-SP">SP</span> →
-              <span class="phase active" id="phase-M1" onclick="UI.mudarFase('M1')">M1</span> →
-              <span class="phase" id="phase-BP" onclick="UI.mudarFase('BP')">BP</span> →
-              <span class="phase" id="phase-M2" onclick="UI.mudarFase('M2')">M2</span> →
-              <span class="phase" id="phase-EP" onclick="UI.encerrarTurno()">EP</span>
+          <!-- Duelista Adversário (Vermelho / Violeta) -->
+          <div class="duelist-card enemy-side" id="hud-enemy-box">
+            <div class="lp-readout enemy-lp" id="enemy-lp">8000</div>
+            <div class="duelist-info" style="text-align: right;">
+              <div class="duelist-name" id="enemy-name">Oponente</div>
+              <div class="lp-bar-bg">
+                <div class="lp-bar-fill enemy-fill" id="enemy-lp-bar" style="width: 100%;"></div>
+              </div>
+            </div>
+            <div class="avatar-hex enemy-avatar">
+              <span>CPU</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- MÃO DO ADVERSÁRIO -->
+        <div class="hand-zone enemy-hand-zone" id="enemy-hand"></div>
+
+        <!-- PALCO 3D DO TABULEIRO -->
+        <div class="perspective-stage">
+          <div class="holo-board" id="holo-board">
+            <!-- Grade Energética de Fundo -->
+            <div class="board-grid-overlay"></div>
+
+            <!-- COLUNA ESQUERDA DO TABULEIRO (Zonas Auxiliares) -->
+            <div class="board-wing left-wing">
+              <!-- Lado Adversário -->
+              <div class="aux-zone enemy-zone" title="Extra Deck do Adversário">
+                <span class="zone-label">EXTRA</span>
+                <div class="deck-stack enemy-stack" id="enemy-extra-count">0</div>
+              </div>
+              <div class="aux-zone enemy-zone" id="enemy-gy" title="Cemitério do Adversário">
+                <span class="zone-label">GY</span>
+                <span class="zone-count">0</span>
+              </div>
+              <div class="aux-zone enemy-zone" title="Zona de Banimento do Adversário">
+                <span class="zone-label">BAN</span>
+                <span class="zone-count">0</span>
+              </div>
+
+              <div class="wing-divider"></div>
+
+              <!-- Lado Jogador -->
+              <div class="aux-zone player-zone" title="Zona de Campo">
+                <span class="zone-label">FIELD</span>
+                <span class="zone-icon">✦</span>
+              </div>
+              <div class="aux-zone player-zone" title="Zona de Banimento">
+                <span class="zone-label">BAN</span>
+                <span class="zone-count">0</span>
+              </div>
+              <div class="aux-zone player-zone deck-interactive" id="player-deck-box" title="Main Deck">
+                <span class="zone-label">DECK</span>
+                <div class="deck-stack player-stack" id="player-deck-count">40</div>
+              </div>
             </div>
 
-            <div class="board-row" id="player-monster-row"></div>
-            <div class="board-row" id="player-st-row"></div>
-          </div>
+            <!-- NÚCLEO CENTRAL DO TABULEIRO (5x4 ZONAS + BARRA DE FASES) -->
+            <div class="board-core">
+              <!-- Zonas de Magia/Armadilha do Adversário -->
+              <div class="zone-row enemy-row" id="enemy-st-row"></div>
+              <!-- Zonas de Monstros do Adversário -->
+              <div class="zone-row enemy-row" id="enemy-monster-row"></div>
 
-          <div class="side-column">
-            <div class="side-slot card-back" id="enemy-deck-count" title="Deck Oponente">40</div>
-            <div class="side-slot icon-slot" title="Campo Oponente">✦</div>
-            <div class="side-slot icon-slot" id="player-gy" title="Seu Cemitério">💀 0</div>
-            <div class="side-slot card-back" onclick="UI.abrirExtraDeck()" style="cursor:pointer" title="Abrir Extra Deck">EXTRA</div>
+              <!-- DIVISOR HOLOGRÁFICO CENTRAL + BARRA DE FASES -->
+              <div class="center-nexus">
+                <div class="nexus-core-emblem"></div>
+                <div class="phase-track">
+                  <button class="phase-node" id="phase-DP" disabled>DP</button>
+                  <span class="phase-link"></span>
+                  <button class="phase-node" id="phase-SP" disabled>SP</button>
+                  <span class="phase-link"></span>
+                  <button class="phase-node active" id="phase-M1" onclick="UI.mudarFase('M1')">M1</button>
+                  <span class="phase-link"></span>
+                  <button class="phase-node" id="phase-BP" onclick="UI.mudarFase('BP')">BP</button>
+                  <span class="phase-link"></span>
+                  <button class="phase-node" id="phase-M2" onclick="UI.mudarFase('M2')">M2</button>
+                  <span class="phase-link"></span>
+                  <button class="phase-node ep-node" id="phase-EP" onclick="UI.encerrarTurno()">EP</button>
+                </div>
+              </div>
+
+              <!-- Zonas de Monstros do Jogador -->
+              <div class="zone-row player-row" id="player-monster-row"></div>
+              <!-- Zonas de Magia/Armadilha do Jogador -->
+              <div class="zone-row player-row" id="player-st-row"></div>
+            </div>
+
+            <!-- COLUNA DIREITA DO TABULEIRO (Zonas Auxiliares) -->
+            <div class="board-wing right-wing">
+              <!-- Lado Adversário -->
+              <div class="aux-zone enemy-zone" title="Deck do Adversário">
+                <span class="zone-label">DECK</span>
+                <div class="deck-stack enemy-stack" id="enemy-deck-count">40</div>
+              </div>
+              <div class="aux-zone enemy-zone" title="Zona de Campo do Adversário">
+                <span class="zone-label">FIELD</span>
+                <span class="zone-icon">✦</span>
+              </div>
+              <div class="aux-zone enemy-zone" title="Zona de Banimento do Adversário">
+                <span class="zone-label">BAN</span>
+                <span class="zone-count">0</span>
+              </div>
+
+              <div class="wing-divider"></div>
+
+              <!-- Lado Jogador -->
+              <div class="aux-zone player-zone" id="player-gy" title="Seu Cemitério">
+                <span class="zone-label">GY</span>
+                <span class="zone-count">0</span>
+              </div>
+              <div class="aux-zone player-zone" title="Seu Banimento">
+                <span class="zone-label">BAN</span>
+                <span class="zone-count">0</span>
+              </div>
+              <div class="aux-zone player-zone extra-interactive" onclick="UI.abrirExtraDeck()" title="Abrir Extra Deck">
+                <span class="zone-label">EXTRA</span>
+                <div class="deck-stack extra-stack" id="board-extra-count">0</div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Menu de Ação Contextutal -->
-        <div class="action-bar" id="action-bar">
-          <span id="action-prompt">Selecione uma carta na mão para jogar.</span>
-          <div class="action-buttons" id="action-buttons"></div>
+        <!-- CONSOLE TÁTICO DE AÇÕES -->
+        <div class="tactical-console" id="action-bar">
+          <div class="console-status">
+            <span class="pulse-dot"></span>
+            <span id="action-prompt">Selecione uma carta na mão para iniciar uma jogada.</span>
+          </div>
+          <div class="console-actions" id="action-buttons"></div>
         </div>
 
-        <!-- Mão do Jogador -->
-        <div class="hand-row player-hand" id="player-hand"></div>
+        <!-- MÃO DO JOGADOR (LEQUE 3D INTERATIVO) -->
+        <div class="hand-zone player-hand-zone" id="player-hand"></div>
       </main>
     </div>
 
-    <!-- Modal do Extra Deck -->
+    <!-- MODAL DO EXTRA DECK -->
     <div id="extra-modal" class="modal hidden">
-      <div class="modal-content">
-        <h3>Extra Deck (Sincro / Fusão / Xyz / Link)</h3>
+      <div class="modal-content holo-modal">
+        <div class="modal-header">
+          <h3>PORTAL DO EXTRA DECK</h3>
+          <p>Selecione um Monstro Sincro, Fusão, Xyz ou Link com materiais válidos no campo</p>
+        </div>
         <div id="extra-deck-list" class="extra-list"></div>
-        <button class="btn-secondary" onclick="UI.fecharExtraDeck()">Fechar</button>
+        <button class="holo-btn cyan" onclick="UI.fecharExtraDeck()">FECHAR PORTAL</button>
       </div>
     </div>
   </section>

@@ -2,55 +2,51 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Yu-Gi-Oh! Forbidden Memories - Arena</title>
+  <title>Yu-Gi-Oh! Tag Force Web</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="game-container">
-    <!-- Painel Superior: LP e Controles -->
+    <!-- Painel Superior -->
     <div class="hud-top">
-      <div class="lp-box enemy">Heishin LP: <span id="enemy-lp">8000</span></div>
-      <div id="log">Selecione as cartas na mão na ordem da fusão!</div>
+      <div class="lp-box enemy">Oponente LP: <span id="enemy-lp">8000</span></div>
+      <div id="log">Duelo iniciado! Fase Principal 1 (M1).</div>
       <div class="lp-box player">Seus LP: <span id="player-lp">8000</span></div>
     </div>
 
-    <!-- Mão do Oponente (Verso das cartas) -->
+    <!-- Mão do Oponente -->
     <div class="hand-row enemy-hand" id="enemy-hand"></div>
 
-    <!-- Mesa Principal (Laterais + Tabuleiro 5x4) -->
+    <!-- Mesa Principal -->
     <div class="table-area">
-      <!-- Coluna Esquerda (Extra Deck Inimigo, Cemitério Inimigo, Campo Jogador, Deck Jogador) -->
+      <!-- Laterais Esquerdas -->
       <div class="side-column">
         <div class="side-slot card-back" title="Extra Deck Oponente">EXTRA</div>
         <div class="side-slot icon-slot" title="Cemitério Oponente">💀</div>
-        <div class="side-slot icon-slot" title="Carta de Campo">✦</div>
+        <div class="side-slot icon-slot" title="Campo">✦</div>
         <div class="side-slot card-back" title="Seu Deck">DECK</div>
       </div>
 
       <!-- Tabuleiro Central -->
       <div class="board">
-        <!-- Linha 1: Mágicas/Armadilhas Oponente -->
         <div class="board-row" id="enemy-st-row"></div>
-        <!-- Linha 2: Monstros Oponente -->
         <div class="board-row" id="enemy-monster-row"></div>
 
-        <!-- Barra de Fases Central -->
+        <!-- Barra de Fases Oficial -->
         <div class="phase-bar">
-          <span class="phase">DP</span> →
-          <span class="phase">SP</span> →
-          <span class="phase active">M1</span> →
-          <span class="phase" onclick="atacar()" title="Clique para atacar">BP</span> →
-          <span class="phase">M2</span> →
-          <span class="phase" onclick="passarTurno()" title="Passar turno">EP</span>
+          <span class="phase" id="phase-DP">DP</span> →
+          <span class="phase" id="phase-SP">SP</span> →
+          <span class="phase active" id="phase-M1" onclick="mudarFase('M1')">M1</span> →
+          <span class="phase" id="phase-BP" onclick="mudarFase('BP')">BP</span> →
+          <span class="phase" id="phase-M2" onclick="mudarFase('M2')">M2</span> →
+          <span class="phase" id="phase-EP" onclick="passarTurno()">EP</span>
         </div>
 
-        <!-- Linha 3: Monstros Jogador -->
         <div class="board-row" id="player-monster-row"></div>
-        <!-- Linha 4: Mágicas/Armadilhas Jogador -->
         <div class="board-row" id="player-st-row"></div>
       </div>
 
-      <!-- Coluna Direita (Deck Inimigo, Campo Inimigo, Cemitério Jogador, Extra Deck Jogador) -->
+      <!-- Laterais Direitas -->
       <div class="side-column">
         <div class="side-slot card-back" title="Deck Oponente">DECK</div>
         <div class="side-slot icon-slot" title="Campo Oponente">✦</div>
@@ -59,16 +55,14 @@
       </div>
     </div>
 
+    <!-- Menu de Ação da Carta Selecionada (Estilo Tag Force) -->
+    <div class="action-menu" id="action-menu">
+      <span id="selected-card-info">Selecione uma carta na mão para jogar</span>
+      <div class="action-buttons" id="action-buttons"></div>
+    </div>
+
     <!-- Mão do Jogador -->
     <div class="hand-row player-hand" id="player-hand"></div>
-
-    <!-- Botões de Ação -->
-    <div class="controls">
-      <button onclick="prepararInvocacao()">Fundir / Preparar Carta</button>
-      <button onclick="atacar()">Batalhar (BP)</button>
-      <button onclick="limparSelecao()">Limpar Seleção</button>
-      <button onclick="passarTurno()">Passar Turno (EP)</button>
-    </div>
   </div>
 
   <script src="game.js"></script>

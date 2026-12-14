@@ -2,69 +2,152 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Yu-Gi-Oh! Tag Force Web</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yu-Gi-Oh! Legacy Tag Force</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="game-container">
-    <!-- Painel Superior -->
-    <div class="hud-top">
-      <div class="lp-box enemy">Oponente LP: <span id="enemy-lp">8000</span></div>
-      <div id="log">Duelo iniciado! Fase Principal 1 (M1).</div>
-      <div class="lp-box player">Seus LP: <span id="player-lp">8000</span></div>
-    </div>
 
-    <!-- Mão do Oponente -->
-    <div class="hand-row enemy-hand" id="enemy-hand"></div>
+  <!-- TELA 1: MENU PRINCIPAL -->
+  <section id="screen-menu" class="screen active">
+    <div class="menu-box">
+      <div class="subtitle">ACADEMIA DE DUELISTAS</div>
+      <h1>YU-GI-OH!<br><span>LEGACY TAG FORCE</span></h1>
+      <p class="save-status" id="save-status">Verificando dados salvos...</p>
 
-    <!-- Mesa Principal -->
-    <div class="table-area">
-      <!-- Laterais Esquerdas -->
-      <div class="side-column">
-        <div class="side-slot card-back" title="Extra Deck Oponente">EXTRA</div>
-        <div class="side-slot icon-slot" title="Cemitério Oponente">💀</div>
-        <div class="side-slot icon-slot" title="Campo">✦</div>
-        <div class="side-slot card-back" title="Seu Deck">DECK</div>
+      <div class="menu-buttons">
+        <button class="btn-primary" onclick="UI.iniciarNovoJogo()">Novo Jogo (Campanha)</button>
+        <button class="btn-secondary" id="btn-continue" onclick="UI.continuarJogo()">Continuar Jogo</button>
+        <button class="btn-secondary" onclick="UI.iniciarDueloRapido(false)">Duelo Rápido (1 vs 1)</button>
+        <button class="btn-secondary" onclick="UI.iniciarDueloRapido(true)">Tag Duel (2 vs 2)</button>
+        <button class="btn-secondary" onclick="UI.abrirTela('screen-academy')">Explorar Academia (Prévia)</button>
       </div>
+    </div>
+  </section>
 
-      <!-- Tabuleiro Central -->
-      <div class="board">
-        <div class="board-row" id="enemy-st-row"></div>
-        <div class="board-row" id="enemy-monster-row"></div>
+  <!-- TELA 2: ACADEMIA (BASE PARA ETAPA 2) -->
+  <section id="screen-academy" class="screen">
+    <div class="academy-panel">
+      <div class="academy-header">
+        <div>
+          <strong id="hud-player-name">Duelista</strong> | Nível <span id="hud-level">1</span> |
+          DP: <span id="hud-money">1000</span>
+        </div>
+        <div>Dia <span id="hud-day">1</span> - <span id="hud-time">Manhã</span></div>
+        <button class="btn-small" onclick="UI.abrirTela('screen-menu')">Menu Principal</button>
+      </div>
+      <div class="academy-body">
+        <h2>Entrada Principal da Academia</h2>
+        <p>Bem-vindo à Academia! Na próxima etapa, você poderá caminhar entre os dormitórios, loja de pacotes, refeitório e conversar com os personagens para aumentar a afinidade.</p>
+        <div class="academy-actions">
+          <button class="btn-primary" onclick="UI.iniciarDueloRapido(false)">Desafiar Duelista (1v1)</button>
+          <button class="btn-primary" onclick="UI.iniciarDueloRapido(true)">Iniciar Tag Duel (2v2)</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        <!-- Barra de Fases Oficial -->
-        <div class="phase-bar">
-          <span class="phase" id="phase-DP">DP</span> →
-          <span class="phase" id="phase-SP">SP</span> →
-          <span class="phase active" id="phase-M1" onclick="mudarFase('M1')">M1</span> →
-          <span class="phase" id="phase-BP" onclick="mudarFase('BP')">BP</span> →
-          <span class="phase" id="phase-M2" onclick="mudarFase('M2')">M2</span> →
-          <span class="phase" id="phase-EP" onclick="passarTurno()">EP</span>
+  <!-- TELA 3: CAMPO DE DUELO (ESTILO TAG FORCE PSP) -->
+  <section id="screen-duel" class="screen">
+    <div class="duel-layout">
+
+      <!-- Painel Esquerdo: Detalhes da Carta (Clássico PSP) -->
+      <aside class="card-inspector">
+        <div class="inspector-header">DETALHES DA CARTA</div>
+        <div id="inspector-card-preview" class="inspector-preview">
+          <p class="placeholder-text">Passe o mouse ou clique em uma carta para inspecionar</p>
+        </div>
+        <div class="inspector-desc" id="inspector-desc">
+          Selecione uma carta na mão ou no campo para ver seu atributo, nível, ATK/DEF e efeito completo.
+        </div>
+        <div class="duel-system-btns">
+          <button class="btn-small" onclick="UI.abrirExtraDeck()">Extra Deck (<span id="extra-count">0</span>)</button>
+          <button class="btn-small btn-danger" onclick="UI.renderizar()">Desistir</button>
+        </div>
+      </aside>
+
+      <!-- Centro: Arena de Duelo -->
+      <main class="arena-center">
+        <!-- HUD Superior -->
+        <div class="hud-top">
+          <div class="lp-box enemy">
+            <span id="enemy-name">Oponente</span>
+            <div class="lp-value" id="enemy-lp">8000</div>
+          </div>
+          <div class="turn-info">
+            <div id="turn-indicator">TURNO 1 - SUA VEZ</div>
+            <div id="duel-log">Duelo iniciado!</div>
+          </div>
+          <div class="lp-box player">
+            <span id="player-name">Você</span>
+            <div class="lp-value" id="player-lp">8000</div>
+          </div>
         </div>
 
-        <div class="board-row" id="player-monster-row"></div>
-        <div class="board-row" id="player-st-row"></div>
-      </div>
+        <!-- Mão do Oponente -->
+        <div class="hand-row enemy-hand" id="enemy-hand"></div>
 
-      <!-- Laterais Direitas -->
-      <div class="side-column">
-        <div class="side-slot card-back" title="Deck Oponente">DECK</div>
-        <div class="side-slot icon-slot" title="Campo Oponente">✦</div>
-        <div class="side-slot icon-slot" title="Seu Cemitério">💀</div>
-        <div class="side-slot card-back" title="Seu Extra Deck">EXTRA</div>
-      </div>
+        <!-- Tabuleiro 5x4 + Zonas Laterais -->
+        <div class="table-area">
+          <div class="side-column">
+            <div class="side-slot card-back" title="Extra Deck Oponente">EXTRA</div>
+            <div class="side-slot icon-slot" id="enemy-gy" title="Cemitério Oponente">💀 0</div>
+            <div class="side-slot icon-slot" title="Carta de Campo">✦</div>
+            <div class="side-slot card-back" id="player-deck-count" title="Seu Deck">40</div>
+          </div>
+
+          <div class="board">
+            <div class="board-row" id="enemy-st-row"></div>
+            <div class="board-row" id="enemy-monster-row"></div>
+
+            <!-- Barra de Fases Oficial -->
+            <div class="phase-bar">
+              <span class="phase" id="phase-DP">DP</span> →
+              <span class="phase" id="phase-SP">SP</span> →
+              <span class="phase active" id="phase-M1" onclick="UI.mudarFase('M1')">M1</span> →
+              <span class="phase" id="phase-BP" onclick="UI.mudarFase('BP')">BP</span> →
+              <span class="phase" id="phase-M2" onclick="UI.mudarFase('M2')">M2</span> →
+              <span class="phase" id="phase-EP" onclick="UI.encerrarTurno()">EP</span>
+            </div>
+
+            <div class="board-row" id="player-monster-row"></div>
+            <div class="board-row" id="player-st-row"></div>
+          </div>
+
+          <div class="side-column">
+            <div class="side-slot card-back" id="enemy-deck-count" title="Deck Oponente">40</div>
+            <div class="side-slot icon-slot" title="Campo Oponente">✦</div>
+            <div class="side-slot icon-slot" id="player-gy" title="Seu Cemitério">💀 0</div>
+            <div class="side-slot card-back" onclick="UI.abrirExtraDeck()" style="cursor:pointer" title="Abrir Extra Deck">EXTRA</div>
+          </div>
+        </div>
+
+        <!-- Menu de Ação Contextutal -->
+        <div class="action-bar" id="action-bar">
+          <span id="action-prompt">Selecione uma carta na mão para jogar.</span>
+          <div class="action-buttons" id="action-buttons"></div>
+        </div>
+
+        <!-- Mão do Jogador -->
+        <div class="hand-row player-hand" id="player-hand"></div>
+      </main>
     </div>
 
-    <!-- Menu de Ação da Carta Selecionada (Estilo Tag Force) -->
-    <div class="action-menu" id="action-menu">
-      <span id="selected-card-info">Selecione uma carta na mão para jogar</span>
-      <div class="action-buttons" id="action-buttons"></div>
+    <!-- Modal do Extra Deck -->
+    <div id="extra-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3>Extra Deck (Sincro / Fusão / Xyz / Link)</h3>
+        <div id="extra-deck-list" class="extra-list"></div>
+        <button class="btn-secondary" onclick="UI.fecharExtraDeck()">Fechar</button>
+      </div>
     </div>
+  </section>
 
-    <!-- Mão do Jogador -->
-    <div class="hand-row player-hand" id="player-hand"></div>
-  </div>
-
-  <script src="game.js"></script>
+  <!-- Scripts Modulares -->
+  <script src="js/cards.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/duelEngine.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/ui.js"></script>
 </body>
 </html>

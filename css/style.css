@@ -1,0 +1,338 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: radial-gradient(circle at center, #182436 0%, #090d14 100%);
+  color: #fff;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.screen { display: none; min-height: 100vh; width: 100%; }
+.screen.active { display: flex; justify-content: center; align-items: center; }
+
+/* MENU PRINCIPAL */
+.menu-box {
+  background: rgba(14, 21, 33, 0.95);
+  border: 2px solid #00e5ff;
+  box-shadow: 0 0 35px rgba(0, 229, 255, 0.25);
+  padding: 40px 50px;
+  border-radius: 12px;
+  text-align: center;
+  max-width: 460px;
+  width: 95%;
+}
+
+.subtitle { color: #00e5ff; letter-spacing: 4px; font-size: 12px; font-weight: bold; }
+.menu-box h1 { font-size: 32px; margin: 10px 0 15px; line-height: 1.2; }
+.menu-box h1 span { color: #ffd700; }
+.save-status { font-size: 12px; color: #88a0c4; margin-bottom: 25px; }
+
+.menu-buttons { display: flex; flex-direction: column; gap: 12px; }
+
+button {
+  padding: 12px 18px;
+  font-weight: bold;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.15s;
+  font-size: 14px;
+}
+
+.btn-primary { background: linear-gradient(90deg, #00b8d4, #00e5ff); color: #000; }
+.btn-primary:hover { filter: brightness(1.15); transform: scale(1.02); }
+.btn-secondary { background: #1e2c42; color: #fff; border: 1px solid #3c5680; }
+.btn-secondary:hover:not(:disabled) { border-color: #00e5ff; background: #263854; }
+.btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-small { padding: 6px 10px; font-size: 12px; background: #253652; color: #fff; }
+.btn-danger { background: #b71c1c; color: #fff; }
+.btn-set { background: #8c6239; color: #fff; }
+.btn-atk { background: #e53935; color: #fff; }
+
+/* ACADEMIA */
+.academy-panel {
+  width: 900px;
+  background: #111926;
+  border: 1px solid #334b70;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.academy-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #0a0f18;
+  padding: 12px 20px;
+  border-bottom: 1px solid #2b3f5e;
+}
+.academy-body { padding: 40px; text-align: center; }
+.academy-body p { color: #b0c4de; margin: 15px 0 25px; line-height: 1.5; }
+.academy-actions { display: flex; justify-content: center; gap: 15px; }
+
+/* LAYOUT DE DUELO (PSP TAG FORCE) */
+.duel-layout {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  max-width: 1180px;
+  padding: 10px;
+  align-items: stretch;
+}
+
+/* Painel Esquerdo: Inspetor de Carta */
+.card-inspector {
+  width: 260px;
+  background: rgba(13, 19, 30, 0.95);
+  border: 1px solid #2e4365;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.inspector-header {
+  text-align: center;
+  font-size: 12px;
+  font-weight: bold;
+  color: #00e5ff;
+  border-bottom: 1px solid #2e4365;
+  padding-bottom: 6px;
+}
+
+.inspector-preview {
+  min-height: 220px;
+  background: #090d14;
+  border: 1px solid #253652;
+  border-radius: 6px;
+  margin: 10px 0;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.placeholder-text { color: #5c769e; font-size: 12px; }
+
+.inspector-desc {
+  flex: 1;
+  background: #0c121c;
+  border: 1px solid #253652;
+  border-radius: 6px;
+  padding: 8px;
+  font-size: 12px;
+  color: #d6e4f7;
+  line-height: 1.4;
+  overflow-y: auto;
+  margin-bottom: 10px;
+}
+
+.duel-system-btns { display: flex; gap: 6px; justify-content: space-between; }
+
+/* Centro da Arena */
+.arena-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  background: rgba(13, 19, 30, 0.95);
+  padding: 8px 16px;
+  border: 1px solid #2e4365;
+  border-radius: 8px;
+}
+
+.lp-box { font-weight: bold; }
+.lp-box.enemy .lp-value { color: #ff5252; font-size: 22px; }
+.lp-box.player .lp-value { color: #00e5ff; font-size: 22px; }
+.turn-info { text-align: center; }
+#turn-indicator { font-size: 11px; color: #88a0c4; letter-spacing: 2px; }
+#duel-log { color: #ffd700; font-weight: bold; font-size: 14px; margin-top: 2px; }
+
+.hand-row { display: flex; justify-content: center; gap: 8px; min-height: 106px; }
+
+.table-area { display: flex; align-items: center; gap: 12px; }
+.side-column { display: flex; flex-direction: column; gap: 8px; }
+
+.side-slot {
+  width: 66px;
+  height: 92px;
+  border: 1px solid #3c5275;
+  background: #121a26;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 12px;
+  font-weight: bold;
+  color: #88a0c4;
+  border-radius: 4px;
+}
+
+.card-back {
+  width: 66px;
+  height: 92px;
+  background: repeating-radial-gradient(circle, #4a2511, #2b1408 10px, #1a0c04 15px);
+  border: 2px solid #8c6239;
+  border-radius: 4px;
+  color: #ffd700;
+  text-shadow: 1px 1px 2px #000;
+}
+
+.card-set {
+  width: 66px;
+  height: 92px;
+  background: repeating-radial-gradient(circle, #4a2511, #2b1408 10px, #1a0c04 15px);
+  border: 2px solid #8c6239;
+  border-radius: 4px;
+  transform: rotate(90deg) scale(0.85);
+}
+
+.board {
+  background: linear-gradient(135deg, #1b2638 0%, #101622 100%);
+  border: 2px solid #3b537a;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.board-row { display: grid; grid-template-columns: repeat(5, 72px); gap: 6px; }
+
+.slot {
+  width: 72px;
+  height: 98px;
+  border: 1px solid #3c5275;
+  background: rgba(255, 255, 255, 0.03);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.slot.clickable { border-color: #00e5ff; background: rgba(0, 229, 255, 0.18); cursor: pointer; }
+.slot.tribute-target { border-color: #ff5252; background: rgba(255, 82, 82, 0.25); cursor: pointer; }
+.slot.attack-target { border-color: #ffd700; box-shadow: 0 0 10px #ffd700; cursor: pointer; }
+
+.phase-bar {
+  background: #0c111a;
+  border-top: 1px solid #2e4365;
+  border-bottom: 1px solid #2e4365;
+  padding: 4px 0;
+  text-align: center;
+  letter-spacing: 3px;
+  font-family: monospace;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.phase { padding: 2px 6px; border-radius: 3px; cursor: pointer; }
+.phase.active { background: #00e5ff; color: #000; }
+
+.action-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 600px;
+  background: rgba(13, 19, 30, 0.95);
+  border: 1px solid #00e5ff;
+  border-radius: 6px;
+  padding: 6px 12px;
+  min-height: 40px;
+  font-size: 13px;
+}
+
+.action-buttons { display: flex; gap: 6px; }
+
+/* Cartas */
+.card {
+  width: 70px;
+  height: 96px;
+  background: linear-gradient(160deg, #c28e4e, #73491d);
+  border: 2px solid #e0b84c;
+  border-radius: 4px;
+  padding: 3px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 9px;
+  cursor: pointer;
+  transition: transform 0.15s;
+  user-select: none;
+}
+
+.card.effect { background: linear-gradient(160deg, #c96b38, #7a3916); border-color: #ff9d5c; }
+.card.synchro { background: linear-gradient(160deg, #e6ecf5, #9aa8bd); border-color: #ffffff; color: #111; }
+.card.spell { background: linear-gradient(160deg, #1d9a78, #0f5743); border-color: #4ce0b3; }
+.card.trap { background: linear-gradient(160deg, #a8286b, #5c1138); border-color: #ff66b5; }
+
+.hand-row .card:hover { transform: translateY(-8px); }
+.card.selected { border-color: #00e5ff; box-shadow: 0 0 12px #00e5ff; transform: translateY(-12px); }
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  background: rgba(0,0,0,0.55);
+  color: #fff;
+  padding: 1px 3px;
+  border-radius: 2px;
+}
+
+.card-title { font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 48px; }
+.card-level { color: #ffd700; font-weight: bold; }
+.card-art {
+  flex: 1;
+  background: #18202c;
+  color: #cbd8eb;
+  margin: 2px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  text-align: center;
+}
+.card-stats { background: rgba(0,0,0,0.7); color: #fff; padding: 2px; font-weight: bold; font-size: 8px; text-align: center; }
+
+/* Modal Extra Deck */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 50;
+}
+.modal.hidden { display: none; }
+.modal-content {
+  background: #121a26;
+  border: 2px solid #00e5ff;
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center;
+  min-width: 340px;
+}
+.extra-list { display: flex; gap: 12px; justify-content: center; margin: 15px 0; }
+
+/* Animações */
+@keyframes drawCardAnim {
+  0% { opacity: 0; transform: translate(-160px, -100px) scale(0.4) rotate(-20deg); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+}
+.anim-draw { animation: drawCardAnim 0.35s ease-out forwards; }
+
+@keyframes summonAnim {
+  0% { transform: scale(1.4); opacity: 0; box-shadow: 0 0 20px #00e5ff; }
+  100% { transform: scale(1); opacity: 1; box-shadow: none; }
+}
+.anim-summon { animation: summonAnim 0.3s ease-out forwards; }

@@ -10,17 +10,20 @@ const CAMPAIGN_STAGES = [
     lp: 4000,
     rewardDP: 300,
     initialField: null,
-    dialogueBefore: "Jovem duelista, antes de enfrentar os Magos dos Templos, prove que domina os fundamentos do Duelo!",
+    dialogueBefore: "Jovem duelista, antes de enfrentar os Magos dos Templos, prove que domina os fundamentos com meus Guardiões!",
     dialogueWin: "Excelente! Você compreende o coração das cartas. Siga em frente!",
     dialogueLose: "Ainda lhe falta prática. Ajuste seu baralho e tente novamente.",
     mainDeck: [
-      "MON_001", "MON_001", "MON_001", "MON_007", "MON_007", "MON_007",
-      "MON_002", "MON_002", "MON_004", "MON_004",
-      "FIELD_MOUNTAIN", "SPELL_003", "TRAP_001",
-      "MON_001", "MON_007", "MON_002", "MON_001", "MON_007", "MON_002", "MON_004"
+      "MON_CELTIC", "MON_CELTIC", "MON_CELTIC",
+      "MON_ELF", "MON_ELF", "MON_ELF",
+      "MON_BEAVER", "MON_BEAVER", "MON_BEAVER",
+      "MON_FERAL_IMP", "MON_FERAL_IMP",
+      "MON_KURIBOH", "MON_KURIBOH",
+      "SPELL_DIANKETO", "SPELL_DIANKETO",
+      "SPELL_003", "MON_CELTIC", "MON_ELF", "MON_BEAVER", "MON_KURIBOH"
     ],
     extraDeck: [],
-    drops: ["MON_001", "MON_007", "MON_002", "FIELD_MOUNTAIN"]
+    drops: ["MON_CELTIC", "MON_ELF", "MON_KURIBOH", "SPELL_DIANKETO"]
   },
   {
     id: "STAGE_02",
@@ -32,17 +35,19 @@ const CAMPAIGN_STAGES = [
     lp: 5000,
     rewardDP: 400,
     initialField: null,
-    dialogueBefore: "Não me subestime só porque estamos na praça! Meus Magos Pêndulo vão surpreender você!",
+    dialogueBefore: "Não me subestime só porque estamos na praça! Minhas Fadas e feitiços de cura vão surpreender você!",
     dialogueWin: "Incrível! Pegue este card como lembrança da nossa batalha.",
-    dialogueLose: "Hihi! Eu avisei que meus Magos eram rápidos!",
+    dialogueLose: "Hihi! Eu avisei que minhas Fadas eram rápidas!",
     mainDeck: [
-      "PEND_001", "PEND_001", "PEND_002", "PEND_002",
-      "MON_001", "MON_001", "MON_007", "MON_007", "MON_002", "MON_002",
-      "SPELL_002", "SPELL_003", "TRAP_001", "TRAP_001",
-      "MON_001", "MON_007", "MON_002", "PEND_001", "PEND_002", "MON_004"
+      "MON_DANCING_ELF", "MON_DANCING_ELF", "MON_DANCING_ELF",
+      "MON_HAPPY_LOVER", "MON_HAPPY_LOVER", "MON_HAPPY_LOVER",
+      "MON_ELF", "MON_ELF", "MON_ELF",
+      "SPELL_DIANKETO", "SPELL_DIANKETO", "SPELL_DIANKETO",
+      "SPELL_POT_GREED", "SPELL_003", "TRAP_001",
+      "MON_DANCING_ELF", "MON_HAPPY_LOVER", "MON_ELF", "PEND_001", "PEND_002"
     ],
     extraDeck: [],
-    drops: ["PEND_001", "PEND_002", "SPELL_003", "TRAP_001"]
+    drops: ["MON_DANCING_ELF", "MON_HAPPY_LOVER", "SPELL_DIANKETO", "SPELL_POT_GREED"]
   },
   {
     id: "STAGE_03",
@@ -54,17 +59,20 @@ const CAMPAIGN_STAGES = [
     lp: 6000,
     rewardDP: 500,
     initialField: null,
-    dialogueBefore: "Ei! Vamos resolver isso no duelo! Meus Guerreiros HERÓI e minha Fusão não perdem para ninguém!",
+    dialogueBefore: "Ei! Vamos resolver isso no duelo! Meu Espadachim das Chamas e o Dragão Negro de Olhos Vermelhos não perdem para ninguém!",
     dialogueWin: "Caramba, você é forte mesmo! Os Templos Elementais estão logo adiante!",
-    dialogueLose: "Ha! Vitória total! Treine mais e volte quando quiser!",
+    dialogueLose: "Ha! Vitória total do Dragão Negro de Olhos Vermelhos!",
     mainDeck: [
-      "MON_001", "MON_001", "MON_001", "MON_007", "MON_007", "MON_007",
-      "MON_002", "MON_002", "MON_005", "MON_005",
-      "SPELL_FUSION", "SPELL_FUSION", "SPELL_003", "TRAP_001",
-      "MON_001", "MON_007", "MON_002", "MON_005", "SPELL_002", "TRAP_001"
+      "MON_AXE_RAIDER", "MON_AXE_RAIDER", "MON_AXE_RAIDER",
+      "MON_BABY_DRAGON", "MON_BABY_DRAGON", "MON_BABY_DRAGON",
+      "MON_TIME_WIZARD", "MON_TIME_WIZARD",
+      "MON_RED_EYES", "MON_RED_EYES",
+      "SPELL_FUSION", "SPELL_FUSION", "SPELL_FUSION",
+      "SPELL_002", "SPELL_003", "TRAP_001",
+      "MON_AXE_RAIDER", "MON_BABY_DRAGON", "MON_TIME_WIZARD", "TRAP_001"
     ],
-    extraDeck: ["EXTRA_FUS_001"],
-    drops: ["SPELL_FUSION", "EXTRA_FUS_001", "MON_005", "MON_002"]
+    extraDeck: ["EXTRA_FLAME_SWORDSMAN"],
+    drops: ["MON_BABY_DRAGON", "MON_TIME_WIZARD", "MON_RED_EYES", "EXTRA_FLAME_SWORDSMAN"]
   },
 
   // ATO II: OS MAGOS DOS TEMPLOS (CADA UM INICIA COM SUA MAGIA DE CAMPO ATIVA!)
@@ -78,18 +86,19 @@ const CAMPAIGN_STAGES = [
     lp: 7000,
     rewardDP: 650,
     initialField: "FIELD_MOUNTAIN",
-    dialogueBefore: "Bem-vindo ao Templo da Montanha! Aqui nos picos elevados, meus Dragões ganham poder supremo!",
+    dialogueBefore: "Bem-vindo ao Templo da Montanha! Aqui nos picos elevados, meus Dragões e o Dragão do Trovão de Duas Cabeças dominam!",
     dialogueWin: "Você conquistou o cume da Montanha... O Templo do Oceano espera por você.",
-    dialogueLose: "Os ventos da Montanha varreram suas estratégias!",
+    dialogueLose: "Os relâmpagos da Montanha varreram suas estratégias!",
     mainDeck: [
-      "FIELD_MOUNTAIN", "FIELD_MOUNTAIN",
-      "MON_001", "MON_001", "MON_001", "MON_002", "MON_002", "MON_004", "MON_004",
-      "MON_003", "MON_003", "MON_005", "MON_005",
-      "SPELL_002", "SPELL_003", "TRAP_001", "TRAP_001",
-      "MON_001", "MON_002", "MON_004"
+      "MON_THUNDER_DRAGON", "MON_THUNDER_DRAGON", "MON_THUNDER_DRAGON",
+      "MON_WINGED_DRAGON", "MON_WINGED_DRAGON", "MON_WINGED_DRAGON",
+      "MON_CURSE_DRAGON", "MON_CURSE_DRAGON", "MON_CURSE_DRAGON",
+      "SPELL_FUSION", "SPELL_FUSION", "SPELL_FUSION",
+      "FIELD_MOUNTAIN", "SPELL_002", "SPELL_003", "TRAP_001",
+      "MON_THUNDER_DRAGON", "MON_WINGED_DRAGON", "MON_CURSE_DRAGON", "TRAP_001"
     ],
-    extraDeck: ["EXTRA_001", "EXTRA_002"],
-    drops: ["FIELD_MOUNTAIN", "EXTRA_002", "MON_003", "SPELL_002"]
+    extraDeck: ["EXTRA_TWIN_THUNDER"],
+    drops: ["MON_THUNDER_DRAGON", "MON_CURSE_DRAGON", "EXTRA_TWIN_THUNDER", "FIELD_MOUNTAIN"]
   },
   {
     id: "STAGE_05",
@@ -101,18 +110,19 @@ const CAMPAIGN_STAGES = [
     lp: 7500,
     rewardDP: 750,
     initialField: "FIELD_UMI",
-    dialogueBefore: "Nas profundezas de Umi, suas máquinas enferrujam enquanto minhas forças dominam as ondas!",
+    dialogueBefore: "Nas profundezas de Umi, minhas feras aquáticas e o poderoso Suijin governam os sete mares!",
     dialogueWin: "As águas se acalmaram diante da sua força. Siga para o Templo das Trevas.",
     dialogueLose: "Você foi engolido pela fúria do Oceano Lendário!",
     mainDeck: [
-      "FIELD_UMI", "FIELD_UMI",
-      "MON_002", "MON_002", "MON_002", "MON_001", "MON_001", "MON_007", "MON_007",
-      "MON_005", "MON_005", "SPELL_001", "SPELL_002", "SPELL_003",
-      "TRAP_001", "TRAP_001", "TRAP_002",
-      "MON_002", "MON_001", "MON_007"
+      "MON_7COLOR_FISH", "MON_7COLOR_FISH", "MON_7COLOR_FISH",
+      "MON_GREAT_WHITE", "MON_GREAT_WHITE", "MON_GREAT_WHITE",
+      "MON_JELLYFISH", "MON_JELLYFISH", "MON_JELLYFISH",
+      "MON_SUIJIN", "MON_SUIJIN", "MON_SUIJIN",
+      "FIELD_UMI", "SPELL_001", "SPELL_002", "SPELL_003",
+      "TRAP_001", "TRAP_001", "MON_7COLOR_FISH", "MON_GREAT_WHITE"
     ],
-    extraDeck: ["EXTRA_XYZ_001"],
-    drops: ["FIELD_UMI", "SPELL_001", "EXTRA_XYZ_001", "TRAP_001"]
+    extraDeck: [],
+    drops: ["MON_7COLOR_FISH", "MON_SUIJIN", "FIELD_UMI", "SPELL_001"]
   },
   {
     id: "STAGE_06",
@@ -124,19 +134,20 @@ const CAMPAIGN_STAGES = [
     lp: 8000,
     rewardDP: 900,
     initialField: "FIELD_YAMI",
-    dialogueBefore: "As sombras de Yami fortalecem os Magos e Demônios! Contemple o poder do Mago Negro!",
+    dialogueBefore: "As sombras de Yami fortalecem os Magos e Demônios! Contemple o poder do Mago Negro e sua discípula!",
     dialogueWin: "Impossível! A luz do seu deck dissipou o santuário de Yami...",
     dialogueLose: "A escuridão eterna consumiu seus Pontos de Vida!",
     mainDeck: [
-      "FIELD_YAMI", "FIELD_YAMI",
-      "MON_006", "MON_006", "MON_005", "MON_005", "MON_005",
-      "MON_004", "MON_004", "MON_002", "MON_002",
-      "RIT_001", "SPELL_RITUAL", "SPELL_002", "SPELL_003",
-      "TRAP_001", "TRAP_002",
-      "MON_004", "MON_002", "MON_007"
+      "MON_LA_JINN", "MON_LA_JINN", "MON_LA_JINN",
+      "MON_NEO", "MON_NEO", "MON_NEO",
+      "MON_DARK_MAGICIAN_GIRL", "MON_DARK_MAGICIAN_GIRL",
+      "MON_006", "MON_006", "MON_005", "MON_005",
+      "RIT_001", "SPELL_RITUAL",
+      "FIELD_YAMI", "SPELL_002", "SPELL_003",
+      "TRAP_001", "TRAP_002", "MON_LA_JINN"
     ],
-    extraDeck: ["EXTRA_LINK_001"],
-    drops: ["FIELD_YAMI", "MON_006", "RIT_001", "SPELL_RITUAL"]
+    extraDeck: [],
+    drops: ["MON_DARK_MAGICIAN_GIRL", "MON_006", "MON_LA_JINN", "FIELD_YAMI"]
   },
 
   // ATO III: GUARDIÕES DAS RELÍQUIAS
@@ -145,23 +156,26 @@ const CAMPAIGN_STAGES = [
     act: 3,
     actTitle: "ATO III • GUARDIÕES DAS RELÍQUIAS",
     name: "Guardião do Labirinto",
-    title: "Mestre das Armadilhas",
+    title: "Senhor do Guardião do Portão",
     avatar: "GL",
     lp: 8000,
     rewardDP: 1100,
     initialField: null,
-    dialogueBefore: "Ninguém atravessa o Labirinto Subterrâneo sem cair em minhas armadilhas e invocações Xyz!",
-    dialogueWin: "Você encontrou a saída do Labirinto! Prepare-se para enfrentar o Príncipe Seto.",
+    dialogueBefore: "Ninguém atravessa o Labirinto Subterrâneo! Contemple Sanga, Kazejin, Suijin e o colosso Guardião do Portão!",
+    dialogueWin: "Você destruiu as paredes do Labirinto! Prepare-se para enfrentar o Príncipe Seto.",
     dialogueLose: "Você ficou preso para sempre nas paredes do Labirinto!",
     mainDeck: [
-      "MON_002", "MON_002", "MON_002", "MON_004", "MON_004", "MON_004",
-      "MON_005", "MON_005", "MON_006", "MON_006",
-      "SPELL_001", "SPELL_002", "SPELL_003", "SPELL_003",
-      "TRAP_001", "TRAP_001", "TRAP_002", "TRAP_002",
-      "MON_002", "MON_004"
+      "MON_LABYRINTH_WALL", "MON_LABYRINTH_WALL", "MON_LABYRINTH_WALL",
+      "MON_SANGA", "MON_SANGA",
+      "MON_KAZEJIN", "MON_KAZEJIN",
+      "MON_SUIJIN", "MON_SUIJIN",
+      "MON_GATE_GUARDIAN", "MON_GATE_GUARDIAN",
+      "MON_LA_JINN", "MON_LA_JINN",
+      "SPELL_001", "SPELL_002", "SPELL_003",
+      "TRAP_001", "TRAP_001", "TRAP_002", "TRAP_002"
     ],
-    extraDeck: ["EXTRA_XYZ_001", "EXTRA_001", "EXTRA_LINK_001"],
-    drops: ["TRAP_002", "EXTRA_XYZ_001", "EXTRA_001", "SPELL_001"]
+    extraDeck: [],
+    drops: ["MON_LABYRINTH_WALL", "MON_KAZEJIN", "MON_SANGA", "MON_GATE_GUARDIAN"]
   },
   {
     id: "STAGE_08",
@@ -177,14 +191,15 @@ const CAMPAIGN_STAGES = [
     dialogueWin: "Você derrotou meus Dragões... Heishin está no trono sombrio. Vá detê-lo!",
     dialogueLose: "Patético! O Dragão Branco de Olhos Azuis é invencível!",
     mainDeck: [
+      "MON_VORSE_RAIDER", "MON_VORSE_RAIDER", "MON_VORSE_RAIDER",
+      "MON_LA_JINN", "MON_LA_JINN", "MON_LA_JINN",
       "MON_003", "MON_003", "MON_003",
-      "MON_005", "MON_005", "MON_002", "MON_002", "MON_004", "MON_004",
-      "FIELD_MOUNTAIN", "SPELL_001", "SPELL_002", "SPELL_002", "SPELL_003",
-      "TRAP_001", "TRAP_002",
-      "MON_002", "MON_004", "MON_001", "MON_007"
+      "SPELL_FUSION", "SPELL_FUSION",
+      "SPELL_POT_GREED", "SPELL_001", "SPELL_002", "SPELL_002", "SPELL_003",
+      "TRAP_001", "TRAP_002", "FIELD_MOUNTAIN", "MON_VORSE_RAIDER"
     ],
-    extraDeck: ["EXTRA_002", "EXTRA_XYZ_001", "EXTRA_LINK_001"],
-    drops: ["MON_003", "SPELL_002", "EXTRA_002", "TRAP_002"]
+    extraDeck: ["EXTRA_BEUD"],
+    drops: ["MON_VORSE_RAIDER", "MON_003", "EXTRA_BEUD", "SPELL_POT_GREED"]
   },
 
   // ATO IV: O CONFRONTO FINAL
@@ -198,18 +213,21 @@ const CAMPAIGN_STAGES = [
     lp: 9000,
     rewardDP: 1800,
     initialField: "FIELD_YAMI",
-    dialogueBefore: "Curvem-se diante do poder das Relíquias do Milênio! Nem mesmo seus Sincros ou Xyz salvarão você!",
+    dialogueBefore: "Curvem-se diante das Relíquias do Milênio! Meu Dragão Negro Meteoro e o Raigeki vão obliterar seu campo!",
     dialogueWin: "N-Não pode ser! Meu império das sombras está desmoronando!",
     dialogueLose: "Ajoelhe-se diante do poder absoluto de Heishin!",
     mainDeck: [
-      "MON_003", "MON_003", "MON_006", "MON_006", "MON_005", "MON_005",
-      "MON_002", "MON_002", "MON_004", "MON_004",
-      "FIELD_YAMI", "SPELL_001", "SPELL_002", "SPELL_002", "SPELL_003",
-      "TRAP_001", "TRAP_002", "TRAP_002",
-      "MON_002", "MON_004"
+      "MON_RED_EYES", "MON_RED_EYES",
+      "MON_CURSE_DRAGON", "MON_CURSE_DRAGON",
+      "MON_GATE_GUARDIAN", "MON_GATE_GUARDIAN",
+      "MON_VORSE_RAIDER", "MON_VORSE_RAIDER",
+      "MON_005", "MON_005",
+      "SPELL_FUSION", "SPELL_FUSION",
+      "SPELL_RAIGEKI", "SPELL_POT_GREED", "SPELL_002", "SPELL_002",
+      "TRAP_001", "TRAP_002", "TRAP_002", "FIELD_YAMI"
     ],
-    extraDeck: ["EXTRA_001", "EXTRA_002", "EXTRA_XYZ_001", "EXTRA_LINK_001"],
-    drops: ["MON_003", "MON_006", "TRAP_002", "EXTRA_LINK_001"]
+    extraDeck: ["EXTRA_METEOR_BLACK"],
+    drops: ["EXTRA_METEOR_BLACK", "SPELL_RAIGEKI", "MON_GATE_GUARDIAN", "TRAP_002"]
   },
   {
     id: "STAGE_10",
@@ -221,23 +239,27 @@ const CAMPAIGN_STAGES = [
     lp: 10000,
     rewardDP: 2500,
     initialField: "FIELD_YAMI",
-    dialogueBefore: "Eu sou a encarnação de todas as cartas proibidas! Este será o duelo final pelo destino do mundo!",
+    dialogueBefore: "Eu sou a encarnação de todas as cartas proibidas! Enfrente o Dragão Definitivo de Olhos Azuis, o Guardião do Portão e o Mago do Caos Negro!",
     dialogueWin: "MAGNÍFICO! Você conquistou o título de Rei dos Duelistas das Memórias Proibidas!",
     dialogueLose: "As trevas selaram seu destino para toda a eternidade...",
     mainDeck: [
-      "MON_003", "MON_003", "MON_003", "MON_006", "MON_006", "RIT_001", "SPELL_RITUAL",
-      "MON_002", "MON_002", "MON_004", "MON_004",
-      "FIELD_YAMI", "SPELL_001", "SPELL_002", "SPELL_002", "SPELL_003",
-      "TRAP_001", "TRAP_002", "TRAP_002", "MON_005"
+      "MON_003", "MON_003", "MON_003",
+      "MON_GATE_GUARDIAN", "MON_GATE_GUARDIAN",
+      "RIT_001", "SPELL_RITUAL",
+      "MON_VORSE_RAIDER", "MON_VORSE_RAIDER",
+      "MON_006", "MON_006",
+      "SPELL_FUSION", "SPELL_RAIGEKI", "SPELL_POT_GREED",
+      "SPELL_002", "SPELL_002", "SPELL_003",
+      "TRAP_001", "TRAP_002", "TRAP_002"
     ],
-    extraDeck: ["EXTRA_001", "EXTRA_002", "EXTRA_XYZ_001", "EXTRA_LINK_001", "EXTRA_FUS_001"],
-    drops: ["MON_003", "SPELL_002", "TRAP_002", "EXTRA_001", "EXTRA_XYZ_001"]
+    extraDeck: ["EXTRA_BEUD", "EXTRA_METEOR_BLACK"],
+    drops: ["EXTRA_BEUD", "SPELL_RAIGEKI", "RIT_001", "SPELL_002", "TRAP_002"]
   }
 ];
 
 const CampaignMode = {
   selectedStage: null,
-  currentTab: "STORY", // STORY ou FREE_DUEL
+  currentTab: "STORY",
   activeCampaignStage: null,
 
   open() {
@@ -270,7 +292,6 @@ const CampaignMode = {
       const isDefeated = camp.defeatedIds.includes(stage.id);
       const isUnlocked = index <= camp.unlockedIndex;
 
-      // Na aba FREE_DUEL, mostra apenas oponentes já derrotados
       if (this.currentTab === "FREE_DUEL" && !isDefeated) return;
 
       if (this.currentTab === "STORY" && stage.act !== lastAct) {
@@ -332,7 +353,6 @@ const CampaignMode = {
     document.getElementById("camp-dlg-name").innerText = `${stage.name} • ${stage.title}`;
     document.getElementById("camp-dlg-text").innerText = `"${stage.dialogueBefore}"`;
 
-    // Mostra os possíveis drops de cartas do oponente
     const dropsEl = document.getElementById("camp-dlg-drops");
     dropsEl.innerHTML = stage.drops.map(id => {
       const c = CARDS_DB[id];
@@ -383,17 +403,14 @@ const CampaignMode = {
       camp.unlockedIndex = stageIdx + 1;
     }
 
-    // Cálculo de Rank estilo Forbidden Memories (S-POW / A-POW / B / C)
     let rank = "B";
     if (turnCount <= 5 && playerLP >= 7000) rank = "S";
     else if (turnCount <= 8 && playerLP >= 4000) rank = "A";
     else if (turnCount > 14) rank = "C";
 
-    // Sorteia 1 Carta Exclusiva do Drop Pool do oponente!
     const droppedId = stage.drops[Math.floor(Math.random() * stage.drops.length)];
     GameState.addCardToTrunk(droppedId, 1);
 
-    // Soma DP e EXP
     const bonusDP = rank === "S" ? 200 : (rank === "A" ? 100 : 0);
     const totalDP = stage.rewardDP + bonusDP;
     GameState.profile.money += totalDP;

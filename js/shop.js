@@ -1,68 +1,75 @@
 const BOOSTER_PACKS = [
   {
     id: "PACK_ACADEMY",
-    name: "Pacote Iniciante da Academia",
+    name: "Pacote Clássico do Palácio",
     price: 300,
-    emblem: "🏫",
+    emblem: "🏛️",
     gradient: "linear-gradient(155deg, #0077b6, #023e8a)",
-    desc: "Focado nos Guerreiros HERÓI Elemental, Fusão clássica e Magias de Campo (Umi, Montanha e Yami).",
+    desc: "Guardião Celta, Elfa Mística, Dragão Bebê, Mago do Tempo, Dian Keto e Magias de Campo.",
     pool: [
-      { id: "MON_001", rarity: "COMUM", weight: 25 },
-      { id: "MON_007", rarity: "COMUM", weight: 25 },
-      { id: "MON_002", rarity: "RARA", weight: 20 },
+      { id: "MON_CELTIC", rarity: "COMUM", weight: 24 },
+      { id: "MON_ELF", rarity: "COMUM", weight: 24 },
+      { id: "MON_BABY_DRAGON", rarity: "COMUM", weight: 22 },
+      { id: "MON_TIME_WIZARD", rarity: "RARA", weight: 18 },
+      { id: "MON_AXE_RAIDER", rarity: "RARA", weight: 18 },
+      { id: "SPELL_DIANKETO", rarity: "COMUM", weight: 20 },
       { id: "FIELD_UMI", rarity: "COMUM", weight: 15 },
       { id: "FIELD_MOUNTAIN", rarity: "COMUM", weight: 15 },
       { id: "FIELD_YAMI", rarity: "COMUM", weight: 15 },
-      { id: "SPELL_FUSION", rarity: "RARA", weight: 14 },
-      { id: "TRAP_001", rarity: "SUPER_RARA", weight: 8 },
-      { id: "EXTRA_FUS_001", rarity: "ULTRA_RARA", weight: 5 }
+      { id: "EXTRA_FLAME_SWORDSMAN", rarity: "ULTRA_RARA", weight: 6 }
     ]
   },
   {
     id: "PACK_LEGENDS",
-    name: "Lendas dos Dragões & Magos",
-    price: 500,
+    name: "Lendas de Seto, Jono & Yami",
+    price: 550,
     emblem: "🐉",
     gradient: "linear-gradient(155deg, #9d4edd, #3c096c)",
-    desc: "Contém monstros lendários de alto nível, invocações de Ritual e a magia Reviver Monstro.",
+    desc: "Dragão Branco, Dragão Negro de Olhos Vermelhos, Pequena Maga Negra, Saqueador Vorse e Fusões!",
     pool: [
-      { id: "MON_005", rarity: "RARA", weight: 24 },
-      { id: "MON_006", rarity: "SUPER_RARA", weight: 14 },
+      { id: "MON_VORSE_RAIDER", rarity: "RARA", weight: 22 },
+      { id: "MON_LA_JINN", rarity: "COMUM", weight: 25 },
+      { id: "MON_DARK_MAGICIAN_GIRL", rarity: "SUPER_RARA", weight: 14 },
+      { id: "MON_RED_EYES", rarity: "SUPER_RARA", weight: 12 },
       { id: "MON_003", rarity: "ULTRA_RARA", weight: 8 },
-      { id: "SPELL_RITUAL", rarity: "RARA", weight: 20 },
-      { id: "RIT_001", rarity: "SUPER_RARA", weight: 12 },
-      { id: "SPELL_002", rarity: "ULTRA_RARA", weight: 7 },
-      { id: "FIELD_YAMI", rarity: "COMUM", weight: 22 },
-      { id: "FIELD_MOUNTAIN", rarity: "COMUM", weight: 22 }
+      { id: "MON_006", rarity: "SUPER_RARA", weight: 12 },
+      { id: "SPELL_FUSION", rarity: "RARA", weight: 18 },
+      { id: "EXTRA_METEOR_BLACK", rarity: "ULTRA_RARA", weight: 5 },
+      { id: "EXTRA_BEUD", rarity: "ULTRA_RARA", weight: 4 }
     ]
   },
   {
-    id: "PACK_SYNCHRO_PENDULUM",
-    name: "Revolução Sincro & Pêndulo",
-    price: 600,
+    id: "PACK_ELEMENTAL_TEMPLES",
+    name: "Templos Elementais & Labirinto",
+    price: 650,
     emblem: "⚡",
     gradient: "linear-gradient(155deg, #17a37d, #083d2e)",
-    desc: "Domine os Reguladores, Magos das Escalas Pêndulo e os Dragões Sincro da Rosa Negra e Poeira Estelar.",
+    desc: "Dragão do Trovão de Duas Cabeças, Parede Labirinto, Sanga, Kazejin, Suijin e Guardião do Portão.",
     pool: [
-      { id: "MON_004", rarity: "RARA", weight: 25 },
-      { id: "PEND_001", rarity: "RARA", weight: 22 },
-      { id: "PEND_002", rarity: "RARA", weight: 22 },
-      { id: "MON_002", rarity: "COMUM", weight: 25 },
-      { id: "EXTRA_001", rarity: "ULTRA_RARA", weight: 7 },
-      { id: "EXTRA_002", rarity: "ULTRA_RARA", weight: 7 }
+      { id: "MON_THUNDER_DRAGON", rarity: "COMUM", weight: 26 },
+      { id: "MON_CURSE_DRAGON", rarity: "RARA", weight: 20 },
+      { id: "MON_7COLOR_FISH", rarity: "COMUM", weight: 24 },
+      { id: "MON_LABYRINTH_WALL", rarity: "RARA", weight: 18 },
+      { id: "MON_SANGA", rarity: "SUPER_RARA", weight: 12 },
+      { id: "MON_KAZEJIN", rarity: "SUPER_RARA", weight: 12 },
+      { id: "MON_SUIJIN", rarity: "SUPER_RARA", weight: 12 },
+      { id: "EXTRA_TWIN_THUNDER", rarity: "ULTRA_RARA", weight: 7 },
+      { id: "MON_GATE_GUARDIAN", rarity: "ULTRA_RARA", weight: 5 }
     ]
   },
   {
-    id: "PACK_XYZ_LINK",
-    name: "Arsenal Xyz, Link & Resposta",
-    price: 800,
+    id: "PACK_FORBIDDEN_RELICS",
+    name: "Relíquias Proibidas de DarkNite",
+    price: 850,
     emblem: "🌌",
     gradient: "linear-gradient(155deg, #c9184a, #590d22)",
-    desc: "Pacote avançado com Número 39: Utopia, Decodificador Transmissor e armadilhas de negação absoluta.",
+    desc: "Cards proibidos e supremos: Raigeki, Pote da Ganância, Reviver Monstro, Julgamento Solene e Xyz/Link.",
     pool: [
-      { id: "MON_002", rarity: "COMUM", weight: 26 },
       { id: "SPELL_003", rarity: "RARA", weight: 20 },
       { id: "SPELL_001", rarity: "SUPER_RARA", weight: 14 },
+      { id: "SPELL_POT_GREED", rarity: "ULTRA_RARA", weight: 6 },
+      { id: "SPELL_RAIGEKI", rarity: "ULTRA_RARA", weight: 5 },
+      { id: "SPELL_002", rarity: "ULTRA_RARA", weight: 7 },
       { id: "TRAP_002", rarity: "ULTRA_RARA", weight: 6 },
       { id: "EXTRA_XYZ_001", rarity: "ULTRA_RARA", weight: 7 },
       { id: "EXTRA_LINK_001", rarity: "ULTRA_RARA", weight: 7 }
@@ -135,7 +142,6 @@ const Shop = {
     SoundFX.init();
     SoundFX.playSpellTrap();
 
-    // Deduz DP e sorteia 5 cartas
     GameState.profile.money -= pack.price;
     this.currentPulledCards = [];
 
@@ -165,7 +171,7 @@ const Shop = {
     const container = document.getElementById("pack-reveal-cards");
     container.innerHTML = "";
 
-    this.currentPulledCards.forEach((entry, idx) => {
+    this.currentPulledCards.forEach(entry => {
       const slot = document.createElement("div");
       slot.className = "reveal-slot";
 
@@ -179,12 +185,10 @@ const Shop = {
           this.renderizarCartasRevelacao();
         };
         slot.appendChild(back);
-        slot.innerHTML += `<span class="rarity-label rarity-COMUM">???</span>`;
-        slot.querySelector(".reveal-card-back").onclick = () => {
-          SoundFX.playDraw();
-          entry.revealed = true;
-          this.renderizarCartasRevelacao();
-        };
+        const qBadge = document.createElement("span");
+        qBadge.className = "rarity-label rarity-COMUM";
+        qBadge.innerText = "???";
+        slot.appendChild(qBadge);
       } else {
         const c = entry.card;
         const cardEl = DeckEditor.criarMiniCarta(c);

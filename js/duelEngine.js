@@ -66,7 +66,6 @@ const DuelEngine = {
       };
     });
 
-    // Se o oponente da Campanha for um Mago de Templo, inicia com sua Magia de Campo já ativa!
     if (this.campaignStage && this.campaignStage.initialField) {
       const fieldInst = new CardInstance(this.campaignStage.initialField, 1);
       fieldInst.zone = "FIELD_ZONE";
@@ -257,7 +256,6 @@ const DuelEngine = {
     const fieldLeader = this.getTeamLeader(playerId);
 
     if (card.type === "SPELL" && card.subtype === "FIELD") {
-      // Substitui qualquer Magia de Campo ativa na arena
       this.players.forEach(pl => {
         if (pl.fieldZone) {
           CardMovement.move(pl.fieldZone, "GY", { reason: "FIELD_REPLACED" });
@@ -408,8 +406,13 @@ const DuelEngine = {
 
     switch (effect.action) {
       case "DRAW": {
-        const c = this.drawCard(playerId, true);
-        return c ? `Efeito de ${sourceCard.name}: comprou ${c.name}.` : "";
+        const count = effect.value || 1;
+        const drawnNames = [];
+        for (let i = 0; i < count; i++) {
+          const c = this.drawCard(playerId, true);
+          if (c) drawnNames.push(c.name);
+        }
+        return drawnNames.length > 0 ? `Efeito de ${sourceCard.name}: comprou ${drawnNames.length} card(s).` : "";
       }
 
       case "GAIN_LP": {
@@ -428,6 +431,18 @@ const DuelEngine = {
           });
         });
         return `${sourceCard.name} destruiu ${count} monstro(s) no campo!`;
+      }
+
+      case "DESTROY_OPPONENT_MONSTERS": {
+        const enemyField = this.players[enemyLeader];
+        let count = 0;
+        enemyField.monsterZones.forEach(m => {
+          if (m) {
+            CardMovement.move(m, "GY", { reason: "DESTROY_EFFECT" });
+            count++;
+          }
+        });
+        return `${sourceCard.name} fulminou ${count} monstro(s) do oponente!`;
       }
 
       case "DESTROY_ALL_FIELD": {
@@ -518,7 +533,6 @@ const DuelEngine = {
     this.duelOver = true;
     const playerWon = winningTeam === 0;
 
-    // Se for Duelo do Modo Campanha
     if (this.campaignStage && typeof CampaignMode !== "undefined") {
       if (playerWon) {
         const campResult = CampaignMode.processarVitoriaCampanha(
@@ -544,7 +558,6 @@ const DuelEngine = {
       return;
     }
 
-    // Duelo Rápido / Tag Duel
     const reward = playerWon ? (this.isTagDuel ? 800 : 500) : 100;
     if (typeof GameState !== "undefined") {
       GameState.profile.money += reward;

@@ -393,7 +393,6 @@ const UI = {
 
     document.getElementById("turn-indicator").innerText = `TURNO ${DuelEngine.turnCount} • ${activePlayer.name.toUpperCase()}`;
 
-    // Atualiza contadores em tempo real de todas as zonas
     document.getElementById("player-deck-count").innerText = p0.mainDeck.length;
     document.getElementById("enemy-deck-count").innerText = p1.mainDeck.length;
     document.getElementById("player-gy").querySelector(".zone-count").innerText = p0.graveyard.length;
@@ -496,12 +495,12 @@ const UI = {
           cardEl.onmouseenter = () => this.inspecionarCarta(m);
           slot.appendChild(cardEl);
 
-          // PROJEÇÃO HOLOGRÁFICA 3D EM CIMA DA CARTA (ESTILO ANIME)
+          // PROJEÇÃO HOLOGRÁFICA 3D EM PÉ SOBRE A CARTA
           const holoWrap = document.createElement("div");
           holoWrap.className = "monster-hologram-wrapper" + (m.position === "DEF" ? " defense-mode" : "");
 
           const xyzBadge = (m.subtype === "XYZ" && m.xyzMaterials?.length > 0)
-            ? ` [ORBS:${m.xyzMaterials.length}]`
+            ? ` [${m.xyzMaterials.length}]`
             : "";
           const statText = m.position === "ATK"
             ? `ATK ${m.atk}${xyzBadge}`
@@ -527,11 +526,16 @@ const UI = {
   renderizarZonasST(elId, zones, isPlayer) {
     const row = document.getElementById(elId);
     row.innerHTML = "";
-    zones.forEach((st, idx) => {
+    zones.forEach((st) => {
       const slot = document.createElement("div");
       slot.className = "slot";
       if (st) {
-        slot.innerHTML = `<div class="card-back" style="width:62px; height:84px;"></div>`;
+        if (st.isPendulumActive) {
+          const pCard = this.criarElementoCarta(st, false, true);
+          slot.appendChild(pCard);
+        } else {
+          slot.innerHTML = `<div class="card-back" style="width:62px; height:84px;"></div>`;
+        }
         if (isPlayer) {
           slot.onmouseenter = () => this.inspecionarCarta(st);
           slot.onclick = () => {
@@ -567,23 +571,55 @@ const UI = {
       return;
     }
 
+    const pendCheck = typeof ExtraDeckManager !== "undefined" ? ExtraDeckManager.canPendulumSummon(0) : { ok: false };
+
     if (this.selectedHandIdx === null) {
-      prompt.innerText = "Selecione um card da mão ou clique em GY / Deck / Monstro em campo.";
+      prompt.innerText = pendCheck.ok
+        ? "Escalas Pêndulo prontas! Você pode realizar Invocação-Pêndulo."
+        : "Selecione um card da mão ou clique em um monstro no campo.";
+      if (pendCheck.ok) {
+        btns.innerHTML = `<button onclick="UI.executarInvocacaoPendulo()">Invocação-Pêndulo</button>`;
+      }
       return;
     }
 
     const c = DuelEngine.players[0].hand[this.selectedHandIdx];
     if (c.type === "MONSTER") {
       const req = getTributosNecessarios(c);
-      prompt.innerText = `${c.name} (Nível ${c.level} • ${req} Tributo(s))`;
-      btns.innerHTML = `
+      prompt.innerText = `${c.name} (Nv.${c.level} • ${req} Tributo(s))`;
+      let htmlBtns = `
         <button onclick="UI.prepararInvocacao('ATK', ${req})">Invocar (ATK)</button>
         <button class="btn-set" onclick="UI.prepararInvocacao('SET', ${req})">Baixar (DEF)</button>
       `;
+      if (c.subtype === "PENDULUM") {
+        htmlBtns += `<button style="background:#17a37d; color:#fff;" onclick="UI.colocarEscalaPendulo()">Escala Pêndulo (${c.pendulumScale})</button>`;
+      }
+      btns.innerHTML = htmlBtns;
     } else {
       prompt.innerText = `${c.name} (${c.type})`;
       btns.innerHTML = `<button onclick="UI.usarMagiaArmadilha()">${c.type === "SPELL" ? "Ativar Magia" : "Baixar Armadilha"}</button>`;
     }
+  },
+
+  colocarEscalaPendulo() {
+    const res = ExtraDeckManager.activatePendulumScale(0, this.selectedHandIdx);
+    if (res.ok) {
+      SoundFX.playSpellTrap();
+      this.dispararCinematica("ESCALA PÊNDULO DEFINIDA!", "SPELL");
+    }
+    this.registrarLog(res.msg);
+    this.resetarSelecoes();
+    this.renderizar();
+  },
+
+  executarInvocacaoPendulo() {
+    const res = ExtraDeckManager.performPendulumSummon(0);
+    if (res.ok) {
+      SoundFX.playSynchro();
+      this.dispararCinematica("INVOCAÇÃO-PÊNDULO!", "SYNCHRO");
+    }
+    this.registrarLog(res.msg);
+    this.renderizar();
   },
 
   prepararInvocacao(modo, req) {
@@ -632,10 +668,16 @@ const UI = {
       return;
     }
 
-    // Se não está invocando, clicar no monstro em campo muda sua posição (ATK <-> DEF / Flip)
     if (!this.pendingMode) {
       const m = DuelEngine.players[0].monsterZones[slotIdx];
       if (m) {
+        if (m.subtype === "XYZ" && m.xyzMaterials?.length > 0) {
+          const resXyz = ExtraDeckManager.detachXyzMaterial(0, m);
+          SoundFX.playSpellTrap();
+          this.registrarLog(resXyz.msg);
+          this.renderizar();
+          return;
+        }
         const res = DuelEngine.changeBattlePosition(0, slotIdx);
         if (res.ok) SoundFX.playDraw();
         this.registrarLog(res.msg);
@@ -661,7 +703,6 @@ const UI = {
     const eraTributo = this.requiredTributes > 0;
     const eff = cardInvocada.effects[0];
 
-    // Se o monstro tem efeito desencadeado de invocar do GY (ex: Sincronizador Sucata) e há alvos no GY
     if (this.pendingMode === "ATK" && eff && eff.targetType === "GY_MONSTER_LV3_OR_LESS") {
       const validTargets = DuelEngine.players[0].graveyard.filter(c => c.type === "MONSTER" && c.level <= 3);
       if (validTargets.length > 0) {
@@ -734,7 +775,6 @@ const UI = {
     }
 
     const eff = card.effects[0];
-    // Se precisa selecionar monstro no Cemitério (ex: Reviver Monstro)
     if (card.type === "SPELL" && eff && eff.targetType === "ANY_GY_MONSTER") {
       const gyMonsters = [
         ...DuelEngine.players[0].graveyard.filter(c => c.type === "MONSTER"),
@@ -752,7 +792,6 @@ const UI = {
       return;
     }
 
-    // Se precisa selecionar Magia/Armadilha no campo (ex: Tufão Espacial Místico)
     if (card.type === "SPELL" && eff && eff.targetType === "FIELD_ST") {
       const fieldSTs = [
         ...DuelEngine.players[1].stZones.filter(z => z !== null),
@@ -789,15 +828,15 @@ const UI = {
 
     DuelEngine.players[0].extraDeck.forEach((c, idx) => {
       const cardEl = this.criarElementoCarta(c);
-      const canSummon = DuelEngine.canSynchroSummon(0, idx) !== null;
+      const canSummon = ExtraDeckManager.canSummonFromExtra(0, c) !== null;
       cardEl.style.opacity = canSummon ? "1" : "0.45";
       cardEl.onmouseenter = () => this.inspecionarCarta(c);
       cardEl.onclick = () => {
-        const res = DuelEngine.synchroSummon(0, idx);
+        const res = ExtraDeckManager.summonFromExtra(0, idx);
         if (res.ok) {
           this.lastSummonedSlot = res.slot;
           SoundFX.playSynchro();
-          this.dispararCinematica(`INVOCAÇÃO-SINCRO: ${c.name.toUpperCase()}!`, "SYNCHRO");
+          this.dispararCinematica(`${res.msg.toUpperCase()}`, res.summonType);
         }
         this.registrarLog(res.msg);
         this.fecharExtraDeck();

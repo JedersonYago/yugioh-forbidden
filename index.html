@@ -10,11 +10,9 @@
 
   <!-- TELA 1: MENU PRINCIPAL PROFISSIONAL ESTILO YU-GI-OH! -->
   <section id="screen-menu" class="screen ygo-title-screen active">
-    <!-- Camadas Atmosféricas de Fundo -->
     <div class="ygo-bg-backdrop">
       <div class="ygo-bg-beams"></div>
       <div class="ygo-floating-dust"></div>
-      <!-- Círculo Arcano / Selo de Invocação Giratório -->
       <svg class="ygo-magic-circle" viewBox="0 0 500 500">
         <circle cx="250" cy="250" r="235" fill="none" stroke="rgba(255, 209, 102, 0.22)" stroke-width="2" stroke-dasharray="12 8"/>
         <circle cx="250" cy="250" r="210" fill="none" stroke="rgba(0, 229, 255, 0.25)" stroke-width="1.5"/>
@@ -26,7 +24,6 @@
     </div>
 
     <div class="ygo-menu-container">
-      <!-- BARRA SUPERIOR DE PERFIL & STATUS -->
       <header class="ygo-menu-topbar">
         <div class="ygo-brand-tag">
           <span class="millennium-diamond">◆</span>
@@ -51,9 +48,8 @@
         </div>
       </header>
 
-      <!-- CONTEÚDO PRINCIPAL EM 2 COLUNAS -->
       <div class="ygo-menu-main">
-        <!-- COLUNA ESQUERDA: LOGOTIPO ÉPICO + CARTA ÁS EM HOLOGRAMA -->
+        <!-- COLUNA ESQUERDA: LOGOTIPO + CARTA ÁS 3D -->
         <div class="ygo-hero-showcase">
           <div class="ygo-title-crest">
             <div class="crest-eyebrow">ACADEMIA DE DUELISTAS • EDIÇÃO DEFINITIVA</div>
@@ -67,7 +63,6 @@
             </div>
           </div>
 
-          <!-- Pedestal 3D de Monstro Ás Interativo -->
           <div class="ace-pedestal-wrap" onclick="UI.ciclarCartaDestaque()" title="Clique para alternar o Monstro Ás">
             <div id="menu-ace-stage" class="ace-card-3d-frame"></div>
             <div class="ace-holo-base"></div>
@@ -75,9 +70,20 @@
           </div>
         </div>
 
-        <!-- COLUNA DIREITA: MENU DE NAVEGAÇÃO TÁTICO ANGULAR -->
+        <!-- COLUNA DIREITA: NAVEGAÇÃO TÁTICA -->
         <nav class="ygo-nav-dock">
-          <div class="nav-section-header">MODOS DE DUELO</div>
+          <div class="nav-section-header">MODO HISTÓRIA & FARM</div>
+
+          <button class="ygo-cmd-btn gold-accent" onclick="UI.abrirTela('screen-campaign')">
+            <div class="cmd-icon">🏛️</div>
+            <div class="cmd-text">
+              <span class="cmd-title">MODO CAMPANHA</span>
+              <span class="cmd-desc">Memórias Proibidas • 4 Atos, Magos e Drops</span>
+            </div>
+            <span class="cmd-arrow">▶</span>
+          </button>
+
+          <div class="nav-section-header" style="margin-top:4px;">MODOS DE DUELO</div>
 
           <button class="ygo-cmd-btn primary-duel" onclick="UI.iniciarDueloRapido(false)">
             <div class="cmd-icon">⚔️</div>
@@ -97,7 +103,7 @@
             <span class="cmd-arrow">▶</span>
           </button>
 
-          <div class="nav-section-header" style="margin-top:6px;">PREPARAÇÃO & COLEÇÃO</div>
+          <div class="nav-section-header" style="margin-top:4px;">PREPARAÇÃO & COLEÇÃO</div>
 
           <button class="ygo-cmd-btn" onclick="UI.abrirTela('screen-deck-editor')">
             <div class="cmd-icon">🃏</div>
@@ -117,28 +123,17 @@
             <span class="cmd-arrow">▶</span>
           </button>
 
-          <div class="nav-section-header" style="margin-top:6px;">CAMPANHA & DADOS</div>
-
-          <button class="ygo-cmd-btn" onclick="UI.abrirTela('screen-academy')">
-            <div class="cmd-icon">🏛️</div>
-            <div class="cmd-text">
-              <span class="cmd-title">EXPLORAR ACADEMIA</span>
-              <span class="cmd-desc">Central do duelista e eventos da ilha</span>
-            </div>
-            <span class="cmd-arrow">▶</span>
-          </button>
-
-          <div class="ygo-split-row">
+          <div class="ygo-split-row" style="margin-top:4px;">
             <button class="ygo-cmd-btn compact" id="btn-continue" onclick="UI.continuarJogo()">
               <div class="cmd-text">
                 <span class="cmd-title">CONTINUAR</span>
-                <span class="cmd-desc">Carregar progresso</span>
+                <span class="cmd-desc">Retomar campanha</span>
               </div>
             </button>
             <button class="ygo-cmd-btn compact" onclick="UI.iniciarNovoJogo()">
               <div class="cmd-text">
                 <span class="cmd-title">NOVO JOGO</span>
-                <span class="cmd-desc">Iniciar campanha</span>
+                <span class="cmd-desc">Iniciar jornada</span>
               </div>
             </button>
           </div>
@@ -147,25 +142,50 @@
     </div>
   </section>
 
-  <!-- TELA 2: ACADEMIA -->
-  <section id="screen-academy" class="screen">
-    <div class="academy-panel">
-      <div class="academy-header">
-        <div>
-          <strong id="hud-player-name">Duelista</strong> | Nível <span id="hud-level">1</span> |
-          DP: <span id="hud-money" style="color:#ffd166;">1500</span>
+  <!-- TELA 2: MODO CAMPANHA (ESTILO FORBIDDEN MEMORIES) -->
+  <section id="screen-campaign" class="screen psp-campaign-screen">
+    <div class="campaign-shell">
+      <header class="editor-topbar">
+        <div class="editor-title-group">
+          <span class="psp-tag" style="color:#ffd166; border-color:#ffd166;">FORBIDDEN MEMORIES</span>
+          <h2>MODO CAMPANHA • RELÍQUIAS DO MILÊNIO</h2>
         </div>
-        <div>Dia <span id="hud-day">1</span> - <span id="hud-time">Manhã</span></div>
-        <button class="btn-small" onclick="UI.abrirTela('screen-menu')">Menu Principal</button>
+        <div class="shop-dp-wallet">
+          SALDO: <strong id="camp-dp-balance">1500 DP</strong> • PROGRESSO: <strong id="camp-progress-text" style="color:#00e5ff;">0 / 10</strong>
+        </div>
+        <div class="editor-top-actions">
+          <button class="btn-secondary" style="padding:7px 12px; font-size:12px;" onclick="UI.abrirTela('screen-deck-editor')">DECK</button>
+          <button class="btn-secondary" style="padding:7px 12px; font-size:12px;" onclick="UI.abrirTela('screen-shop')">LOJA</button>
+          <button class="btn-secondary" style="padding:7px 12px; font-size:12px;" onclick="UI.abrirTela('screen-menu')">MENU</button>
+        </div>
+      </header>
+
+      <div class="campaign-tabs-bar">
+        <button class="camp-tab active" onclick="CampaignMode.setTab('STORY', this)">HISTÓRIA (PROGRESSÃO DOS TEMPLOS)</button>
+        <button class="camp-tab" onclick="CampaignMode.setTab('FREE_DUEL', this)">DUELO LIVRE (FARMAR CARTAS & DP)</button>
       </div>
-      <div class="academy-body">
-        <h2>Entrada Principal da Academia</h2>
-        <p>Gerencie seu baralho no Laboratório de Decks, compre novos boosters na Loja com seus DP ou entre na Arena.</p>
-        <div class="academy-actions" style="flex-wrap:wrap;">
-          <button class="btn-primary" onclick="UI.iniciarDueloRapido(false)">Duelo Individual (1v1)</button>
-          <button class="btn-primary" onclick="UI.iniciarDueloRapido(true)">Tag Duel (2v2)</button>
-          <button class="btn-secondary" onclick="UI.abrirTela('screen-deck-editor')">Editor de Decks</button>
-          <button class="btn-secondary" onclick="UI.abrirTela('screen-shop')">Loja de Pacotes</button>
+
+      <div id="campaign-stages-list" class="campaign-stages-list"></div>
+    </div>
+
+    <!-- MODAL DE DIÁLOGO PRÉ-DUELO -->
+    <div id="campaign-dialogue-modal" class="modal hidden">
+      <div class="campaign-dialogue-box">
+        <div class="dlg-header">
+          <div class="dlg-avatar" id="camp-dlg-avatar">SM</div>
+          <div>
+            <div class="dlg-eyebrow">DESAFIO DA CAMPANHA</div>
+            <h3 id="camp-dlg-name">Simon Muran</h3>
+          </div>
+        </div>
+        <p class="dlg-speech" id="camp-dlg-text">"Pronto para o duelo?"</p>
+        <div class="dlg-drops-section">
+          <span class="dlg-drops-label">POSSÍVEIS DROPS DE CARDS AO VENCER:</span>
+          <div id="camp-dlg-drops" class="dlg-drops-list"></div>
+        </div>
+        <div class="result-actions">
+          <button class="btn-primary" onclick="CampaignMode.iniciarDueloCampanha()">INICIAR DUELO!</button>
+          <button class="btn-secondary" onclick="CampaignMode.fecharDialogo()">VOLTAR</button>
         </div>
       </div>
     </div>
@@ -399,7 +419,7 @@
       </div>
     </div>
 
-    <!-- TELA DE RESULTADO DO DUELO -->
+    <!-- TELA DE RESULTADO DO DUELO (COM DROP DA CAMPANHA) -->
     <div id="result-modal" class="modal hidden">
       <div class="result-card" id="result-card-box">
         <div class="result-subtitle" id="result-reason">PONTOS DE VIDA ZERADOS</div>
@@ -409,9 +429,10 @@
           <div class="stat-row"><span>TURNOS JOGADOS:</span> <strong id="result-turns">1</strong></div>
           <div class="stat-row"><span>RECOMPENSA DP:</span> <strong id="result-dp" style="color:#ffd166;">+500 DP</strong></div>
         </div>
+        <div id="result-campaign-drop" class="result-campaign-drop hidden"></div>
         <div class="result-actions">
           <button class="btn-primary" onclick="UI.revanche()">REVANCHE</button>
-          <button class="btn-secondary" onclick="UI.voltarMenuPosDuelo()">MENU PRINCIPAL</button>
+          <button class="btn-secondary" id="result-back-btn" onclick="UI.voltarMenuPosDuelo()">MENU PRINCIPAL</button>
         </div>
       </div>
     </div>
@@ -539,6 +560,7 @@
   <script src="js/ai.js"></script>
   <script src="js/deckEditor.js"></script>
   <script src="js/shop.js"></script>
+  <script src="js/campaign.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/tests.js"></script>
 </body>

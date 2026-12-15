@@ -884,3 +884,143 @@ button { font-family: inherit; font-weight: 700; border: none; border-radius: 5p
 .result-actions { display: flex; gap: 12px; justify-content: center; }
 .extra-list { display: flex; gap: 12px; justify-content: center; margin: 18px 0; flex-wrap: wrap; }
 .holo-btn { padding: 8px 18px; font-size: 11px; background: #00e5ff; color: #02060d; }
+
+/* =========================================================
+   MODO CAMPANHA (ESTILO FORBIDDEN MEMORIES)
+   ========================================================= */
+.psp-campaign-screen {
+  background: radial-gradient(circle at 50% 15%, #241936 0%, #0b111e 60%, #050811 100%);
+  padding: 12px 18px;
+}
+
+.campaign-shell {
+  width: 100%;
+  max-width: 1120px;
+  height: calc(100vh - 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.campaign-tabs-bar {
+  display: flex;
+  gap: 8px;
+}
+
+.camp-tab {
+  flex: 1;
+  padding: 10px 14px;
+  background: #10192b;
+  color: #9eb6db;
+  border: 1.5px solid #2e4670;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.camp-tab.active {
+  background: linear-gradient(90deg, #1b365d, #102442);
+  color: #ffd166;
+  border-color: #ffd166;
+  box-shadow: 0 0 15px rgba(255, 209, 102, 0.25);
+}
+
+.campaign-stages-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+}
+
+.campaign-act-divider {
+  background: linear-gradient(90deg, rgba(255, 209, 102, 0.22), transparent);
+  border-left: 4px solid #ffd166;
+  color: #ffd166;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  padding: 6px 12px;
+  margin-top: 6px;
+}
+
+.campaign-stage-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(90deg, rgba(16, 26, 46, 0.94), rgba(10, 16, 30, 0.96));
+  border: 1.5px solid #2e4670;
+  border-radius: 8px;
+  padding: 11px 16px;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.campaign-stage-card:hover:not(.locked) {
+  border-color: #00e5ff;
+  transform: translateX(4px);
+}
+.campaign-stage-card.defeated { border-left: 4px solid #00ff88; }
+.campaign-stage-card.locked { opacity: 0.45; }
+
+.stage-left { display: flex; align-items: center; gap: 14px; }
+.stage-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #7b2cbf, #3c096c);
+  border: 1.5px solid #ffd166;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 15px;
+  color: #ffd166;
+}
+.stage-avatar.cleared { background: linear-gradient(135deg, #0077b6, #023e8a); border-color: #00e5ff; color: #fff; }
+
+.stage-name-line { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.cleared-badge { font-size: 10px; font-weight: 800; background: rgba(0, 255, 136, 0.16); color: #00ff88; padding: 2px 7px; border-radius: 4px; border: 1px solid #00ff88; }
+.stage-subtitle { font-size: 11.5px; color: #9eb6db; margin: 2px 0 5px; }
+.stage-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.stage-lp-pill, .stage-dp-pill, .stage-field-pill {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #080d17;
+}
+.stage-lp-pill { color: #ff6b8b; border: 1px solid rgba(255, 107, 139, 0.4); }
+.stage-dp-pill { color: #ffd166; border: 1px solid rgba(255, 209, 102, 0.4); }
+.stage-field-pill { color: #00e5ff; border: 1px solid rgba(0, 229, 255, 0.45); }
+.stage-field-pill.neutral { color: #7d98c2; border-color: #2b4166; }
+
+/* Caixa de Diálogo Pré-Duelo */
+.campaign-dialogue-box {
+  background: linear-gradient(160deg, #141f38, #090e1a);
+  border: 2px solid #ffd166;
+  box-shadow: 0 0 40px rgba(255, 209, 102, 0.3);
+  border-radius: 12px;
+  padding: 24px 28px;
+  max-width: 520px;
+  width: 92%;
+  text-align: left;
+}
+.dlg-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.dlg-avatar { width: 48px; height: 48px; border-radius: 8px; background: #3c096c; border: 2px solid #ffd166; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #ffd166; }
+.dlg-eyebrow { font-size: 10px; font-weight: 800; letter-spacing: 2px; color: #00e5ff; }
+.dlg-speech { background: #080d17; border-left: 3px solid #ffd166; padding: 12px 14px; border-radius: 4px; font-size: 13px; line-height: 1.45; color: #f0f6ff; margin-bottom: 14px; font-style: italic; }
+.dlg-drops-section { margin-bottom: 18px; }
+.dlg-drops-label { display: block; font-size: 10px; font-weight: 800; color: #8ea6cc; margin-bottom: 6px; }
+.dlg-drops-list { display: flex; gap: 5px; flex-wrap: wrap; }
+
+/* Drop de Carta na Tela de Vitória */
+.result-campaign-drop { margin-bottom: 16px; }
+.result-campaign-drop.hidden { display: none; }
+.drop-quote { font-size: 12px; font-style: italic; color: #b8cceb; margin-bottom: 10px; }
+.drop-reward-banner {
+  background: linear-gradient(90deg, rgba(255, 209, 102, 0.2), rgba(0, 229, 255, 0.2));
+  border: 1.5px solid #ffd166;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: #fff;
+}
+.drop-reward-banner strong { color: #ffd166; margin-left: 4px; }

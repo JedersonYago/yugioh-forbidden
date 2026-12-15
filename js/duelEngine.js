@@ -19,13 +19,15 @@ const DuelEngine = {
   currentPhase: "M1",
   duelOver: false,
   players: [],
+  campaignStage: null,
 
-  startDuel(configs, startingLP = 8000, tagMode = false) {
+  startDuel(configs, startingLP = 8000, tagMode = false, options = {}) {
     this.isTagDuel = tagMode;
     this.turnCount = 1;
     this.currentPlayer = 0;
     this.currentPhase = "M1";
     this.duelOver = false;
+    this.campaignStage = options.campaignStage || null;
     DuelLogger.clear();
     CardMovement.history = [];
     ChainManager.stack = [];
@@ -43,12 +45,14 @@ const DuelEngine = {
         return inst;
       });
 
+      const playerLP = cfg.lp || startingLP;
       return {
         id: idx,
         name: cfg.name,
         team: idx % 2,
         isHuman: cfg.isHuman || false,
-        lp: startingLP,
+        maxLp: playerLP,
+        lp: playerLP,
         mainDeck: mainInstances,
         extraDeck: extraInstances,
         hand: [],
@@ -62,11 +66,22 @@ const DuelEngine = {
       };
     });
 
+    // Se o oponente da Campanha for um Mago de Templo, inicia com sua Magia de Campo já ativa!
+    if (this.campaignStage && this.campaignStage.initialField) {
+      const fieldInst = new CardInstance(this.campaignStage.initialField, 1);
+      fieldInst.zone = "FIELD_ZONE";
+      fieldInst.controller = 1;
+      this.players[1].fieldZone = fieldInst;
+      DuelLogger.log(`TEMPLO ATIVO: ${this.campaignStage.name} iniciou o duelo sob o efeito de ${fieldInst.name}!`);
+    }
+
     this.players.forEach((_, idx) => {
       for (let i = 0; i < 5; i++) this.drawCard(idx, false);
     });
 
-    DuelLogger.log(tagMode ? "Tag Duel 2v2 iniciado! Fase Principal 1." : "Duelo iniciado! Fase Principal 1.");
+    if (!this.campaignStage?.initialField) {
+      DuelLogger.log(tagMode ? "Tag Duel 2v2 iniciado! Fase Principal 1." : "Duelo iniciado! Fase Principal 1.");
+    }
   },
 
   getTeamLeader(playerId) {
@@ -242,10 +257,14 @@ const DuelEngine = {
     const fieldLeader = this.getTeamLeader(playerId);
 
     if (card.type === "SPELL" && card.subtype === "FIELD") {
+      // Substitui qualquer Magia de Campo ativa na arena
+      this.players.forEach(pl => {
+        if (pl.fieldZone) {
+          CardMovement.move(pl.fieldZone, "GY", { reason: "FIELD_REPLACED" });
+        }
+      });
+
       const ownerPlayer = this.players[fieldLeader];
-      if (ownerPlayer.fieldZone) {
-        CardMovement.move(ownerPlayer.fieldZone, "GY", { reason: "FIELD_REPLACED" });
-      }
       ZoneManager.removeFromCurrentZone(card);
       card.zone = "FIELD_ZONE";
       card.controller = fieldLeader;
@@ -498,8 +517,35 @@ const DuelEngine = {
     if (this.duelOver) return;
     this.duelOver = true;
     const playerWon = winningTeam === 0;
-    const reward = playerWon ? (this.isTagDuel ? 800 : 500) : 100;
 
+    // Se for Duelo do Modo Campanha
+    if (this.campaignStage && typeof CampaignMode !== "undefined") {
+      if (playerWon) {
+        const campResult = CampaignMode.processarVitoriaCampanha(
+          this.campaignStage,
+          this.turnCount,
+          this.players[0].lp
+        );
+        if (typeof UI !== "undefined" && UI.mostrarResultadoDuelo) {
+          setTimeout(() => {
+            UI.mostrarResultadoDuelo(true, reason, campResult.totalDP, campResult);
+          }, 850);
+        }
+      } else {
+        if (typeof UI !== "undefined" && UI.mostrarResultadoDuelo) {
+          setTimeout(() => {
+            UI.mostrarResultadoDuelo(false, reason, 50, {
+              rank: "D",
+              dialogue: this.campaignStage.dialogueLose
+            });
+          }, 850);
+        }
+      }
+      return;
+    }
+
+    // Duelo Rápido / Tag Duel
+    const reward = playerWon ? (this.isTagDuel ? 800 : 500) : 100;
     if (typeof GameState !== "undefined") {
       GameState.profile.money += reward;
       GameState.profile.exp += playerWon ? 150 : 40;
@@ -508,7 +554,7 @@ const DuelEngine = {
 
     if (typeof UI !== "undefined" && UI.mostrarResultadoDuelo) {
       setTimeout(() => {
-        UI.mostrarResultadoDuelo(playerWon, reason, reward);
+        UI.mostrarResultadoDuelo(playerWon, reason, reward, null);
       }, 850);
     }
   },

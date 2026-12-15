@@ -37,6 +37,7 @@ const UI = {
       btnCont.disabled = false;
     } else {
       GameState.ensureTrunkInitialized();
+      GameState.ensureCampaignInitialized();
       status.innerText = "Nenhum save encontrado. Inicie um Novo Jogo.";
       btnCont.disabled = true;
     }
@@ -174,8 +175,8 @@ const UI = {
       DeckEditor.open();
     } else if (screenId === "screen-shop" && typeof Shop !== "undefined") {
       Shop.open();
-    } else if (screenId === "screen-academy") {
-      this.atualizarHudAcademia();
+    } else if (screenId === "screen-campaign" && typeof CampaignMode !== "undefined") {
+      CampaignMode.open();
     } else if (screenId === "screen-menu") {
       this.atualizarMenuPrincipal();
     }
@@ -183,28 +184,19 @@ const UI = {
 
   iniciarNovoJogo() {
     SoundFX.init();
+    GameState.ensureTrunkInitialized();
+    GameState.ensureCampaignInitialized();
     GameState.save();
     document.getElementById("btn-continue").disabled = false;
     document.getElementById("save-status").innerText = "Save ativo! Progresso salvo.";
-    this.atualizarHudAcademia();
-    this.abrirTela("screen-academy");
+    this.abrirTela("screen-campaign");
   },
 
   continuarJogo() {
     SoundFX.init();
     if (GameState.load()) {
-      this.atualizarHudAcademia();
-      this.abrirTela("screen-academy");
+      this.abrirTela("screen-campaign");
     }
-  },
-
-  atualizarHudAcademia() {
-    const p = GameState.profile;
-    document.getElementById("hud-player-name").innerText = p.name;
-    document.getElementById("hud-level").innerText = p.level;
-    document.getElementById("hud-money").innerText = p.money;
-    document.getElementById("hud-day").innerText = p.day;
-    document.getElementById("hud-time").innerText = p.timeOfDay;
   },
 
   iniciarDueloRapido(tagMode) {
@@ -235,12 +227,21 @@ const UI = {
   },
 
   revanche() {
+    if (DuelEngine.campaignStage && typeof CampaignMode !== "undefined") {
+      CampaignMode.selectedStage = DuelEngine.campaignStage;
+      CampaignMode.iniciarDueloCampanha();
+      return;
+    }
     this.iniciarDueloRapido(DuelEngine.isTagDuel);
   },
 
   voltarMenuPosDuelo() {
     document.getElementById("result-modal").classList.add("hidden");
-    this.abrirTela("screen-menu");
+    if (DuelEngine.campaignStage) {
+      this.abrirTela("screen-campaign");
+    } else {
+      this.abrirTela("screen-menu");
+    }
   },
 
   resetarSelecoes() {
@@ -303,12 +304,14 @@ const UI = {
     setTimeout(() => tag.remove(), 1250);
   },
 
-  mostrarResultadoDuelo(playerWon, reason, rewardDP) {
+  mostrarResultadoDuelo(playerWon, reason, rewardDP, campaignData = null) {
     SoundFX.playVictory(playerWon);
     const modal = document.getElementById("result-modal");
     const box = document.getElementById("result-card-box");
     const title = document.getElementById("result-title");
     const rank = document.getElementById("result-rank");
+    const dropBox = document.getElementById("result-campaign-drop");
+    const backBtn = document.getElementById("result-back-btn");
 
     box.classList.toggle("defeat", !playerWon);
     title.innerText = playerWon ? "DUEL WINNER" : "YOU LOSE";
@@ -316,10 +319,32 @@ const UI = {
     document.getElementById("result-turns").innerText = DuelEngine.turnCount;
     document.getElementById("result-dp").innerText = `+${rewardDP} DP`;
 
-    if (!playerWon) rank.innerText = "C";
-    else if (DuelEngine.turnCount <= 5) rank.innerText = "S";
-    else if (DuelEngine.turnCount <= 9) rank.innerText = "A";
-    else rank.innerText = "B";
+    if (campaignData) {
+      rank.innerText = campaignData.rank;
+      if (backBtn) backBtn.innerText = "MAPA DA CAMPANHA";
+
+      if (dropBox) {
+        dropBox.classList.remove("hidden");
+        if (playerWon && campaignData.droppedCard) {
+          dropBox.innerHTML = `
+            <div class="drop-quote">"${campaignData.dialogue}"</div>
+            <div class="drop-reward-banner">
+              <span>🎁 CARD CONQUISTADO:</span>
+              <strong>${campaignData.droppedCard.name}</strong>
+            </div>
+          `;
+        } else {
+          dropBox.innerHTML = `<div class="drop-quote">"${campaignData.dialogue}"</div>`;
+        }
+      }
+    } else {
+      if (backBtn) backBtn.innerText = "MENU PRINCIPAL";
+      if (dropBox) dropBox.classList.add("hidden");
+      if (!playerWon) rank.innerText = "C";
+      else if (DuelEngine.turnCount <= 5) rank.innerText = "S";
+      else if (DuelEngine.turnCount <= 9) rank.innerText = "A";
+      else rank.innerText = "B";
+    }
 
     modal.classList.remove("hidden");
   },
@@ -332,13 +357,13 @@ const UI = {
     viewport.classList.add("arena-shake");
   },
 
-  animarLP(elementId, barId, valorAtual, valorAlvo, isPlayer) {
+  animarLP(elementId, barId, valorAtual, valorAlvo, isPlayer, maxLp = 8000) {
     const el = document.getElementById(elementId);
     const bar = document.getElementById(barId);
     if (!el) return;
 
     if (bar) {
-      const pct = Math.max(0, Math.min(100, (valorAlvo / 8000) * 100));
+      const pct = Math.max(0, Math.min(100, (valorAlvo / maxLp) * 100));
       bar.style.width = pct + "%";
     }
 
@@ -467,8 +492,8 @@ const UI = {
     document.getElementById("player-name").innerText = DuelEngine.isTagDuel ? "Time Você & Leo" : p0.name;
     document.getElementById("enemy-name").innerText = DuelEngine.isTagDuel ? "Time Kaito & Sombrio" : p1.name;
 
-    this.animarLP("player-lp", "player-lp-bar", this.displayedPlayerLP, p0.lp, true);
-    this.animarLP("enemy-lp", "enemy-lp-bar", this.displayedEnemyLP, p1.lp, false);
+    this.animarLP("player-lp", "player-lp-bar", this.displayedPlayerLP, p0.lp, true, p0.maxLp || 8000);
+    this.animarLP("enemy-lp", "enemy-lp-bar", this.displayedEnemyLP, p1.lp, false, p1.maxLp || 8000);
 
     document.getElementById("turn-indicator").innerText = `TURN ${DuelEngine.turnCount} • ${activePlayer.name.toUpperCase()}`;
 

@@ -8,7 +8,12 @@ const GameState = {
     level: 1,
     day: 1,
     timeOfDay: "Manhã",
-    trunk: null, // Mapa { CARD_ID: quantidadePossuida }
+    trunk: null,
+    campaign: {
+      unlockedIndex: 0,
+      defeatedIds: [],
+      winsByStage: {}
+    },
     decks: {
       principal: {
         main: [
@@ -47,6 +52,17 @@ const GameState = {
     }
   },
 
+  ensureCampaignInitialized() {
+    if (!this.profile.campaign) {
+      this.profile.campaign = {
+        unlockedIndex: 0,
+        defeatedIds: [],
+        winsByStage: {}
+      };
+      this.save();
+    }
+  },
+
   getOwnedCount(cardId) {
     this.ensureTrunkInitialized();
     return this.profile.trunk[cardId] || 0;
@@ -66,6 +82,7 @@ const GameState = {
     if (!raw) return false;
     this.profile = JSON.parse(raw);
     this.ensureTrunkInitialized();
+    this.ensureCampaignInitialized();
     return true;
   },
 

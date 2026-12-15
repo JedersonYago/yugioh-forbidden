@@ -1,6 +1,6 @@
 :root {
-  --glass-dark: rgba(10, 16, 28, 0.84);
-  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-dark: rgba(10, 16, 28, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.18);
   --cyan-neon: #00f0ff;
   --red-neon: #ff2a5f;
   --gold-glow: #ffd166;
@@ -80,13 +80,7 @@ button {
   border-radius: 14px;
   overflow: hidden;
 }
-.academy-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #080c16;
-  padding: 14px 20px;
-}
+.academy-header { display: flex; justify-content: space-between; align-items: center; background: #080c16; padding: 14px 20px; }
 .academy-body { padding: 40px; text-align: center; }
 .academy-body p { color: #b0c4de; margin: 14px 0 26px; }
 .academy-actions { display: flex; justify-content: center; gap: 15px; }
@@ -94,11 +88,7 @@ button {
 /* =========================================================
    CENÁRIO DE PRAIA DE ANIME
    ========================================================= */
-.duel-universe {
-  position: relative;
-  overflow: hidden;
-  background: #1b8ce8;
-}
+.duel-universe { position: relative; overflow: hidden; background: #1b8ce8; }
 
 .anime-beach-backdrop {
   position: fixed;
@@ -119,12 +109,7 @@ button {
   box-shadow: 0 0 60px 25px rgba(255, 250, 200, 0.75);
 }
 
-.beach-cloud {
-  position: absolute;
-  background: linear-gradient(180deg, #ffffff 65%, #cfe9ff 100%);
-  border-radius: 50px;
-  opacity: 0.92;
-}
+.beach-cloud { position: absolute; background: linear-gradient(180deg, #ffffff 65%, #cfe9ff 100%); border-radius: 50px; opacity: 0.92; }
 .beach-cloud::before, .beach-cloud::after { content: ""; position: absolute; background: inherit; border-radius: 50%; }
 .cloud-1 { top: 8%; left: 14%; width: 170px; height: 44px; animation: cloudDrift 48s linear infinite; }
 .cloud-1::before { width: 70px; height: 70px; top: -34px; left: 26px; }
@@ -204,12 +189,7 @@ button {
 @keyframes waveMove { 0% { transform: translateX(-18px); } 100% { transform: translateX(18px); } }
 @keyframes shoreTide { 0% { transform: translateY(-4px); } 100% { transform: translateY(5px); } }
 
-#arena-particles {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-}
+#arena-particles { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
 
 /* =========================================================
    ARENA MINIMALISTA EM TELA CHEIA
@@ -222,7 +202,7 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 12px 20px;
+  padding: 10px 18px;
 }
 
 /* TOPO MINIMALISTA */
@@ -248,16 +228,7 @@ button {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
-.pill-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  font-weight: 900;
-}
+.pill-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; }
 .player-theme .pill-avatar { background: var(--cyan-neon); color: #030712; }
 .enemy-theme .pill-avatar { background: var(--red-neon); color: #fff; }
 
@@ -283,20 +254,12 @@ button {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 .ticker-turn { font-size: 10px; font-weight: 800; letter-spacing: 2px; color: var(--gold-glow); }
-.ticker-msg { font-size: 12px; font-weight: 600; color: #fff; max-width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ticker-msg { font-size: 12px; font-weight: 600; color: #fff; max-width: 360px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* MÃO DO OPONENTE */
-.enemy-hand-minimal {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-  height: 44px;
-  margin-top: 2px;
-}
-
+.enemy-hand-minimal { display: flex; justify-content: center; gap: 6px; height: 42px; }
 .card-back {
-  width: 34px;
-  height: 48px;
+  width: 32px;
+  height: 44px;
   border-radius: 5px;
   border: 1.5px solid #e0a960;
   background: radial-gradient(ellipse at center, #030101 18%, #4a1c08 42%, #b85d19 52%, #1f0a03 65%, #120502 100%);
@@ -304,57 +267,119 @@ button {
 }
 
 /* =========================================================
-   CAMPO DE BATALHA ABERTO (SEM GRADE TRADICIONAL)
+   CAMPO DE BATALHA COM TODAS AS ZONAS OFICIAIS FLUTUANTES
    ========================================================= */
-.open-battlefield {
+.battlefield-wrapper {
   flex: 1;
   display: flex;
-  flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 12px;
+  gap: 24px;
   width: 100%;
-  max-width: 760px;
+  max-width: 1040px;
   margin: 0 auto;
 }
 
-.field-half {
+/* Asas Laterais de Zonas (Deck, GY, Banidas, Extra, Campo) */
+.floating-wing {
   display: flex;
   flex-direction: column;
+  gap: 7px;
+  width: 112px;
+  z-index: 15;
+}
+
+.wing-sep {
+  height: 10px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.3);
+  margin-bottom: 3px;
+}
+
+.zone-chip {
+  background: var(--glass-dark);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  padding: 6px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.zone-chip.interactive { cursor: pointer; }
+.zone-chip.interactive:hover {
+  transform: translateY(-2px) scale(1.03);
+  border-color: var(--cyan-neon);
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
+}
+
+.enemy-chip { border-left: 3px solid var(--red-neon); }
+.player-chip { border-left: 3px solid var(--cyan-neon); }
+.gold-chip { border-left: 3px solid var(--gold-glow); }
+.gold-chip strong { color: var(--gold-glow); }
+.gy-highlight { border-color: rgba(0, 240, 255, 0.45); }
+.deck-chip { background: rgba(14, 24, 44, 0.92); }
+
+.chip-tag { font-size: 9.5px; font-weight: 800; color: var(--text-muted); letter-spacing: 0.4px; }
+.zone-chip strong { font-size: 13px; font-weight: 900; color: #fff; }
+
+/* Núcleo Central Aberto */
+.open-battlefield {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   align-items: center;
   gap: 8px;
+}
+
+.field-half { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+
+/* Linha Central + Zona de Monstro Extra (EMZ) */
+.emz-horizon-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
   width: 100%;
 }
 
-.horizon-divider {
-  width: 72%;
+.horizon-line {
+  flex: 1;
   height: 2px;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
-  box-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
 }
 
-/* Linhas de Monstros (5 posições flutuantes e discretas) */
-.monster-strip {
+.emz-pair {
   display: flex;
-  justify-content: center;
-  gap: 14px;
-  min-height: 118px;
+  gap: 96px; /* Alinhado com as colunas 2 e 4 (padrão oficial Master Rule!) */
 }
 
-/* Linhas de Magia/Armadilha (5 mini-slots ultra discretos) */
-.st-strip {
+.emz-slot {
+  width: 78px;
+  height: 46px;
+  border-radius: 10px;
+  background: rgba(12, 20, 38, 0.45);
+  border: 1.5px dashed rgba(255, 209, 102, 0.55);
   display: flex;
   justify-content: center;
-  gap: 14px;
-  min-height: 46px;
+  align-items: center;
+  position: relative;
 }
+.emz-label { font-size: 9px; font-weight: 900; letter-spacing: 1.5px; color: var(--gold-glow); opacity: 0.85; }
+
+/* Linhas de Monstros e Magias/Armadilhas */
+.monster-strip { display: flex; justify-content: center; gap: 12px; min-height: 112px; }
+.st-strip { display: flex; justify-content: center; gap: 12px; min-height: 46px; }
 
 .slot {
-  width: 96px;
-  height: 118px;
+  width: 90px;
+  height: 112px;
   border-radius: 14px;
-  background: rgba(10, 18, 32, 0.22);
-  border: 1.5px dashed rgba(255, 255, 255, 0.25);
+  background: rgba(10, 18, 32, 0.24);
+  border: 1.5px dashed rgba(255, 255, 255, 0.28);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -362,44 +387,47 @@ button {
   transition: all 0.2s ease;
 }
 
-/* Mini-slots de Magia/Armadilha */
 .st-strip .slot {
-  width: 64px;
+  width: 68px;
   height: 44px;
   border-radius: 8px;
-  background: rgba(10, 18, 32, 0.2);
+  background: rgba(10, 18, 32, 0.22);
+}
+
+/* Destaque visual das extremidades Pêndulo (Slots 0 e 4) */
+.player-half .st-strip .slot:first-child::after,
+.player-half .st-strip .slot:last-child::after {
+  content: "◈";
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font-size: 9px;
+  color: rgba(0, 240, 255, 0.55);
+  pointer-events: none;
 }
 
 .slot.clickable {
   border: 2px solid var(--cyan-neon);
-  background: rgba(0, 240, 255, 0.22);
+  background: rgba(0, 240, 255, 0.24);
   box-shadow: 0 0 20px rgba(0, 240, 255, 0.55);
   cursor: pointer;
   transform: scale(1.04);
 }
-.slot.tribute-target {
-  border: 2px solid var(--gold-glow);
-  background: rgba(255, 209, 102, 0.28);
-  cursor: pointer;
-}
-.slot.attack-target {
-  border: 2px solid var(--red-neon);
-  background: rgba(255, 42, 95, 0.28);
-  cursor: pointer;
-}
+.slot.tribute-target { border: 2px solid var(--gold-glow); background: rgba(255, 209, 102, 0.28); cursor: pointer; }
+.slot.attack-target { border: 2px solid var(--red-neon); background: rgba(255, 42, 95, 0.28); cursor: pointer; }
 
 /* =========================================================
-   MONSTROS NO CAMPO (TOKENS MINIMALISTAS DE ALTO IMPACTO)
+   MONSTROS NO CAMPO (TOKENS MINIMALISTAS COM HOLOGRAMA)
    ========================================================= */
 .field-monster-token {
-  width: 94px;
-  height: 116px;
+  width: 88px;
+  height: 110px;
   border-radius: 14px;
   overflow: hidden;
   position: relative;
   background: #0b1322;
   border: 2px solid var(--cyan-neon);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65), 0 0 16px rgba(0, 240, 255, 0.45);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65), 0 0 18px rgba(0, 240, 255, 0.55);
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   animation: tokenPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -407,37 +435,24 @@ button {
 
 .enemy-half .field-monster-token {
   border-color: var(--red-neon);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65), 0 0 16px rgba(255, 42, 95, 0.45);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65), 0 0 18px rgba(255, 42, 95, 0.55);
 }
 
-.field-monster-token:hover {
-  transform: translateY(-4px) scale(1.04);
-}
+.field-monster-token:hover { transform: translateY(-4px) scale(1.04); }
+.field-monster-token.selected-attacker { border-color: var(--gold-glow); box-shadow: 0 0 24px var(--gold-glow); transform: translateY(-6px) scale(1.06); }
 
-.field-monster-token.selected-attacker {
-  border-color: var(--gold-glow);
-  box-shadow: 0 0 24px var(--gold-glow);
-  transform: translateY(-6px) scale(1.06);
-}
-
-.field-monster-token img,
-.field-monster-token svg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
+.field-monster-token img, .field-monster-token svg { width: 100%; height: 100%; object-fit: cover; }
 
 .token-badge-top {
   position: absolute;
-  top: 5px;
-  left: 5px;
-  right: 5px;
-  background: rgba(5, 10, 20, 0.78);
-  backdrop-filter: blur(4px);
+  top: 4px;
+  left: 4px;
+  right: 4px;
+  background: rgba(5, 10, 20, 0.8);
   color: #fff;
-  font-size: 9px;
+  font-size: 8.5px;
   font-weight: 800;
-  padding: 2px 5px;
+  padding: 2px 4px;
   border-radius: 6px;
   white-space: nowrap;
   overflow: hidden;
@@ -447,26 +462,25 @@ button {
 
 .token-stats-pill {
   position: absolute;
-  bottom: 5px;
-  left: 6px;
-  right: 6px;
+  bottom: 4px;
+  left: 5px;
+  right: 5px;
   display: flex;
   justify-content: space-between;
-  background: rgba(5, 10, 20, 0.88);
+  background: rgba(5, 10, 20, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.18);
-  padding: 2px 6px;
+  padding: 2px 5px;
   border-radius: 6px;
   font-family: 'Courier New', monospace;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 900;
 }
 .stat-atk { color: var(--gold-glow); }
 .stat-def { color: var(--cyan-neon); }
 
-/* Monstro em Defesa (Deitado na Horizontal!) */
 .card-set-horizontal {
-  width: 92px;
-  height: 64px;
+  width: 86px;
+  height: 60px;
   border-radius: 8px;
   border: 2px solid #e0a960;
   background: radial-gradient(ellipse at center, #020101 22%, #3d1606 44%, #c96a1e 54%, #1a0802 66%, #0f0401 100%);
@@ -474,52 +488,45 @@ button {
 }
 
 .field-monster-token.in-defense-horizontal {
-  width: 92px;
-  height: 66px;
+  width: 86px;
+  height: 62px;
   border-color: #4cc9f0;
   border-style: dashed;
 }
 
+.pendulum-scale-badge {
+  background: linear-gradient(135deg, #17a37d, #0077b6);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid #fff;
+}
+
 /* =========================================================
-   GAVETA FLUTUANTE DE INSPEÇÃO & LOG (NÃO OCUPA ESPAÇO FIXO)
+   GAVETA FLUTUANTE DE INSPEÇÃO & LOG
    ========================================================= */
 .floating-inspector {
   position: fixed;
-  top: 74px;
-  left: 20px;
-  width: 240px;
-  background: rgba(10, 16, 30, 0.94);
+  top: 72px;
+  left: 18px;
+  width: 235px;
+  background: rgba(10, 16, 30, 0.95);
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(0, 240, 255, 0.4);
+  border: 1px solid rgba(0, 240, 255, 0.45);
   border-radius: 14px;
   padding: 12px;
   z-index: 45;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
-  animation: fadeInScale 0.2s ease;
 }
 .floating-inspector.hidden { display: none; }
-
-.close-inspector {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  font-size: 11px;
-}
-
-.inspector-preview-box {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 8px;
-}
+.close-inspector { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 11px; }
+.inspector-preview-box { display: flex; justify-content: center; margin-bottom: 8px; }
 
 .big-card-preview {
-  width: 132px;
-  height: 182px;
+  width: 130px;
+  height: 178px;
   border-radius: 8px;
   padding: 5px;
   display: flex;
@@ -542,13 +549,12 @@ button {
 .tag-badge { font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(0, 240, 255, 0.15); color: var(--cyan-neon); }
 .inspector-desc { font-size: 11.5px; line-height: 1.4; color: #dbe8ff; max-height: 95px; overflow-y: auto; }
 
-/* Gaveta Flutuante de Log */
 .floating-log-drawer {
   position: fixed;
-  bottom: 58px;
-  left: 20px;
+  bottom: 54px;
+  left: 18px;
   width: 280px;
-  background: rgba(10, 16, 30, 0.94);
+  background: rgba(10, 16, 30, 0.95);
   backdrop-filter: blur(14px);
   border: 1px solid var(--glass-border);
   border-radius: 12px;
@@ -562,16 +568,9 @@ button {
 .history-entry { border-left: 2px solid var(--cyan-neon); padding-left: 6px; }
 
 /* =========================================================
-   RODAPÉ: CÁPSULA DE AÇÕES + MÃO DO JOGADOR + PÍLULAS
+   RODAPÉ: CÁPSULA DE FASES & AÇÕES + MÃO DO JOGADOR
    ========================================================= */
-.minimal-bottom {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  z-index: 20;
-}
+.minimal-bottom { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 20; }
 
 .action-capsule {
   display: flex;
@@ -586,14 +585,7 @@ button {
 }
 
 .phase-pills { display: flex; gap: 4px; }
-.p-pill {
-  padding: 4px 10px;
-  font-size: 10.5px;
-  font-weight: 800;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #b0c4de;
-}
+.p-pill { padding: 4px 9px; font-size: 10px; font-weight: 800; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: #b0c4de; }
 .p-pill.active { background: var(--cyan-neon); color: #030712; }
 .p-pill.end-pill { background: rgba(255, 209, 102, 0.18); color: var(--gold-glow); }
 .p-pill.end-pill:hover { background: var(--gold-glow); color: #030712; }
@@ -601,27 +593,14 @@ button {
 .capsule-divider { width: 1px; height: 18px; background: rgba(255, 255, 255, 0.18); }
 .capsule-prompt { font-size: 12px; color: #e2eeff; font-weight: 600; }
 .capsule-btns { display: flex; gap: 6px; }
-.capsule-btns button {
-  padding: 5px 12px;
-  font-size: 11px;
-  border-radius: 999px;
-  background: var(--cyan-neon);
-  color: #030712;
-}
+.capsule-btns button { padding: 5px 12px; font-size: 11px; border-radius: 999px; background: var(--cyan-neon); color: #030712; }
 .capsule-btns button.btn-set { background: #263854; color: #fff; border: 1px solid var(--cyan-neon); }
 
-/* Mão do Jogador */
-.player-hand-minimal {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 8px;
-  height: 114px;
-}
+.player-hand-minimal { display: flex; justify-content: center; align-items: flex-end; gap: 8px; height: 110px; }
 
 .card {
-  width: 82px;
-  height: 112px;
+  width: 80px;
+  height: 108px;
   border-radius: 8px;
   padding: 4px;
   display: flex;
@@ -640,128 +619,43 @@ button {
 .card.spell { background: linear-gradient(155deg, #17a37d, #0a4d3b); border-color: #52e8bf; }
 .card.trap { background: linear-gradient(155deg, #b52671, #540d32); border-color: #ff70bc; }
 
-.player-hand-minimal .card:hover {
-  transform: translateY(-18px) scale(1.12);
-  box-shadow: 0 18px 30px rgba(0, 0, 0, 0.8), 0 0 18px rgba(0, 240, 255, 0.6);
-  z-index: 30;
-}
-.card.selected {
-  border-color: var(--cyan-neon);
-  box-shadow: 0 0 22px var(--cyan-neon);
-  transform: translateY(-22px) scale(1.14);
-  z-index: 31;
-}
+.player-hand-minimal .card:hover { transform: translateY(-18px) scale(1.12); box-shadow: 0 18px 30px rgba(0, 0, 0, 0.8), 0 0 18px rgba(0, 240, 255, 0.6); z-index: 30; }
+.card.selected { border-color: var(--cyan-neon); box-shadow: 0 0 22px var(--cyan-neon); transform: translateY(-22px) scale(1.14); z-index: 31; }
 
 .card-header { display: flex; justify-content: space-between; background: rgba(0, 0, 0, 0.65); color: #fff; padding: 2px 3px; border-radius: 3px; }
-.card-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52px; }
+.card-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 50px; }
 .card-level { color: var(--gold-glow); font-weight: 800; }
 .card-art { flex: 1; margin: 2px 0; background: #0e1420; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .card-art-img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .card-svg { width: 34px; height: 34px; }
 .card-stats { background: rgba(0, 0, 0, 0.78); color: #fff; padding: 2px; font-weight: 800; font-size: 8.5px; text-align: center; border-radius: 3px; }
 
-/* Pílulas de Canto (Deck, GY, Extra, Log, Som, Sair) */
-.corner-dock {
-  position: fixed;
-  bottom: 14px;
-  display: flex;
-  gap: 6px;
-  z-index: 25;
-}
-.left-dock { left: 20px; }
-.right-dock { right: 20px; }
-
-.dock-pill {
-  background: var(--glass-dark);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--glass-border);
-  color: #dbe8ff;
-  padding: 6px 11px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 800;
-}
+.corner-dock { position: fixed; bottom: 12px; display: flex; gap: 6px; z-index: 25; }
+.left-dock { left: 18px; }
+.dock-pill { background: var(--glass-dark); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); color: #dbe8ff; padding: 6px 11px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
 .dock-pill:hover { border-color: var(--cyan-neon); color: #fff; }
-.dock-pill.gold { border-color: rgba(255, 209, 102, 0.5); color: var(--gold-glow); }
 .dock-pill.danger { border-color: rgba(255, 42, 95, 0.5); color: #ff85a4; }
 
-/* Animações */
+/* Animações & Modais */
 .anim-draw { animation: drawCardAnim 0.35s ease-out forwards; }
 .anim-attack { animation: attackLunge 0.42s ease-in-out; }
 .arena-shake { animation: arenaShake 0.35s ease-in-out; }
 
-@keyframes tokenPop {
-  0% { opacity: 0; transform: scale(0.4); }
-  100% { opacity: 1; transform: scale(1); }
-}
-@keyframes drawCardAnim {
-  0% { opacity: 0; transform: translateY(30px) scale(0.7); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes attackLunge {
-  0% { transform: translateY(0) scale(1); }
-  45% { transform: translateY(-60px) scale(1.18); z-index: 40; }
-  100% { transform: translateY(0) scale(1); }
-}
-@keyframes arenaShake {
-  0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(-6px, 3px); }
-  75% { transform: translate(6px, -3px); }
-}
-@keyframes floatDeltaAnim {
-  0% { opacity: 0; transform: translateY(8px) scale(0.8); }
-  20% { opacity: 1; transform: translateY(0) scale(1.15); }
-  100% { opacity: 0; transform: translateY(-26px) scale(0.95); }
-}
+@keyframes tokenPop { 0% { opacity: 0; transform: scale(0.4); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes drawCardAnim { 0% { opacity: 0; transform: translateY(30px) scale(0.7); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes attackLunge { 0% { transform: translateY(0) scale(1); } 45% { transform: translateY(-60px) scale(1.18); z-index: 40; } 100% { transform: translateY(0) scale(1); } }
+@keyframes arenaShake { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-6px, 3px); } 75% { transform: translate(6px, -3px); } }
+@keyframes floatDeltaAnim { 0% { opacity: 0; transform: translateY(8px) scale(0.8); } 20% { opacity: 1; transform: translateY(0) scale(1.15); } 100% { opacity: 0; transform: translateY(-26px) scale(0.95); } }
 @keyframes lpDamagePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
-@keyframes fadeInScale { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
 
-/* Cinematografia & Modais */
-.cinematic-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  pointer-events: none;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: rgba(0, 0, 0, 0.55);
-  animation: fadeInOut 1.1s ease forwards;
-}
+.cinematic-layer { position: fixed; inset: 0; z-index: 70; pointer-events: none; display: flex; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.55); animation: fadeInOut 1.1s ease forwards; }
 .cinematic-layer.hidden { display: none; }
-.cinematic-banner {
-  font-size: 24px;
-  font-weight: 900;
-  letter-spacing: 3px;
-  color: #fff;
-  text-shadow: 0 0 18px var(--cyan-neon);
-  background: rgba(8, 14, 26, 0.92);
-  padding: 12px 44px;
-  border-radius: 999px;
-  border: 1.5px solid var(--cyan-neon);
-}
+.cinematic-banner { font-size: 24px; font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 0 18px var(--cyan-neon); background: rgba(8, 14, 26, 0.92); padding: 12px 44px; border-radius: 999px; border: 1.5px solid var(--cyan-neon); }
 @keyframes fadeInOut { 0% { opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
 
-.modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(3, 6, 14, 0.84);
-  backdrop-filter: blur(8px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 80;
-}
+.modal { position: fixed; inset: 0; background: rgba(3, 6, 14, 0.84); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 80; }
 .modal.hidden { display: none; }
-.holo-modal, .result-card {
-  background: rgba(12, 18, 32, 0.98);
-  border: 1.5px solid var(--cyan-neon);
-  padding: 26px 32px;
-  border-radius: 16px;
-  text-align: center;
-  max-width: 480px;
-  width: 92%;
-}
+.holo-modal, .result-card { background: rgba(12, 18, 32, 0.98); border: 1.5px solid var(--cyan-neon); padding: 26px 32px; border-radius: 16px; text-align: center; max-width: 480px; width: 92%; }
 .result-card { border-color: var(--gold-glow); }
 .result-card.defeat { border-color: var(--red-neon); }
 .result-subtitle { font-size: 11px; letter-spacing: 3px; color: var(--cyan-neon); font-weight: 800; }

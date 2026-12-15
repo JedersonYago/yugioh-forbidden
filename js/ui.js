@@ -39,10 +39,14 @@ const UI = {
   vincularCliquesZonasAuxiliares() {
     const pGY = document.getElementById("player-gy");
     const eGY = document.getElementById("enemy-gy");
+    const pBan = document.getElementById("player-banished");
+    const eBan = document.getElementById("enemy-banished");
     const pDeck = document.getElementById("player-deck-box");
 
     if (pGY) pGY.onclick = () => this.abrirVisualizadorZona("SEU CEMITÉRIO (GY)", DuelEngine.players[0].graveyard);
     if (eGY) eGY.onclick = () => this.abrirVisualizadorZona("CEMITÉRIO DO ADVERSÁRIO (GY)", DuelEngine.players[1].graveyard);
+    if (pBan) pBan.onclick = () => this.abrirVisualizadorZona("SUAS CARTAS BANIDAS", DuelEngine.players[0].banished);
+    if (eBan) eBan.onclick = () => this.abrirVisualizadorZona("CARTAS BANIDAS DO ADVERSÁRIO", DuelEngine.players[1].banished);
     if (pDeck) pDeck.onclick = () => this.abrirVisualizadorZona("SEU DECK PRINCIPAL", DuelEngine.players[0].mainDeck);
   },
 
@@ -326,6 +330,7 @@ const UI = {
     meta.innerHTML = `
       <span class="tag-badge">${card.attribute}</span>
       <span class="tag-badge">${card.race}</span>
+      <span class="tag-badge">${card.zone}</span>
     `;
 
     desc.innerText = card.desc;
@@ -384,13 +389,17 @@ const UI = {
 
     document.getElementById("turn-indicator").innerText = `TURNO ${DuelEngine.turnCount} • ${activePlayer.name.toUpperCase()}`;
 
-    // Contadores das pílulas
+    // Atualiza todos os contadores das Asas Laterais (Deck, GY, Banidas, Extra)
     document.getElementById("player-deck-count").innerText = p0.mainDeck.length;
+    document.getElementById("enemy-deck-count").innerText = p1.mainDeck.length;
     document.getElementById("player-gy-count").innerText = p0.graveyard.length;
     document.getElementById("enemy-gy-count").innerText = p1.graveyard.length;
+    document.getElementById("player-ban-count").innerText = p0.banished.length;
+    document.getElementById("enemy-ban-count").innerText = p1.banished.length;
     document.getElementById("extra-count").innerText = p0.extraDeck.length;
+    document.getElementById("enemy-extra-count").innerText = p1.extraDeck.length;
 
-    ["M1", "BP", "M2", "EP"].forEach(f => {
+    ["DP", "SP", "M1", "BP", "M2", "EP"].forEach(f => {
       const btn = document.getElementById(`phase-${f}`);
       if (btn) btn.classList.toggle("active", DuelEngine.currentPhase === f);
     });
@@ -476,7 +485,6 @@ const UI = {
           slot.appendChild(setDiv);
           if (isPlayer) slot.onmouseenter = () => this.inspecionarCarta(m);
         } else {
-          // Token Minimalista Limpo (Arte + Nome + ATK/DEF)
           const token = document.createElement("div");
           token.className = "field-monster-token"
             + (m.position === "DEF" ? " in-defense-horizontal" : "")
@@ -508,7 +516,11 @@ const UI = {
       const slot = document.createElement("div");
       slot.className = "slot";
       if (st) {
-        slot.innerHTML = `<div class="card-back" style="width:30px; height:38px;"></div>`;
+        if (st.isPendulumActive) {
+          slot.innerHTML = `<div class="pendulum-scale-badge">P-${st.pendulumScale}</div>`;
+        } else {
+          slot.innerHTML = `<div class="card-back" style="width:30px; height:38px;"></div>`;
+        }
         if (isPlayer) {
           slot.onmouseenter = () => this.inspecionarCarta(st);
           slot.onclick = () => {

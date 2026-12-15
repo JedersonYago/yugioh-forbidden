@@ -38,7 +38,7 @@
       </div>
       <div class="academy-body">
         <h2>Entrada Principal da Academia</h2>
-        <p>Bem-vindo à Academia! Entre na Arena da Praia para duelar em estilo minimalista moderno.</p>
+        <p>Bem-vindo à Academia! Entre na Arena da Praia para duelar com todas as regras oficiais.</p>
         <div class="academy-actions">
           <button class="btn-primary" onclick="UI.iniciarDueloRapido(false)">Duelo na Praia (1v1)</button>
           <button class="btn-primary" onclick="UI.iniciarDueloRapido(true)">Tag Duel na Praia (2v2)</button>
@@ -47,7 +47,7 @@
     </div>
   </section>
 
-  <!-- TELA 3: ARENA MINIMALISTA MODERNA -->
+  <!-- TELA 3: ARENA MINIMALISTA COMPLETA (TODAS AS ZONAS OFICIAIS) -->
   <section id="screen-duel" class="screen duel-universe">
     <!-- Cenário de Fundo: Praia de Anime -->
     <div class="anime-beach-backdrop">
@@ -109,28 +109,102 @@
         </div>
       </header>
 
-      <!-- MÃO DO OPONENTE (DISCRETA NO TOPO) -->
+      <!-- MÃO DO OPONENTE -->
       <div class="enemy-hand-minimal" id="enemy-hand"></div>
 
-      <!-- CAMPO ABERTO SEM GRADE PESADA -->
-      <main class="open-battlefield">
-        <!-- Lado Adversário: Magias/Armadilhas + Monstros -->
-        <div class="field-half enemy-half">
-          <div class="st-strip" id="enemy-st-row"></div>
-          <div class="monster-strip" id="enemy-monster-row"></div>
+      <!-- CAMPO DE BATALHA COM TODAS AS ZONAS OFICIAIS FLUTUANTES -->
+      <main class="battlefield-wrapper">
+
+        <!-- ASA ESQUERDA: EXTRA DECK / CEMITÉRIO (GY) / BANIDAS -->
+        <div class="floating-wing left-wing">
+          <!-- Zonas do Adversário -->
+          <div class="zone-chip enemy-chip" title="Extra Deck do Adversário">
+            <span class="chip-tag">EXTRA CPU</span>
+            <strong id="enemy-extra-count">5</strong>
+          </div>
+          <div class="zone-chip enemy-chip interactive" id="enemy-gy" title="Clique para ver o Cemitério do Adversário">
+            <span class="chip-tag">💀 GY CPU</span>
+            <strong id="enemy-gy-count">0</strong>
+          </div>
+          <div class="zone-chip enemy-chip interactive" id="enemy-banished" title="Clique para ver Banidas do Adversário">
+            <span class="chip-tag">🌀 BAN CPU</span>
+            <strong id="enemy-ban-count">0</strong>
+          </div>
+
+          <div class="wing-sep"></div>
+
+          <!-- Zonas do Jogador -->
+          <div class="zone-chip player-chip interactive" id="player-field-zone" title="Zona de Magia de Campo">
+            <span class="chip-tag">✦ CAMPO</span>
+            <strong id="player-field-status">—</strong>
+          </div>
+          <div class="zone-chip player-chip interactive" id="player-banished" title="Clique para ver suas Cartas Banidas">
+            <span class="chip-tag">🌀 BANIDAS</span>
+            <strong id="player-ban-count">0</strong>
+          </div>
+          <div class="zone-chip player-chip interactive gold-chip" onclick="UI.abrirExtraDeck()" title="Clique para abrir seu Extra Deck">
+            <span class="chip-tag">✦ EXTRA</span>
+            <strong id="extra-count">5</strong>
+          </div>
         </div>
 
-        <!-- Linha de Horizonte Energética Minimalista -->
-        <div class="horizon-divider"></div>
+        <!-- NÚCLEO CENTRAL: ZONAS DE MONSTROS, MAGIAS/ARMADILHAS, PÊNDULO E EMZ -->
+        <div class="open-battlefield">
+          <!-- Lado Adversário -->
+          <div class="field-half enemy-half">
+            <div class="st-strip" id="enemy-st-row"></div>
+            <div class="monster-strip" id="enemy-monster-row"></div>
+          </div>
 
-        <!-- Lado Jogador: Monstros + Magias/Armadilhas -->
-        <div class="field-half player-half">
-          <div class="monster-strip" id="player-monster-row"></div>
-          <div class="st-strip" id="player-st-row"></div>
+          <!-- Linha Central + Zona de Monstro Extra (EMZ) -->
+          <div class="emz-horizon-bar">
+            <div class="horizon-line"></div>
+            <div class="emz-pair">
+              <div class="emz-slot" id="emz-0" title="Zona de Monstro Extra Esquerda (Fusão / Sincro / Xyz / Link)">
+                <span class="emz-label">EMZ</span>
+              </div>
+              <div class="emz-slot" id="emz-1" title="Zona de Monstro Extra Direita (Fusão / Sincro / Xyz / Link)">
+                <span class="emz-label">EMZ</span>
+              </div>
+            </div>
+            <div class="horizon-line"></div>
+          </div>
+
+          <!-- Lado Jogador -->
+          <div class="field-half player-half">
+            <div class="monster-strip" id="player-monster-row"></div>
+            <div class="st-strip" id="player-st-row"></div>
+          </div>
         </div>
+
+        <!-- ASA DIREITA: DECK PRINCIPAL / CEMITÉRIO (GY) / CAMPO OPONENTE -->
+        <div class="floating-wing right-wing">
+          <!-- Zonas do Adversário -->
+          <div class="zone-chip enemy-chip deck-chip" title="Deck Principal do Adversário">
+            <span class="chip-tag">DECK CPU</span>
+            <strong id="enemy-deck-count">35</strong>
+          </div>
+          <div class="zone-chip enemy-chip" title="Zona de Campo do Adversário">
+            <span class="chip-tag">✦ CAMPO</span>
+            <strong id="enemy-field-status">—</strong>
+          </div>
+
+          <div class="wing-sep"></div>
+
+          <!-- Zonas do Jogador -->
+          <div class="zone-chip player-chip interactive gy-highlight" id="player-gy" title="Clique para abrir seu Cemitério (GY)">
+            <span class="chip-tag">💀 CEMITÉRIO</span>
+            <strong id="player-gy-count">0</strong>
+          </div>
+          <div class="zone-chip player-chip deck-chip interactive" id="player-deck-box" title="Clique para visualizar seu Deck">
+            <span class="chip-tag">🃏 DECK</span>
+            <strong id="player-deck-count">35</strong>
+          </div>
+        </div>
+
       </main>
 
-      <!-- GAVETA FLUTUANTE DE INSPEÇÃO DE CARTA (SÓ APARECE QUANDO HÁ CARTA SELECIONADA/HOVER) -->
+      <!-- GAVETA FLUTUANTE DE INSPEÇÃO DE CARTA -->
       <aside id="floating-inspector" class="floating-inspector hidden">
         <button class="close-inspector" onclick="UI.fecharInspetor()" title="Fechar">✕</button>
         <div id="inspector-card-preview" class="inspector-preview-box"></div>
@@ -140,7 +214,7 @@
         </div>
       </aside>
 
-      <!-- HISTÓRICO FLUTUANTE COMPACTO (CANTO ESQUERDO INFERIOR) -->
+      <!-- HISTÓRICO FLUTUANTE COMPACTO -->
       <div id="floating-log-drawer" class="floating-log-drawer hidden">
         <div class="drawer-header">
           <span>HISTÓRICO DO DUELO</span>
@@ -149,11 +223,12 @@
         <div id="battle-history" class="battle-history"></div>
       </div>
 
-      <!-- RODAPÉ: CÁPSULA DE AÇÕES + MÃO DO JOGADOR + PÍLULAS DE ZONAS -->
+      <!-- RODAPÉ: CÁPSULA DE FASES & AÇÕES + MÃO DO JOGADOR -->
       <footer class="minimal-bottom">
-        <!-- Cápsula Única de Fases & Ações -->
         <div class="action-capsule" id="action-bar">
           <div class="phase-pills">
+            <button class="p-pill" id="phase-DP" disabled>DP</button>
+            <button class="p-pill" id="phase-SP" disabled>SP</button>
             <button class="p-pill active" id="phase-M1" onclick="UI.mudarFase('M1')">M1</button>
             <button class="p-pill" id="phase-BP" onclick="UI.mudarFase('BP')">BATALHA</button>
             <button class="p-pill" id="phase-M2" onclick="UI.mudarFase('M2')">M2</button>
@@ -164,28 +239,11 @@
           <div class="capsule-btns" id="action-buttons"></div>
         </div>
 
-        <!-- Mão do Jogador -->
         <div class="player-hand-minimal" id="player-hand"></div>
 
-        <!-- Pílulas Discretas no Canto Direito (Deck, GY, Extra, Log, Som, Sair) -->
-        <div class="corner-dock right-dock">
-          <button class="dock-pill" id="player-deck-box" title="Ver Deck">
-            DECK <strong id="player-deck-count">40</strong>
-          </button>
-          <button class="dock-pill" id="player-gy" title="Seu Cemitério">
-            GY <strong id="player-gy-count">0</strong>
-          </button>
-          <button class="dock-pill" id="enemy-gy" title="Cemitério Adversário">
-            GY CPU <strong id="enemy-gy-count">0</strong>
-          </button>
-          <button class="dock-pill gold" onclick="UI.abrirExtraDeck()" title="Extra Deck">
-            EXTRA <strong id="extra-count">0</strong>
-          </button>
-        </div>
-
-        <!-- Pílulas Discretas no Canto Esquerdo (Log, Áudio, Menu) -->
+        <!-- Controles de Sistema no Canto Inferior Esquerdo -->
         <div class="corner-dock left-dock">
-          <button class="dock-pill" onclick="UI.alternarLog()">LOG</button>
+          <button class="dock-pill" onclick="UI.alternarLog()">📜 LOG</button>
           <button class="dock-pill" id="btn-audio-toggle" onclick="UI.alternarAudio()">🔊</button>
           <button class="dock-pill danger" onclick="UI.abrirTela('screen-menu')">SAIR</button>
         </div>
@@ -196,17 +254,17 @@
     <div id="extra-modal" class="modal hidden">
       <div class="modal-content holo-modal">
         <div class="modal-header">
-          <h3>EXTRA DECK</h3>
-          <p>Selecione um Monstro com materiais válidos no campo</p>
+          <h3>EXTRA DECK (FUSÃO / SINCRO / XYZ / LINK)</h3>
+          <p>Clique em um card iluminado para realizar Invocação-Especial</p>
         </div>
         <div id="extra-deck-list" class="extra-list"></div>
         <button class="holo-btn cyan" onclick="UI.fecharExtraDeck()">FECHAR</button>
       </div>
     </div>
 
-    <!-- MODAL UNIVERSAL DE ZONAS (CEMITÉRIO / DECK / SELEÇÃO DE ALVO) -->
+    <!-- MODAL UNIVERSAL DE ZONAS (CEMITÉRIO / BANIDAS / DECK / SELEÇÃO DE ALVO) -->
     <div id="zone-viewer-modal" class="modal hidden">
-      <div class="modal-content holo-modal" style="max-width: 660px;">
+      <div class="modal-content holo-modal" style="max-width: 680px;">
         <div class="modal-header">
           <h3 id="zone-viewer-title">CEMITÉRIO (GY)</h3>
           <p id="zone-viewer-subtitle">Clique em um card para visualizar detalhes</p>

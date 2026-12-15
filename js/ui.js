@@ -46,13 +46,30 @@ const UI = {
     if (pDeck) pDeck.onclick = () => this.abrirVisualizadorZona("SEU DECK PRINCIPAL", DuelEngine.players[0].mainDeck);
   },
 
-  aplicarTemaDeCampo(themeClass, fieldName) {
+  aplicarTemaDeCampo(themeClass, fieldName, cardObj = null) {
     const screen = document.getElementById("screen-duel");
     const badge = document.getElementById("active-field-badge");
+    const artLayer = document.getElementById("field-scenery-art");
     if (!screen) return;
+
     screen.classList.remove("field-theme-default", "field-theme-umi", "field-theme-mountain", "field-theme-yami");
     screen.classList.add(themeClass || "field-theme-default");
+
     if (badge) badge.innerText = `CAMPO: ${fieldName.toUpperCase()}`;
+
+    if (artLayer) {
+      if (cardObj) {
+        cardObj.sincronizarImagem();
+        const imgUrl = cardObj.imageCropped || cardObj.imageFull;
+        if (imgUrl) {
+          artLayer.style.backgroundImage = `url('${imgUrl}')`;
+          artLayer.classList.add("active");
+        }
+      } else {
+        artLayer.style.backgroundImage = "none";
+        artLayer.classList.remove("active");
+      }
+    }
   },
 
   abrirVisualizadorZona(titulo, listaCartas, onSelectCallback = null) {

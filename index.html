@@ -38,7 +38,7 @@
       </div>
       <div class="academy-body">
         <h2>Entrada Principal da Academia</h2>
-        <p>Bem-vindo à Academia! Vá até a praia da ilha para duelar sob o sol em Duelos Individuais ou Tag Duels.</p>
+        <p>Bem-vindo à Academia! Entre na Arena da Praia para duelar em estilo minimalista moderno.</p>
         <div class="academy-actions">
           <button class="btn-primary" onclick="UI.iniciarDueloRapido(false)">Duelo na Praia (1v1)</button>
           <button class="btn-primary" onclick="UI.iniciarDueloRapido(true)">Tag Duel na Praia (2v2)</button>
@@ -47,9 +47,9 @@
     </div>
   </section>
 
-  <!-- TELA 3: ARENA DE DUELO NA PRAIA DE ANIME -->
+  <!-- TELA 3: ARENA MINIMALISTA MODERNA -->
   <section id="screen-duel" class="screen duel-universe">
-    <!-- Cenário de Fundo: Praia de Anime (Ilha da Academia) -->
+    <!-- Cenário de Fundo: Praia de Anime -->
     <div class="anime-beach-backdrop">
       <div class="beach-sun"></div>
       <div class="beach-cloud cloud-1"></div>
@@ -62,237 +62,156 @@
       </div>
       <div class="beach-shore-foam"></div>
       <div class="beach-sand"></div>
-      <!-- Palmeiras estilizadas nas laterais -->
       <div class="palm-tree palm-left"></div>
       <div class="palm-tree palm-right"></div>
     </div>
 
-    <!-- Partículas Ambientais + Raios de Ataque e Anéis Sincro -->
+    <!-- Partículas e Feixes de Ataque -->
     <canvas id="arena-particles"></canvas>
 
-    <!-- Camada de Efeitos Cinematográficos -->
+    <!-- Camada Cinematográfica -->
     <div id="cinematic-layer" class="cinematic-layer hidden">
       <div class="cinematic-ring" id="cinematic-ring"></div>
       <div class="cinematic-ring secondary" id="cinematic-ring-2"></div>
       <div class="cinematic-banner" id="cinematic-text">INVOCAÇÃO-SINCRO!</div>
     </div>
 
-    <div class="duel-shell">
-      <!-- PAINEL ESQUERDO: INSPETOR DE CARTA 3D + HISTÓRICO -->
-      <aside class="holo-sidebar left-sidebar">
-        <div class="panel-title" style="justify-content: space-between;">
-          <span><span class="dot cyan"></span> ANALISADOR DE CARD</span>
-          <button class="audio-toggle" id="btn-audio-toggle" onclick="UI.alternarAudio()" title="Ativar/Silenciar Som">🔊</button>
-        </div>
+    <!-- LAYOUT MINIMALISTA EM TELA CHEIA -->
+    <div class="minimal-arena" id="arena-viewport">
 
-        <div id="inspector-card-preview" class="inspector-stage">
-          <div class="inspector-empty">
-            <span>◈</span>
-            <p>Passe o cursor ou selecione uma carta para projetar</p>
-          </div>
-        </div>
-
-        <div class="inspector-meta" id="inspector-meta">
-          <span class="tag-badge">AGUARDANDO SINAL</span>
-        </div>
-
-        <div class="inspector-desc" id="inspector-desc">
-          Os dados táticos, atributos, nível e efeitos do card selecionado aparecerão neste terminal.
-        </div>
-
-        <!-- Histórico de Acontecimentos -->
-        <div class="panel-title" style="margin-top: 8px;">
-          <span class="dot gold"></span> LOG DE BATALHA
-        </div>
-        <div id="battle-history" class="battle-history"></div>
-
-        <div class="sidebar-footer">
-          <button class="holo-btn cyan" onclick="UI.abrirExtraDeck()">
-            EXTRA DECK [<span id="extra-count">0</span>]
-          </button>
-          <button class="holo-btn danger" onclick="UI.abrirTela('screen-menu')">
-            ENCERRAR
-          </button>
-        </div>
-      </aside>
-
-      <!-- CENTRO: ARENA 3D EM PERSPECTIVA -->
-      <main class="arena-viewport" id="arena-viewport">
-        <!-- HUD SUPERIOR: STATUS DOS DUELISTAS -->
-        <header class="duel-hud">
-          <!-- Duelista Jogador -->
-          <div class="duelist-card player-side" id="hud-player-box">
-            <div class="avatar-hex player-avatar">
-              <span>P1</span>
-            </div>
-            <div class="duelist-info">
-              <div class="duelist-name" id="player-name">Você</div>
-              <div class="lp-bar-bg">
-                <div class="lp-bar-fill player-fill" id="player-lp-bar" style="width: 100%;"></div>
-              </div>
-            </div>
-            <div class="lp-wrapper">
-              <div class="lp-readout player-lp" id="player-lp">8000</div>
+      <!-- TOPO: HUD LIMPO (JOGADOR | TURNO/MENSAGEM | ADVERSÁRIO) -->
+      <header class="minimal-topbar">
+        <div class="player-pill player-theme" id="hud-player-box">
+          <div class="pill-avatar">P1</div>
+          <div class="pill-meta">
+            <span class="pill-name" id="player-name">Você</span>
+            <div class="pill-lp-wrap">
+              <strong class="pill-lp" id="player-lp">8000</strong>
               <div id="player-lp-float" class="lp-float-anchor"></div>
             </div>
           </div>
+        </div>
 
-          <!-- Núcleo Central de Turno e Status -->
-          <div class="turn-core">
-            <div class="turn-badge" id="turn-indicator">TURNO 1 • SUA VEZ</div>
-            <div class="live-banner" id="duel-log">SISTEMA DE DUELO ONLINE</div>
-          </div>
+        <div class="center-ticker">
+          <div class="ticker-turn" id="turn-indicator">TURNO 1 • SUA VEZ</div>
+          <div class="ticker-msg" id="duel-log">Duelo iniciado!</div>
+        </div>
 
-          <!-- Duelista Adversário -->
-          <div class="duelist-card enemy-side" id="hud-enemy-box">
-            <div class="lp-wrapper">
-              <div class="lp-readout enemy-lp" id="enemy-lp">8000</div>
+        <div class="player-pill enemy-theme" id="hud-enemy-box">
+          <div class="pill-meta" style="text-align: right;">
+            <span class="pill-name" id="enemy-name">Rival Kaito</span>
+            <div class="pill-lp-wrap" style="justify-content: flex-end;">
+              <strong class="pill-lp" id="enemy-lp">8000</strong>
               <div id="enemy-lp-float" class="lp-float-anchor"></div>
             </div>
-            <div class="duelist-info" style="text-align: right;">
-              <div class="duelist-name" id="enemy-name">Oponente</div>
-              <div class="lp-bar-bg">
-                <div class="lp-bar-fill enemy-fill" id="enemy-lp-bar" style="width: 100%;"></div>
-              </div>
-            </div>
-            <div class="avatar-hex enemy-avatar">
-              <span>CPU</span>
-            </div>
           </div>
-        </header>
+          <div class="pill-avatar">CPU</div>
+        </div>
+      </header>
 
-        <!-- MÃO DO ADVERSÁRIO -->
-        <div class="hand-zone enemy-hand-zone" id="enemy-hand"></div>
+      <!-- MÃO DO OPONENTE (DISCRETA NO TOPO) -->
+      <div class="enemy-hand-minimal" id="enemy-hand"></div>
 
-        <!-- PALCO 3D DO TABULEIRO -->
-        <div class="perspective-stage">
-          <div class="holo-board" id="holo-board">
-            <div class="board-grid-overlay"></div>
-
-            <!-- COLUNA ESQUERDA -->
-            <div class="board-wing left-wing">
-              <div class="aux-zone enemy-zone" title="Extra Deck do Adversário">
-                <span class="zone-label">EXTRA</span>
-                <div class="deck-stack enemy-stack" id="enemy-extra-count">0</div>
-              </div>
-              <div class="aux-zone enemy-zone" id="enemy-gy" title="Cemitério do Adversário">
-                <span class="zone-label">GY</span>
-                <span class="zone-count">0</span>
-              </div>
-              <div class="aux-zone enemy-zone" title="Zona de Banimento do Adversário">
-                <span class="zone-label">BAN</span>
-                <span class="zone-count">0</span>
-              </div>
-
-              <div class="wing-divider"></div>
-
-              <div class="aux-zone player-zone" title="Zona de Campo">
-                <span class="zone-label">FIELD</span>
-                <span class="zone-icon">✦</span>
-              </div>
-              <div class="aux-zone player-zone" title="Zona de Banimento">
-                <span class="zone-label">BAN</span>
-                <span class="zone-count">0</span>
-              </div>
-              <div class="aux-zone player-zone deck-interactive" id="player-deck-box" title="Main Deck">
-                <span class="zone-label">DECK</span>
-                <div class="deck-stack player-stack" id="player-deck-count">40</div>
-              </div>
-            </div>
-
-            <!-- NÚCLEO CENTRAL 5x4 -->
-            <div class="board-core">
-              <div class="zone-row enemy-row" id="enemy-st-row"></div>
-              <div class="zone-row enemy-row" id="enemy-monster-row"></div>
-
-              <div class="center-nexus">
-                <div class="nexus-core-emblem"></div>
-                <div class="phase-track">
-                  <button class="phase-node" id="phase-DP" disabled>DP</button>
-                  <span class="phase-link"></span>
-                  <button class="phase-node" id="phase-SP" disabled>SP</button>
-                  <span class="phase-link"></span>
-                  <button class="phase-node active" id="phase-M1" onclick="UI.mudarFase('M1')">M1</button>
-                  <span class="phase-link"></span>
-                  <button class="phase-node" id="phase-BP" onclick="UI.mudarFase('BP')">BP</button>
-                  <span class="phase-link"></span>
-                  <button class="phase-node" id="phase-M2" onclick="UI.mudarFase('M2')">M2</button>
-                  <span class="phase-link"></span>
-                  <button class="phase-node ep-node" id="phase-EP" onclick="UI.encerrarTurno()">EP</button>
-                </div>
-              </div>
-
-              <div class="zone-row player-row" id="player-monster-row"></div>
-              <div class="zone-row player-row" id="player-st-row"></div>
-            </div>
-
-            <!-- COLUNA DIREITA -->
-            <div class="board-wing right-wing">
-              <div class="aux-zone enemy-zone" title="Deck do Adversário">
-                <span class="zone-label">DECK</span>
-                <div class="deck-stack enemy-stack" id="enemy-deck-count">40</div>
-              </div>
-              <div class="aux-zone enemy-zone" title="Zona de Campo do Adversário">
-                <span class="zone-label">FIELD</span>
-                <span class="zone-icon">✦</span>
-              </div>
-              <div class="aux-zone enemy-zone" title="Zona de Banimento do Adversário">
-                <span class="zone-label">BAN</span>
-                <span class="zone-count">0</span>
-              </div>
-
-              <div class="wing-divider"></div>
-
-              <div class="aux-zone player-zone" id="player-gy" title="Seu Cemitério">
-                <span class="zone-label">GY</span>
-                <span class="zone-count">0</span>
-              </div>
-              <div class="aux-zone player-zone" title="Seu Banimento">
-                <span class="zone-label">BAN</span>
-                <span class="zone-count">0</span>
-              </div>
-              <div class="aux-zone player-zone extra-interactive" onclick="UI.abrirExtraDeck()" title="Abrir Extra Deck">
-                <span class="zone-label">EXTRA</span>
-                <div class="deck-stack extra-stack" id="board-extra-count">0</div>
-              </div>
-            </div>
-          </div>
+      <!-- CAMPO ABERTO SEM GRADE PESADA -->
+      <main class="open-battlefield">
+        <!-- Lado Adversário: Magias/Armadilhas + Monstros -->
+        <div class="field-half enemy-half">
+          <div class="st-strip" id="enemy-st-row"></div>
+          <div class="monster-strip" id="enemy-monster-row"></div>
         </div>
 
-        <!-- CONSOLE TÁTICO DE AÇÕES -->
-        <div class="tactical-console" id="action-bar">
-          <div class="console-status">
-            <span class="pulse-dot"></span>
-            <span id="action-prompt">Selecione uma carta na mão para iniciar uma jogada.</span>
-          </div>
-          <div class="console-actions" id="action-buttons"></div>
-        </div>
+        <!-- Linha de Horizonte Energética Minimalista -->
+        <div class="horizon-divider"></div>
 
-        <!-- MÃO DO JOGADOR -->
-        <div class="hand-zone player-hand-zone" id="player-hand"></div>
+        <!-- Lado Jogador: Monstros + Magias/Armadilhas -->
+        <div class="field-half player-half">
+          <div class="monster-strip" id="player-monster-row"></div>
+          <div class="st-strip" id="player-st-row"></div>
+        </div>
       </main>
+
+      <!-- GAVETA FLUTUANTE DE INSPEÇÃO DE CARTA (SÓ APARECE QUANDO HÁ CARTA SELECIONADA/HOVER) -->
+      <aside id="floating-inspector" class="floating-inspector hidden">
+        <button class="close-inspector" onclick="UI.fecharInspetor()" title="Fechar">✕</button>
+        <div id="inspector-card-preview" class="inspector-preview-box"></div>
+        <div class="inspector-details">
+          <div class="inspector-meta" id="inspector-meta"></div>
+          <p class="inspector-desc" id="inspector-desc"></p>
+        </div>
+      </aside>
+
+      <!-- HISTÓRICO FLUTUANTE COMPACTO (CANTO ESQUERDO INFERIOR) -->
+      <div id="floating-log-drawer" class="floating-log-drawer hidden">
+        <div class="drawer-header">
+          <span>HISTÓRICO DO DUELO</span>
+          <button onclick="UI.alternarLog()">✕</button>
+        </div>
+        <div id="battle-history" class="battle-history"></div>
+      </div>
+
+      <!-- RODAPÉ: CÁPSULA DE AÇÕES + MÃO DO JOGADOR + PÍLULAS DE ZONAS -->
+      <footer class="minimal-bottom">
+        <!-- Cápsula Única de Fases & Ações -->
+        <div class="action-capsule" id="action-bar">
+          <div class="phase-pills">
+            <button class="p-pill active" id="phase-M1" onclick="UI.mudarFase('M1')">M1</button>
+            <button class="p-pill" id="phase-BP" onclick="UI.mudarFase('BP')">BATALHA</button>
+            <button class="p-pill" id="phase-M2" onclick="UI.mudarFase('M2')">M2</button>
+            <button class="p-pill end-pill" id="phase-EP" onclick="UI.encerrarTurno()">PASSAR</button>
+          </div>
+          <div class="capsule-divider"></div>
+          <span class="capsule-prompt" id="action-prompt">Selecione um card da mão</span>
+          <div class="capsule-btns" id="action-buttons"></div>
+        </div>
+
+        <!-- Mão do Jogador -->
+        <div class="player-hand-minimal" id="player-hand"></div>
+
+        <!-- Pílulas Discretas no Canto Direito (Deck, GY, Extra, Log, Som, Sair) -->
+        <div class="corner-dock right-dock">
+          <button class="dock-pill" id="player-deck-box" title="Ver Deck">
+            DECK <strong id="player-deck-count">40</strong>
+          </button>
+          <button class="dock-pill" id="player-gy" title="Seu Cemitério">
+            GY <strong id="player-gy-count">0</strong>
+          </button>
+          <button class="dock-pill" id="enemy-gy" title="Cemitério Adversário">
+            GY CPU <strong id="enemy-gy-count">0</strong>
+          </button>
+          <button class="dock-pill gold" onclick="UI.abrirExtraDeck()" title="Extra Deck">
+            EXTRA <strong id="extra-count">0</strong>
+          </button>
+        </div>
+
+        <!-- Pílulas Discretas no Canto Esquerdo (Log, Áudio, Menu) -->
+        <div class="corner-dock left-dock">
+          <button class="dock-pill" onclick="UI.alternarLog()">LOG</button>
+          <button class="dock-pill" id="btn-audio-toggle" onclick="UI.alternarAudio()">🔊</button>
+          <button class="dock-pill danger" onclick="UI.abrirTela('screen-menu')">SAIR</button>
+        </div>
+      </footer>
     </div>
 
     <!-- MODAL DO EXTRA DECK -->
     <div id="extra-modal" class="modal hidden">
       <div class="modal-content holo-modal">
         <div class="modal-header">
-          <h3>PORTAL DO EXTRA DECK</h3>
-          <p>Selecione um Monstro Sincro, Fusão, Xyz ou Link com materiais válidos no campo</p>
+          <h3>EXTRA DECK</h3>
+          <p>Selecione um Monstro com materiais válidos no campo</p>
         </div>
         <div id="extra-deck-list" class="extra-list"></div>
-        <button class="holo-btn cyan" onclick="UI.fecharExtraDeck()">FECHAR PORTAL</button>
+        <button class="holo-btn cyan" onclick="UI.fecharExtraDeck()">FECHAR</button>
       </div>
     </div>
 
-    <!-- MODAL UNIVERSAL DE ZONAS (CEMITÉRIO / BANIDAS / DECK / SELEÇÃO DE ALVO) -->
+    <!-- MODAL UNIVERSAL DE ZONAS (CEMITÉRIO / DECK / SELEÇÃO DE ALVO) -->
     <div id="zone-viewer-modal" class="modal hidden">
-      <div class="modal-content holo-modal" style="max-width: 680px;">
+      <div class="modal-content holo-modal" style="max-width: 660px;">
         <div class="modal-header">
           <h3 id="zone-viewer-title">CEMITÉRIO (GY)</h3>
-          <p id="zone-viewer-subtitle">Clique em um card para inspecionar seus atributos e efeito</p>
+          <p id="zone-viewer-subtitle">Clique em um card para visualizar detalhes</p>
         </div>
-        <div id="zone-viewer-list" class="extra-list" style="max-height: 340px; overflow-y: auto; padding: 8px;"></div>
+        <div id="zone-viewer-list" class="extra-list" style="max-height: 320px; overflow-y: auto; padding: 8px;"></div>
         <div style="display:flex; gap:10px; justify-content:center;">
           <button class="holo-btn cyan" id="zone-viewer-close-btn" onclick="UI.fecharVisualizadorZona()">FECHAR</button>
         </div>
@@ -317,12 +236,13 @@
     </div>
   </section>
 
-  <!-- Scripts Modulares do Motor -->
+  <!-- Scripts Modulares -->
   <script src="js/audio.js"></script>
   <script src="js/cards.js"></script>
   <script src="js/state.js"></script>
   <script src="js/cardMovement.js"></script>
   <script src="js/ruleEngine.js"></script>
+  <script src="js/extraDeckManager.js"></script>
   <script src="js/duelEngine.js"></script>
   <script src="js/ai.js"></script>
   <script src="js/ui.js"></script>

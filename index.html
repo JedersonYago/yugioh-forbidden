@@ -20,7 +20,9 @@
         <button class="btn-secondary" id="btn-continue" onclick="UI.continuarJogo()">Continuar Jogo</button>
         <button class="btn-secondary" onclick="UI.iniciarDueloRapido(false)">Duelo Rápido (1 vs 1)</button>
         <button class="btn-secondary" onclick="UI.iniciarDueloRapido(true)">Tag Duel (2 vs 2)</button>
-        <button class="btn-secondary" onclick="UI.abrirTela('screen-academy')">Explorar Academia (Prévia)</button>
+        <button class="btn-secondary" onclick="UI.abrirTela('screen-deck-editor')">Editor de Decks</button>
+        <button class="btn-secondary" onclick="UI.abrirTela('screen-shop')">Loja de Pacotes (DP)</button>
+        <button class="btn-secondary" onclick="UI.abrirTela('screen-academy')">Explorar Academia</button>
       </div>
     </div>
   </section>
@@ -31,27 +33,27 @@
       <div class="academy-header">
         <div>
           <strong id="hud-player-name">Duelista</strong> | Nível <span id="hud-level">1</span> |
-          DP: <span id="hud-money">1500</span>
+          DP: <span id="hud-money" style="color:#ffd166;">1500</span>
         </div>
         <div>Dia <span id="hud-day">1</span> - <span id="hud-time">Manhã</span></div>
         <button class="btn-small" onclick="UI.abrirTela('screen-menu')">Menu Principal</button>
       </div>
       <div class="academy-body">
         <h2>Entrada Principal da Academia</h2>
-        <p>Bem-vindo à Academia! Entre na Arena PSP Tag Force para duelar com todas as regras oficiais e Magias de Campo dinâmicas.</p>
-        <div class="academy-actions">
+        <p>Gerencie seu baralho no Laboratório de Decks, compre novos boosters na Loja com seus DP ou entre na Arena.</p>
+        <div class="academy-actions" style="flex-wrap:wrap;">
           <button class="btn-primary" onclick="UI.iniciarDueloRapido(false)">Duelo Individual (1v1)</button>
           <button class="btn-primary" onclick="UI.iniciarDueloRapido(true)">Tag Duel (2v2)</button>
+          <button class="btn-secondary" onclick="UI.abrirTela('screen-deck-editor')">Editor de Decks</button>
+          <button class="btn-secondary" onclick="UI.abrirTela('screen-shop')">Loja de Pacotes</button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- TELA 3: ARENA CLÁSSICA PSP TAG FORCE (COM PAISAGENS ILUSTRADAS DE CAMPO) -->
+  <!-- TELA 3: ARENA CLÁSSICA PSP TAG FORCE -->
   <section id="screen-duel" class="screen psp-duel-screen field-theme-default">
-    <!-- Camada de Paisagens Ilustradas das Magias de Campo -->
     <div id="field-scenery-backdrop" class="field-scenery-backdrop">
-      <!-- Cenário 1: MONTANHA -->
       <div class="scenery-layer scenery-mountain">
         <div class="mtn-sun"></div>
         <svg class="mtn-peaks" viewBox="0 0 1440 600" preserveAspectRatio="none">
@@ -66,7 +68,6 @@
         </svg>
       </div>
 
-      <!-- Cenário 2: UMI (OCEANO LENDÁRIO) -->
       <div class="scenery-layer scenery-umi">
         <div class="umi-light-rays"></div>
         <svg class="umi-waves" viewBox="0 0 1440 600" preserveAspectRatio="none">
@@ -76,7 +77,6 @@
         </svg>
       </div>
 
-      <!-- Cenário 3: YAMI (TREVAS) -->
       <div class="scenery-layer scenery-yami">
         <div class="yami-moon"></div>
         <svg class="yami-ruins" viewBox="0 0 1440 600" preserveAspectRatio="none">
@@ -91,14 +91,12 @@
 
     <canvas id="arena-particles"></canvas>
 
-    <!-- Camada Cinematográfica -->
     <div id="cinematic-layer" class="cinematic-layer hidden">
       <div class="cinematic-banner" id="cinematic-text">INVOCAÇÃO-SINCRO!</div>
     </div>
 
     <div class="psp-layout" id="arena-viewport">
-
-      <!-- PAINEL ESQUERDO CLÁSSICO DO PSP -->
+      <!-- PAINEL ESQUERDO PSP -->
       <aside class="psp-left-panel">
         <div class="psp-panel-header">
           <span>CARD DATA</span>
@@ -135,8 +133,6 @@
 
       <!-- ÁREA PRINCIPAL DIREITA -->
       <main class="psp-main-stage">
-
-        <!-- HUD SUPERIOR -->
         <header class="psp-hud-top">
           <div class="psp-duelist-bar player-bar" id="hud-player-box">
             <div class="psp-avatar p1">P1</div>
@@ -178,12 +174,9 @@
           </div>
         </header>
 
-        <!-- MÃO DO ADVERSÁRIO -->
         <div class="psp-hand-row enemy-hand" id="enemy-hand"></div>
 
-        <!-- TABULEIRO CLÁSSICO TAG FORCE PSP -->
         <div class="psp-board-frame">
-
           <div class="psp-side-col">
             <div class="psp-aux-slot enemy-aux" title="Extra Deck Oponente">
               <span class="aux-title">EXTRA</span>
@@ -249,18 +242,14 @@
               <span class="aux-val" id="board-extra-count" style="color:#ffd166;">5</span>
             </div>
           </div>
-
         </div>
 
-        <!-- BARRA DE COMANDOS -->
         <div class="psp-command-bar" id="action-bar">
           <span class="cmd-prompt" id="action-prompt">Selecione um card da mão para jogar.</span>
           <div class="cmd-buttons" id="action-buttons"></div>
         </div>
 
-        <!-- MÃO DO JOGADOR -->
         <div class="psp-hand-row player-hand" id="player-hand"></div>
-
       </main>
     </div>
 
@@ -308,6 +297,124 @@
     </div>
   </section>
 
+  <!-- TELA 4: EDITOR DE DECKS (ESTILO PSP TAG FORCE) -->
+  <section id="screen-deck-editor" class="screen psp-editor-screen">
+    <div class="editor-shell">
+      <!-- Barra Superior do Editor -->
+      <header class="editor-topbar">
+        <div class="editor-title-group">
+          <span class="psp-tag">DECK RECIPE</span>
+          <h2>LABORATÓRIO DE DECKS</h2>
+        </div>
+        <div class="editor-status-msg" id="editor-status-msg">Clique no Baú à direita para adicionar ou no Deck para remover.</div>
+        <div class="editor-top-actions">
+          <button class="btn-small" onclick="DeckEditor.ordenarDeck()">ORDENAR</button>
+          <button class="btn-small" onclick="DeckEditor.limparDeck()">LIMPAR</button>
+          <button class="btn-primary" style="padding:7px 14px; font-size:12px;" onclick="DeckEditor.salvarDeck()">SALVAR DECK</button>
+          <button class="btn-secondary" style="padding:7px 14px; font-size:12px;" onclick="UI.abrirTela('screen-menu')">VOLTAR</button>
+        </div>
+      </header>
+
+      <!-- Corpo em 3 Colunas -->
+      <div class="editor-columns">
+        <!-- Coluna 1: Inspetor de Carta -->
+        <aside class="psp-left-panel" style="width:255px;">
+          <div class="psp-panel-header"><span>CARD INSPECTOR</span></div>
+          <div id="editor-inspector-preview" class="psp-card-zoom">
+            <p class="placeholder-text">Passe o cursor em um card</p>
+          </div>
+          <div class="psp-meta-strip" id="editor-inspector-meta">
+            <span class="psp-tag">TAG FORCE</span>
+          </div>
+          <div class="psp-effect-box" id="editor-inspector-desc" style="flex:1; height:auto;">
+            Inspecione qualquer card do seu Baú ou Baralho para ver requisitos de invocação e efeitos.
+          </div>
+        </aside>
+
+        <!-- Coluna 2: Main Deck + Extra Deck -->
+        <div class="editor-center-col">
+          <div class="deck-section-box main-deck-box">
+            <div class="section-bar">
+              <span>MAIN DECK <small>(Mín. 40 / Máx. 60)</small></span>
+              <span id="editor-main-count" class="count-pill valid">40 / 60</span>
+            </div>
+            <div id="editor-main-grid" class="editor-card-grid main-grid"></div>
+          </div>
+
+          <div class="deck-section-box extra-deck-box">
+            <div class="section-bar">
+              <span>EXTRA DECK <small>(Fusão / Sincro / Xyz / Link • Máx. 15)</small></span>
+              <span id="editor-extra-count" class="count-pill valid">5 / 15</span>
+            </div>
+            <div id="editor-extra-grid" class="editor-card-grid extra-grid"></div>
+          </div>
+        </div>
+
+        <!-- Coluna 3: Baú de Cartas (Trunk / Inventário) -->
+        <div class="editor-trunk-col">
+          <div class="section-bar">
+            <span>BAÚ DE CARTAS (TRUNK)</span>
+            <span id="editor-trunk-total" style="color:#ffd166; font-size:11px;">0 CARDS</span>
+          </div>
+
+          <div class="trunk-controls">
+            <input type="text" id="trunk-search-input" class="trunk-search" placeholder="Buscar por nome ou efeito..." oninput="DeckEditor.render()">
+            <div class="trunk-filter-tabs">
+              <button class="filter-tab active" data-filter="ALL" onclick="DeckEditor.setFiltro('ALL', this)">TODOS</button>
+              <button class="filter-tab" data-filter="MONSTER" onclick="DeckEditor.setFiltro('MONSTER', this)">MONSTROS</button>
+              <button class="filter-tab" data-filter="SPELL" onclick="DeckEditor.setFiltro('SPELL', this)">MAGIAS</button>
+              <button class="filter-tab" data-filter="TRAP" onclick="DeckEditor.setFiltro('TRAP', this)">ARMADILHAS</button>
+              <button class="filter-tab" data-filter="EXTRA" onclick="DeckEditor.setFiltro('EXTRA', this)">EXTRA</button>
+            </div>
+          </div>
+
+          <div id="editor-trunk-grid" class="editor-card-grid trunk-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA 5: LOJA DE PACOTES (CARD SHOP COM DP) -->
+  <section id="screen-shop" class="screen psp-shop-screen">
+    <div class="shop-shell">
+      <header class="editor-topbar">
+        <div class="editor-title-group">
+          <span class="psp-tag">ACADEMY STORE</span>
+          <h2>LOJA DE PACOTES (BOOSTER SHOP)</h2>
+        </div>
+        <div class="shop-dp-wallet">
+          SEUS PONTOS: <strong id="shop-dp-balance">1500 DP</strong> • COLEÇÃO: <strong id="shop-collection-pct" style="color:#00e5ff;">0%</strong>
+        </div>
+        <div class="editor-top-actions">
+          <button class="btn-secondary" style="padding:7px 14px; font-size:12px;" onclick="UI.abrirTela('screen-deck-editor')">IR PARA DECK</button>
+          <button class="btn-secondary" style="padding:7px 14px; font-size:12px;" onclick="UI.abrirTela('screen-menu')">MENU PRINCIPAL</button>
+        </div>
+      </header>
+
+      <div class="shop-intro-banner" id="shop-feedback-msg">
+        Adquira Booster Packs com seus Duel Points (DP) ganhos nas batalhas! Cada pacote contém 5 cards aleatórios.
+      </div>
+
+      <!-- Grade de Booster Packs -->
+      <div id="shop-packs-grid" class="shop-packs-grid"></div>
+    </div>
+
+    <!-- MODAL DE ABERTURA DE PACOTE (REVELAÇÃO DE 5 CARTAS) -->
+    <div id="pack-reveal-modal" class="modal hidden">
+      <div class="modal-content holo-modal" style="max-width: 760px;">
+        <div class="modal-header">
+          <h3 id="pack-reveal-title">PACOTE ABERTO!</h3>
+          <p>Clique nos cards virados para revelar ou clique em "Revelar Todos"</p>
+        </div>
+        <div id="pack-reveal-cards" class="pack-reveal-row"></div>
+        <div style="display:flex; gap:12px; justify-content:center; margin-top:14px;">
+          <button class="btn-secondary" onclick="Shop.revelarTodos()">REVELAR TODOS</button>
+          <button class="btn-primary" onclick="Shop.fecharModalPacote()">GUARDAR NO BAÚ</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Scripts Modulares -->
   <script src="js/audio.js"></script>
   <script src="js/cards.js"></script>
@@ -317,6 +424,8 @@
   <script src="js/extraDeckManager.js"></script>
   <script src="js/duelEngine.js"></script>
   <script src="js/ai.js"></script>
+  <script src="js/deckEditor.js"></script>
+  <script src="js/shop.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/tests.js"></script>
 </body>

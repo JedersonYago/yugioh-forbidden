@@ -8,6 +8,7 @@ const GameState = {
     level: 1,
     day: 1,
     timeOfDay: "Manhã",
+    trunk: null, // Mapa { CARD_ID: quantidadePossuida }
     decks: {
       principal: {
         main: [
@@ -35,6 +36,27 @@ const GameState = {
     }
   },
 
+  ensureTrunkInitialized() {
+    if (!this.profile.trunk) {
+      this.profile.trunk = {};
+      const deck = this.profile.decks.principal;
+      [...deck.main, ...deck.extra].forEach(cardId => {
+        this.profile.trunk[cardId] = (this.profile.trunk[cardId] || 0) + 1;
+      });
+      this.save();
+    }
+  },
+
+  getOwnedCount(cardId) {
+    this.ensureTrunkInitialized();
+    return this.profile.trunk[cardId] || 0;
+  },
+
+  addCardToTrunk(cardId, qty = 1) {
+    this.ensureTrunkInitialized();
+    this.profile.trunk[cardId] = (this.profile.trunk[cardId] || 0) + qty;
+  },
+
   save() {
     localStorage.setItem(SAVE_KEY, JSON.stringify(this.profile));
   },
@@ -43,6 +65,7 @@ const GameState = {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return false;
     this.profile = JSON.parse(raw);
+    this.ensureTrunkInitialized();
     return true;
   },
 

@@ -117,6 +117,14 @@ const UI = {
   abrirTela(screenId) {
     document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
     document.getElementById(screenId).classList.add("active");
+
+    if (screenId === "screen-deck-editor" && typeof DeckEditor !== "undefined") {
+      DeckEditor.open();
+    } else if (screenId === "screen-shop" && typeof Shop !== "undefined") {
+      Shop.open();
+    } else if (screenId === "screen-academy") {
+      this.atualizarHudAcademia();
+    }
   },
 
   iniciarNovoJogo() {

@@ -47,13 +47,15 @@
     </div>
   </section>
 
-  <!-- TELA 3: ARENA CLÁSSICA PSP TAG FORCE (COM TEMAS DE MAGIA DE CAMPO) -->
+  <!-- TELA 3: ARENA CLÁSSICA PSP TAG FORCE (COM CENÁRIOS DE MAGIA DE CAMPO) -->
   <section id="screen-duel" class="screen psp-duel-screen field-theme-default">
+    <!-- Camada de Fundo da Magia de Campo (Imagem Real + Atmosfera) -->
     <div id="field-scenery-backdrop" class="field-scenery-backdrop">
-      <div id="field-scenery-art" class="field-scenery-art"></div>
+      <img id="field-scenery-img" class="field-scenery-img hidden" src="" alt="Cenário de Campo">
       <div id="field-scenery-illustration" class="field-scenery-illustration"></div>
       <div class="field-scenery-vignette"></div>
     </div>
+
     <canvas id="arena-particles"></canvas>
 
     <!-- Camada Cinematográfica -->
@@ -179,12 +181,9 @@
 
           <!-- CENTRO 5x4 + BARRA DE FASES PSP -->
           <div class="psp-grid-center">
-            <!-- Linha 1: Magias e Armadilhas Oponente -->
             <div class="psp-zone-row enemy-zones" id="enemy-st-row"></div>
-            <!-- Linha 2: Monstros Oponente -->
             <div class="psp-zone-row enemy-zones" id="enemy-monster-row"></div>
 
-            <!-- BARRA DE FASES CLÁSSICA TAG FORCE -->
             <div class="psp-phase-strip">
               <button class="psp-phase-btn" id="phase-DP" disabled>DP</button>
               <span class="phase-arrow">▶</span>
@@ -199,9 +198,7 @@
               <button class="psp-phase-btn ep-btn" id="phase-EP" onclick="UI.encerrarTurno()">EP</button>
             </div>
 
-            <!-- Linha 3: Monstros Jogador -->
             <div class="psp-zone-row player-zones" id="player-monster-row"></div>
-            <!-- Linha 4: Magias e Armadilhas Jogador -->
             <div class="psp-zone-row player-zones" id="player-st-row"></div>
           </div>
 
@@ -286,7 +283,7 @@
     </div>
   </section>
 
-  <!-- Scripts Modulares (Ordem Exata de Carregamento) -->
+  <!-- Scripts Modulares -->
   <script src="js/audio.js"></script>
   <script src="js/cards.js"></script>
   <script src="js/state.js"></script>

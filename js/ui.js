@@ -6,6 +6,12 @@ const CARD_SVGS = {
   Normal: `<svg class="card-svg" viewBox="0 0 64 64" fill="none" stroke="#52e8bf" stroke-width="3"><polygon points="32,8 56,32 32,56 8,32"/><circle cx="32" cy="32" r="8"/></svg>`
 };
 
+const FALLBACK_FIELD_IMAGES = {
+  FIELD_MOUNTAIN: "https://images.ygoprodeck.com/images/cards_cropped/50913601.jpg",
+  FIELD_UMI: "https://images.ygoprodeck.com/images/cards_cropped/22702055.jpg",
+  FIELD_YAMI: "https://images.ygoprodeck.com/images/cards_cropped/59197169.jpg"
+};
+
 const UI = {
   selectedHandIdx: null,
   pendingMode: null,
@@ -49,7 +55,7 @@ const UI = {
   aplicarTemaDeCampo(themeClass, fieldName, cardObj = null) {
     const screen = document.getElementById("screen-duel");
     const badge = document.getElementById("active-field-badge");
-    const artLayer = document.getElementById("field-scenery-art");
+    const imgEl = document.getElementById("field-scenery-img");
     if (!screen) return;
 
     screen.classList.remove("field-theme-default", "field-theme-umi", "field-theme-mountain", "field-theme-yami");
@@ -57,17 +63,17 @@ const UI = {
 
     if (badge) badge.innerText = `CAMPO: ${fieldName.toUpperCase()}`;
 
-    if (artLayer) {
+    if (imgEl) {
       if (cardObj) {
-        cardObj.sincronizarImagem();
-        const imgUrl = cardObj.imageCropped || cardObj.imageFull;
+        if (cardObj.sincronizarImagem) cardObj.sincronizarImagem();
+        const imgUrl = cardObj.imageCropped || cardObj.imageFull || FALLBACK_FIELD_IMAGES[cardObj.id];
         if (imgUrl) {
-          artLayer.style.backgroundImage = `url('${imgUrl}')`;
-          artLayer.classList.add("active");
+          imgEl.src = imgUrl;
+          imgEl.classList.remove("hidden");
         }
       } else {
-        artLayer.style.backgroundImage = "none";
-        artLayer.classList.remove("active");
+        imgEl.src = "";
+        imgEl.classList.add("hidden");
       }
     }
   },
@@ -149,7 +155,7 @@ const UI = {
     SoundFX.init();
     SoundFX.playDraw();
     document.getElementById("result-modal").classList.add("hidden");
-    this.aplicarTemaDeCampo("field-theme-default", "PADRÃO");
+    this.aplicarTemaDeCampo("field-theme-default", "PADRÃO", null);
 
     const deck = GameState.profile.decks.principal;
     const participantes = tagMode
@@ -310,8 +316,9 @@ const UI = {
 
   renderizarArteCarta(card) {
     card.sincronizarImagem();
-    if (card.imageCropped) {
-      return `<img src="${card.imageCropped}" alt="${card.name}" class="card-art-img" loading="lazy">`;
+    const imgUrl = card.imageCropped || FALLBACK_FIELD_IMAGES[card.id];
+    if (imgUrl) {
+      return `<img src="${imgUrl}" alt="${card.name}" class="card-art-img" loading="lazy">`;
     }
     return CARD_SVGS[card.race] || CARD_SVGS.Normal;
   },
@@ -405,7 +412,6 @@ const UI = {
 
     document.getElementById("turn-indicator").innerText = `TURN ${DuelEngine.turnCount} • ${activePlayer.name.toUpperCase()}`;
 
-    // Contadores
     document.getElementById("p1-hand-count").innerText = p0.hand.length;
     document.getElementById("p2-hand-count").innerText = p1.hand.length;
     document.getElementById("player-deck-count").innerText = p0.mainDeck.length;
@@ -418,7 +424,6 @@ const UI = {
     document.getElementById("board-extra-count").innerText = p0.extraDeck.length;
     document.getElementById("enemy-extra-count").innerText = p1.extraDeck.length;
 
-    // Slots de Magia de Campo (FIELD)
     const pFieldSlot = document.getElementById("player-field-card-slot");
     const eFieldSlot = document.getElementById("enemy-field-card-slot");
     if (pFieldSlot) {
@@ -521,7 +526,6 @@ const UI = {
           cardEl.onmouseenter = () => this.inspecionarCarta(m);
           slot.appendChild(cardEl);
 
-          // Plaquinha Holográfica PSP com ATK/DEF atualizado pela Magia de Campo
           const effStats = DuelEngine.getEffectiveStats(m);
           const xyzTag = (m.subtype === "XYZ" && m.xyzMaterials?.length > 0) ? ` [${m.xyzMaterials.length}]` : "";
           const crown = document.createElement("div");
@@ -820,7 +824,7 @@ const UI = {
     if (res.ok) {
       SoundFX.playSpellTrap();
       if (res.isFieldSpell && res.theme) {
-        this.aplicarTemaDeCampo(res.theme, card.name);
+        this.aplicarTemaDeCampo(res.theme, card.name, card);
         this.dispararCinematica(`CAMPO ATIVADO: ${card.name.toUpperCase()}!`);
       } else if (card.type === "SPELL") {
         this.dispararCinematica(`MAGIA ATIVADA: ${card.name.toUpperCase()}`);

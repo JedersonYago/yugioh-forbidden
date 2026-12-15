@@ -12,6 +12,8 @@ const FIELD_THEME_BY_ID = {
   FIELD_YAMI: "field-theme-yami"
 };
 
+const ACE_SHOWCASE_IDS = ["MON_003", "MON_006", "EXTRA_002", "EXTRA_XYZ_001"];
+
 const UI = {
   selectedHandIdx: null,
   pendingMode: null,
@@ -22,24 +24,74 @@ const UI = {
   displayedEnemyLP: 8000,
   historyLogs: [],
   activeBeams: [],
+  aceCardIndex: 0,
 
   async init() {
     const status = document.getElementById("save-status");
     const btnCont = document.getElementById("btn-continue");
     status.innerText = "A carregar imagens oficiais dos cards...";
 
-    await carregarImagensOficiais();
-
     if (GameState.hasSave()) {
+      GameState.load();
       status.innerText = "Save encontrado! Pronto para continuar.";
       btnCont.disabled = false;
     } else {
+      GameState.ensureTrunkInitialized();
       status.innerText = "Nenhum save encontrado. Inicie um Novo Jogo.";
       btnCont.disabled = true;
     }
 
+    this.atualizarMenuPrincipal();
+    await carregarImagensOficiais();
+    this.atualizarMenuPrincipal();
+
     this.vincularCliquesZonasAuxiliares();
     this.iniciarMotorVisualCanvas();
+  },
+
+  atualizarMenuPrincipal() {
+    const p = GameState.profile;
+    const nameEl = document.getElementById("menu-player-name");
+    const lvEl = document.getElementById("menu-level-display");
+    const dpEl = document.getElementById("menu-dp-display");
+    const stageEl = document.getElementById("menu-ace-stage");
+
+    if (nameEl) nameEl.innerText = p.name;
+    if (lvEl) lvEl.innerText = p.level;
+    if (dpEl) dpEl.innerText = `${p.money} DP`;
+
+    if (stageEl && typeof CARDS_DB !== "undefined") {
+      const cardId = ACE_SHOWCASE_IDS[this.aceCardIndex % ACE_SHOWCASE_IDS.length];
+      const card = CARDS_DB[cardId];
+      if (card) {
+        let cls = "ace-showcase-card";
+        if (card.subtype === "SYNCHRO") cls += " synchro";
+        else if (card.subtype === "XYZ") cls += " xyz";
+
+        const stars = card.level > 0 ? "★".repeat(Math.min(card.level, 12)) : "";
+        const artHtml = card.imageCropped
+          ? `<img src="${card.imageCropped}" alt="${card.name}" class="card-art-img">`
+          : (CARD_SVGS[card.race] || CARD_SVGS.Normal);
+
+        stageEl.innerHTML = `
+          <div class="${cls}">
+            <div class="big-card-top">
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:105px;">${card.name}</span>
+              <span style="color:#00e5ff;">${card.attribute}</span>
+            </div>
+            <div class="big-card-stars">${stars}</div>
+            <div class="big-card-art">${artHtml}</div>
+            <div class="big-card-footer">ATK/${card.atk}  DEF/${card.def}</div>
+          </div>
+        `;
+      }
+    }
+  },
+
+  ciclarCartaDestaque() {
+    SoundFX.playDraw();
+    this.aceCardIndex = (this.aceCardIndex + 1) % ACE_SHOWCASE_IDS.length;
+    this.atualizarMenuPrincipal();
   },
 
   vincularCliquesZonasAuxiliares() {
@@ -124,12 +176,16 @@ const UI = {
       Shop.open();
     } else if (screenId === "screen-academy") {
       this.atualizarHudAcademia();
+    } else if (screenId === "screen-menu") {
+      this.atualizarMenuPrincipal();
     }
   },
 
   iniciarNovoJogo() {
     SoundFX.init();
     GameState.save();
+    document.getElementById("btn-continue").disabled = false;
+    document.getElementById("save-status").innerText = "Save ativo! Progresso salvo.";
     this.atualizarHudAcademia();
     this.abrirTela("screen-academy");
   },
@@ -330,6 +386,10 @@ const UI = {
     if (card.type === "SPELL") cls += " spell";
     else if (card.type === "TRAP") cls += " trap";
     else if (card.subtype === "SYNCHRO") cls += " synchro";
+    else if (card.subtype === "XYZ") cls += " xyz";
+    else if (card.subtype === "FUSION") cls += " fusion";
+    else if (card.subtype === "LINK") cls += " link";
+    else if (card.subtype === "RITUAL") cls += " ritual";
     else if (card.subtype === "EFFECT") cls += " effect";
 
     const stars = card.level > 0 ? "★".repeat(Math.min(card.level, 12)) : "";
@@ -398,7 +458,6 @@ const UI = {
   },
 
   renderizar(animarMao = false) {
-    // Sincroniza sempre o cenário de fundo com a Magia de Campo ativa
     this.sincronizarCenarioDeCampo();
 
     const p0 = DuelEngine.players[0];
@@ -479,6 +538,10 @@ const UI = {
     if (c.type === "SPELL") cls += " spell";
     else if (c.type === "TRAP") cls += " trap";
     else if (c.subtype === "SYNCHRO") cls += " synchro";
+    else if (c.subtype === "XYZ") cls += " xyz";
+    else if (c.subtype === "FUSION") cls += " fusion";
+    else if (c.subtype === "LINK") cls += " link";
+    else if (c.subtype === "RITUAL") cls += " ritual";
     else if (c.subtype === "EFFECT") cls += " effect";
     if (isSelected) cls += " selected";
 

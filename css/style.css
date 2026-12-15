@@ -55,7 +55,7 @@ button { font-family: inherit; font-weight: 700; border: none; border-radius: 5p
 .academy-actions { display: flex; justify-content: center; gap: 15px; }
 
 /* =========================================================
-   CENÁRIO DE FUNDO DINÂMICO DAS MAGIAS DE CAMPO
+   PAISAGENS ILUSTRADAS DAS MAGIAS DE CAMPO (MONTANHA / UMI / YAMI)
    ========================================================= */
 .psp-duel-screen {
   position: relative;
@@ -71,76 +71,102 @@ button { font-family: inherit; font-weight: 700; border: none; border-radius: 5p
   background: radial-gradient(ellipse at 50% 45%, rgba(0, 140, 255, 0.18) 0%, #080d17 75%);
 }
 
-/* Imagem Real da Magia de Campo Expandida no Fundo */
-.field-scenery-img {
+.scenery-layer {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 35%;
-  opacity: 0.62;
-  filter: saturate(1.25) contrast(1.08);
-  animation: sceneryFadeZoom 0.9s ease-out forwards;
-  z-index: 1;
-}
-
-.field-scenery-img.hidden {
-  display: none;
-}
-
-@keyframes sceneryFadeZoom {
-  0% { opacity: 0; transform: scale(1.1); }
-  100% { opacity: 0.62; transform: scale(1); }
-}
-
-.field-scenery-illustration {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  transition: all 0.7s ease;
+  opacity: 0;
+  transition: opacity 0.85s ease;
 }
 
 .field-scenery-vignette {
   position: absolute;
   inset: 0;
-  z-index: 3;
-  background: radial-gradient(circle at 50% 50%, rgba(4, 8, 16, 0.15) 0%, rgba(4, 8, 16, 0.78) 100%);
+  z-index: 4;
+  background: radial-gradient(circle at 50% 50%, transparent 35%, rgba(4, 8, 16, 0.65) 100%);
 }
 
-/* Tema MONTANHA */
-.psp-duel-screen.field-theme-mountain .field-scenery-illustration {
-  background:
-    radial-gradient(circle at 75% 22%, rgba(255, 225, 130, 0.45) 0%, transparent 45%),
-    linear-gradient(180deg, rgba(180, 100, 30, 0.25) 0%, rgba(45, 24, 8, 0.55) 100%);
+/* 1. PAISAGEM MONTANHA (Picos Rochosos Nevados + Céu Dourado) */
+.psp-duel-screen.field-theme-mountain .scenery-mountain {
+  opacity: 1;
+  background: linear-gradient(180deg, #1b4965 0%, #5fa8d3 28%, #f4a261 58%, #3a2210 100%);
+}
+.mtn-sun {
+  position: absolute;
+  top: 10%;
+  right: 22%;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 30%, #ffe699 65%, rgba(255, 200, 100, 0) 100%);
+  box-shadow: 0 0 70px 30px rgba(255, 220, 130, 0.8);
+}
+.mtn-peaks {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 75%;
 }
 .psp-duel-screen.field-theme-mountain .psp-board-frame {
   border-color: #ffbe55;
-  box-shadow: 0 0 40px rgba(255, 190, 80, 0.5);
-  background: linear-gradient(180deg, rgba(56, 36, 16, 0.86), rgba(38, 24, 10, 0.92));
+  box-shadow: 0 0 40px rgba(255, 190, 80, 0.55);
+  background: linear-gradient(180deg, rgba(48, 30, 14, 0.86), rgba(30, 18, 8, 0.92));
 }
 
-/* Tema UMI (Oceano) */
-.psp-duel-screen.field-theme-umi .field-scenery-illustration {
-  background:
-    radial-gradient(ellipse at 50% 10%, rgba(0, 229, 255, 0.35) 0%, transparent 60%),
-    linear-gradient(180deg, rgba(0, 119, 182, 0.3) 0%, rgba(3, 4, 94, 0.6) 100%);
+/* 2. PAISAGEM UMI (Oceano Profundo + Ondas Cristalinas) */
+.psp-duel-screen.field-theme-umi .scenery-umi {
+  opacity: 1;
+  background: linear-gradient(180deg, #0096c7 0%, #0077b6 38%, #023e8a 75%, #03045e 100%);
+}
+.umi-light-rays {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    112deg,
+    rgba(144, 224, 239, 0.16) 0px,
+    rgba(144, 224, 239, 0.16) 35px,
+    transparent 35px,
+    transparent 90px
+  );
+}
+.umi-waves {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 78%;
 }
 .psp-duel-screen.field-theme-umi .psp-board-frame {
   border-color: #00e5ff;
-  box-shadow: 0 0 40px rgba(0, 229, 255, 0.5);
+  box-shadow: 0 0 40px rgba(0, 229, 255, 0.55);
   background: linear-gradient(180deg, rgba(6, 42, 74, 0.86), rgba(4, 28, 52, 0.92));
 }
 
-/* Tema YAMI (Trevas) */
-.psp-duel-screen.field-theme-yami .field-scenery-illustration {
-  background:
-    radial-gradient(circle at 25% 22%, rgba(190, 100, 255, 0.35) 0%, transparent 45%),
-    linear-gradient(180deg, rgba(36, 0, 70, 0.35) 0%, rgba(10, 2, 24, 0.65) 100%);
+/* 3. PAISAGEM YAMI (Trevas + Lua Roxa + Ruínas Místicas) */
+.psp-duel-screen.field-theme-yami .scenery-yami {
+  opacity: 1;
+  background: linear-gradient(180deg, #10002b 0%, #240046 48%, #3c096c 78%, #090114 100%);
+}
+.yami-moon {
+  position: absolute;
+  top: 9%;
+  left: 24%;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #f3d5ff 35%, #c77dff 70%, rgba(157, 78, 221, 0) 100%);
+  box-shadow: 0 0 65px 25px rgba(199, 125, 255, 0.7);
+}
+.yami-ruins {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 75%;
 }
 .psp-duel-screen.field-theme-yami .psp-board-frame {
   border-color: #b565ff;
-  box-shadow: 0 0 40px rgba(181, 101, 255, 0.5);
+  box-shadow: 0 0 40px rgba(181, 101, 255, 0.55);
   background: linear-gradient(180deg, rgba(32, 12, 54, 0.86), rgba(20, 8, 36, 0.92));
 }
 

@@ -6,10 +6,10 @@ const CARD_SVGS = {
   Normal: `<svg class="card-svg" viewBox="0 0 64 64" fill="none" stroke="#52e8bf" stroke-width="3"><polygon points="32,8 56,32 32,56 8,32"/><circle cx="32" cy="32" r="8"/></svg>`
 };
 
-const FALLBACK_FIELD_IMAGES = {
-  FIELD_MOUNTAIN: "https://images.ygoprodeck.com/images/cards_cropped/50913601.jpg",
-  FIELD_UMI: "https://images.ygoprodeck.com/images/cards_cropped/22702055.jpg",
-  FIELD_YAMI: "https://images.ygoprodeck.com/images/cards_cropped/59197169.jpg"
+const FIELD_THEME_BY_ID = {
+  FIELD_MOUNTAIN: "field-theme-mountain",
+  FIELD_UMI: "field-theme-umi",
+  FIELD_YAMI: "field-theme-yami"
 };
 
 const UI = {
@@ -52,29 +52,21 @@ const UI = {
     if (pDeck) pDeck.onclick = () => this.abrirVisualizadorZona("SEU DECK PRINCIPAL", DuelEngine.players[0].mainDeck);
   },
 
-  aplicarTemaDeCampo(themeClass, fieldName, cardObj = null) {
+  sincronizarCenarioDeCampo() {
     const screen = document.getElementById("screen-duel");
     const badge = document.getElementById("active-field-badge");
-    const imgEl = document.getElementById("field-scenery-img");
     if (!screen) return;
 
+    const activeField = DuelEngine.players[0]?.fieldZone || DuelEngine.players[1]?.fieldZone;
     screen.classList.remove("field-theme-default", "field-theme-umi", "field-theme-mountain", "field-theme-yami");
-    screen.classList.add(themeClass || "field-theme-default");
 
-    if (badge) badge.innerText = `CAMPO: ${fieldName.toUpperCase()}`;
-
-    if (imgEl) {
-      if (cardObj) {
-        if (cardObj.sincronizarImagem) cardObj.sincronizarImagem();
-        const imgUrl = cardObj.imageCropped || cardObj.imageFull || FALLBACK_FIELD_IMAGES[cardObj.id];
-        if (imgUrl) {
-          imgEl.src = imgUrl;
-          imgEl.classList.remove("hidden");
-        }
-      } else {
-        imgEl.src = "";
-        imgEl.classList.add("hidden");
-      }
+    if (activeField) {
+      const themeClass = activeField.fieldTheme || FIELD_THEME_BY_ID[activeField.id] || "field-theme-default";
+      screen.classList.add(themeClass);
+      if (badge) badge.innerText = `CAMPO: ${activeField.name.toUpperCase()}`;
+    } else {
+      screen.classList.add("field-theme-default");
+      if (badge) badge.innerText = "CAMPO: PADRÃO";
     }
   },
 
@@ -155,7 +147,6 @@ const UI = {
     SoundFX.init();
     SoundFX.playDraw();
     document.getElementById("result-modal").classList.add("hidden");
-    this.aplicarTemaDeCampo("field-theme-default", "PADRÃO", null);
 
     const deck = GameState.profile.decks.principal;
     const participantes = tagMode
@@ -316,9 +307,8 @@ const UI = {
 
   renderizarArteCarta(card) {
     card.sincronizarImagem();
-    const imgUrl = card.imageCropped || FALLBACK_FIELD_IMAGES[card.id];
-    if (imgUrl) {
-      return `<img src="${imgUrl}" alt="${card.name}" class="card-art-img" loading="lazy">`;
+    if (card.imageCropped) {
+      return `<img src="${card.imageCropped}" alt="${card.name}" class="card-art-img" loading="lazy">`;
     }
     return CARD_SVGS[card.race] || CARD_SVGS.Normal;
   },
@@ -400,6 +390,9 @@ const UI = {
   },
 
   renderizar(animarMao = false) {
+    // Sincroniza sempre o cenário de fundo com a Magia de Campo ativa
+    this.sincronizarCenarioDeCampo();
+
     const p0 = DuelEngine.players[0];
     const p1 = DuelEngine.players[1];
     const activePlayer = DuelEngine.players[DuelEngine.currentPlayer];
@@ -823,8 +816,7 @@ const UI = {
     const res = DuelEngine.activateOrSetST(0, card);
     if (res.ok) {
       SoundFX.playSpellTrap();
-      if (res.isFieldSpell && res.theme) {
-        this.aplicarTemaDeCampo(res.theme, card.name, card);
+      if (res.isFieldSpell) {
         this.dispararCinematica(`CAMPO ATIVADO: ${card.name.toUpperCase()}!`);
       } else if (card.type === "SPELL") {
         this.dispararCinematica(`MAGIA ATIVADA: ${card.name.toUpperCase()}`);
@@ -883,7 +875,7 @@ const UI = {
       r: Math.random() * 2 + 0.8,
       vx: (Math.random() - 0.5) * 0.3,
       vy: -Math.random() * 0.3 - 0.1,
-      color: "rgba(0, 229, 255, 0.35)"
+      color: "rgba(255, 255, 255, 0.32)"
     }));
 
     const loop = () => {

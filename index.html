@@ -47,12 +47,45 @@
     </div>
   </section>
 
-  <!-- TELA 3: ARENA CLÁSSICA PSP TAG FORCE (COM CENÁRIOS DE MAGIA DE CAMPO) -->
+  <!-- TELA 3: ARENA CLÁSSICA PSP TAG FORCE (COM PAISAGENS ILUSTRADAS DE CAMPO) -->
   <section id="screen-duel" class="screen psp-duel-screen field-theme-default">
-    <!-- Camada de Fundo da Magia de Campo (Imagem Real + Atmosfera) -->
+    <!-- Camada de Paisagens Ilustradas das Magias de Campo -->
     <div id="field-scenery-backdrop" class="field-scenery-backdrop">
-      <img id="field-scenery-img" class="field-scenery-img hidden" src="" alt="Cenário de Campo">
-      <div id="field-scenery-illustration" class="field-scenery-illustration"></div>
+      <!-- Cenário 1: MONTANHA -->
+      <div class="scenery-layer scenery-mountain">
+        <div class="mtn-sun"></div>
+        <svg class="mtn-peaks" viewBox="0 0 1440 600" preserveAspectRatio="none">
+          <polygon points="0,600 220,230 460,600" fill="#3a2210"/>
+          <polygon points="220,230 165,325 215,310 245,335 280,320" fill="#f7e3b5" opacity="0.85"/>
+          <polygon points="880,600 1160,180 1440,600" fill="#331d0d"/>
+          <polygon points="1160,180 1095,295 1150,275 1190,305 1230,285" fill="#fff0c9" opacity="0.9"/>
+          <polygon points="340,600 710,130 1080,600" fill="#4f2f16"/>
+          <polygon points="710,130 625,265 685,245 720,280 765,250 805,270" fill="#ffffff" opacity="0.92"/>
+          <polygon points="0,600 480,360 980,600" fill="#261509" opacity="0.92"/>
+          <polygon points="520,600 1060,340 1440,600" fill="#1f1107" opacity="0.95"/>
+        </svg>
+      </div>
+
+      <!-- Cenário 2: UMI (OCEANO LENDÁRIO) -->
+      <div class="scenery-layer scenery-umi">
+        <div class="umi-light-rays"></div>
+        <svg class="umi-waves" viewBox="0 0 1440 600" preserveAspectRatio="none">
+          <path d="M0,180 Q360,120 720,180 T1440,180 L1440,600 L0,600 Z" fill="#0077b6" opacity="0.55"/>
+          <path d="M0,260 Q360,320 720,260 T1440,260 L1440,600 L0,600 Z" fill="#023e8a" opacity="0.7"/>
+          <path d="M0,360 Q360,300 720,360 T1440,360 L1440,600 L0,600 Z" fill="#03045e" opacity="0.85"/>
+        </svg>
+      </div>
+
+      <!-- Cenário 3: YAMI (TREVAS) -->
+      <div class="scenery-layer scenery-yami">
+        <div class="yami-moon"></div>
+        <svg class="yami-ruins" viewBox="0 0 1440 600" preserveAspectRatio="none">
+          <polygon points="120,600 145,190 185,190 210,600" fill="#1a0633"/>
+          <polygon points="1240,600 1265,160 1305,160 1330,600" fill="#1a0633"/>
+          <polygon points="0,600 320,380 720,460 1120,360 1440,600" fill="#0d021c"/>
+        </svg>
+      </div>
+
       <div class="field-scenery-vignette"></div>
     </div>
 
@@ -65,7 +98,7 @@
 
     <div class="psp-layout" id="arena-viewport">
 
-      <!-- PAINEL ESQUERDO CLÁSSICO DO PSP (INSPETOR + LOG) -->
+      <!-- PAINEL ESQUERDO CLÁSSICO DO PSP -->
       <aside class="psp-left-panel">
         <div class="psp-panel-header">
           <span>CARD DATA</span>
@@ -75,29 +108,24 @@
           </div>
         </div>
 
-        <!-- Carta Ampliada -->
         <div id="inspector-card-preview" class="psp-card-zoom">
           <p class="placeholder-text">Passe o cursor ou clique em um card para visualizar</p>
         </div>
 
-        <!-- Metadados -->
         <div class="psp-meta-strip" id="inspector-meta">
           <span class="psp-tag">AGUARDANDO</span>
         </div>
 
-        <!-- Descrição do Efeito -->
         <div class="psp-effect-box" id="inspector-desc">
           Selecione um card na mão, no campo, no Cemitério ou no Extra Deck para ler seu efeito completo.
         </div>
 
-        <!-- Histórico Compacto -->
         <div class="psp-panel-header" style="margin-top:6px;">
           <span>DUEL LOG</span>
           <span id="active-field-badge" style="color:#ffd166; font-size:10px;">CAMPO: PADRÃO</span>
         </div>
         <div id="battle-history" class="psp-log-box"></div>
 
-        <!-- Botões de Sistema PSP -->
         <div class="psp-system-grid">
           <button class="psp-sys-btn cyan" onclick="UI.abrirExtraDeck()">EXTRA (<span id="extra-count">5</span>)</button>
           <button class="psp-sys-btn" onclick="UI.abrirVisualizadorZona('SEU CEMITÉRIO', DuelEngine.players[0].graveyard)">GY (<span id="sys-gy-count">0</span>)</button>
@@ -105,10 +133,10 @@
         </div>
       </aside>
 
-      <!-- ÁREA PRINCIPAL DIREITA: HUD + MÃOS + TABULEIRO PSP + BARRA DE AÇÕES -->
+      <!-- ÁREA PRINCIPAL DIREITA -->
       <main class="psp-main-stage">
 
-        <!-- HUD SUPERIOR ESTILO TAG FORCE -->
+        <!-- HUD SUPERIOR -->
         <header class="psp-hud-top">
           <div class="psp-duelist-bar player-bar" id="hud-player-box">
             <div class="psp-avatar p1">P1</div>
@@ -156,13 +184,12 @@
         <!-- TABULEIRO CLÁSSICO TAG FORCE PSP -->
         <div class="psp-board-frame">
 
-          <!-- COLUNA LATERAL ESQUERDA -->
           <div class="psp-side-col">
             <div class="psp-aux-slot enemy-aux" title="Extra Deck Oponente">
               <span class="aux-title">EXTRA</span>
               <span class="aux-val" id="enemy-extra-count">5</span>
             </div>
-            <div class="psp-aux-slot enemy-aux clickable-zone" id="enemy-gy" title="Cemitério Oponente (Clique para ver)">
+            <div class="psp-aux-slot enemy-aux clickable-zone" id="enemy-gy" title="Cemitério Oponente">
               <span class="aux-title">GY</span>
               <span class="aux-val" id="enemy-gy-count">0</span>
             </div>
@@ -173,13 +200,12 @@
               <span class="aux-title">FIELD</span>
               <div id="player-field-card-slot" class="field-mini-card">✦</div>
             </div>
-            <div class="psp-aux-slot player-aux clickable-zone" id="player-deck-box" title="Seu Deck (Clique para ver)">
+            <div class="psp-aux-slot player-aux clickable-zone" id="player-deck-box" title="Seu Deck">
               <span class="aux-title">DECK</span>
               <span class="aux-val" id="player-deck-count">35</span>
             </div>
           </div>
 
-          <!-- CENTRO 5x4 + BARRA DE FASES PSP -->
           <div class="psp-grid-center">
             <div class="psp-zone-row enemy-zones" id="enemy-st-row"></div>
             <div class="psp-zone-row enemy-zones" id="enemy-monster-row"></div>
@@ -202,7 +228,6 @@
             <div class="psp-zone-row player-zones" id="player-st-row"></div>
           </div>
 
-          <!-- COLUNA LATERAL DIREITA -->
           <div class="psp-side-col">
             <div class="psp-aux-slot enemy-aux" title="Deck Oponente">
               <span class="aux-title">DECK</span>
@@ -215,11 +240,11 @@
 
             <div class="psp-side-divider"></div>
 
-            <div class="psp-aux-slot player-aux clickable-zone gy-slot-glow" id="player-gy" title="Seu Cemitério (Clique para ver)">
+            <div class="psp-aux-slot player-aux clickable-zone gy-slot-glow" id="player-gy" title="Seu Cemitério">
               <span class="aux-title">GY</span>
               <span class="aux-val" id="player-gy-count">0</span>
             </div>
-            <div class="psp-aux-slot player-aux clickable-zone" onclick="UI.abrirExtraDeck()" title="Seu Extra Deck (Clique para invocar)">
+            <div class="psp-aux-slot player-aux clickable-zone" onclick="UI.abrirExtraDeck()" title="Seu Extra Deck">
               <span class="aux-title">EXTRA</span>
               <span class="aux-val" id="board-extra-count" style="color:#ffd166;">5</span>
             </div>
@@ -227,7 +252,7 @@
 
         </div>
 
-        <!-- BARRA DE COMANDOS DO DUELISTA -->
+        <!-- BARRA DE COMANDOS -->
         <div class="psp-command-bar" id="action-bar">
           <span class="cmd-prompt" id="action-prompt">Selecione um card da mão para jogar.</span>
           <div class="cmd-buttons" id="action-buttons"></div>
@@ -251,7 +276,7 @@
       </div>
     </div>
 
-    <!-- MODAL UNIVERSAL DE ZONAS (CEMITÉRIO / BANIDAS / DECK / ALVOS) -->
+    <!-- MODAL UNIVERSAL DE ZONAS -->
     <div id="zone-viewer-modal" class="modal hidden">
       <div class="modal-content holo-modal" style="max-width: 680px;">
         <div class="modal-header">

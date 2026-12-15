@@ -495,6 +495,27 @@ const UI = {
           if (isPlayer && idx === this.lastSummonedSlot) cardEl.classList.add("anim-summon");
           cardEl.onmouseenter = () => this.inspecionarCarta(m);
           slot.appendChild(cardEl);
+
+          // PROJEÇÃO HOLOGRÁFICA 3D EM CIMA DA CARTA (ESTILO ANIME)
+          const holoWrap = document.createElement("div");
+          holoWrap.className = "monster-hologram-wrapper" + (m.position === "DEF" ? " defense-mode" : "");
+
+          const xyzBadge = (m.subtype === "XYZ" && m.xyzMaterials?.length > 0)
+            ? ` [ORBS:${m.xyzMaterials.length}]`
+            : "";
+          const statText = m.position === "ATK"
+            ? `ATK ${m.atk}${xyzBadge}`
+            : `DEF ${m.def}${xyzBadge}`;
+
+          holoWrap.innerHTML = `
+            <div class="holo-stat-plate">${statText}</div>
+            <div class="holo-projection-figure">
+              ${this.renderizarArteCarta(m)}
+            </div>
+            <div class="holo-light-cone"></div>
+            <div class="holo-emitter-ring"></div>
+          `;
+          slot.appendChild(holoWrap);
         }
       }
 

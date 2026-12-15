@@ -62,7 +62,6 @@ const DuelEngine = {
       };
     });
 
-    // Compra inicial de 5 cartas para cada jogador
     this.players.forEach((_, idx) => {
       for (let i = 0; i < 5; i++) this.drawCard(idx, false);
     });
@@ -79,7 +78,6 @@ const DuelEngine = {
     return fieldOwner.monsterZones.filter(m => m !== null);
   },
 
-  // Calcula ATK e DEF atuais considerando a Magia de Campo ativa na arena
   getEffectiveStats(monster) {
     let atk = monster.atk;
     let def = monster.def;
@@ -243,7 +241,6 @@ const DuelEngine = {
 
     const fieldLeader = this.getTeamLeader(playerId);
 
-    // Ativar Magia de Campo (substitui a antiga e muda o ambiente da arena)
     if (card.type === "SPELL" && card.subtype === "FIELD") {
       const ownerPlayer = this.players[fieldLeader];
       if (ownerPlayer.fieldZone) {
@@ -259,7 +256,6 @@ const DuelEngine = {
       return { ok: true, isFieldSpell: true, theme: card.fieldTheme, msg };
     }
 
-    // Baixar Armadilha (Set)
     if (card.type === "TRAP" && card.zone === "HAND") {
       const moved = CardMovement.move(card, "ST_ZONE", {
         controller: fieldLeader,
@@ -272,7 +268,6 @@ const DuelEngine = {
       return { ok: true, msg };
     }
 
-    // Ativar Magia
     if (card.zone === "HAND") {
       const moved = CardMovement.move(card, "ST_ZONE", {
         controller: fieldLeader,
@@ -323,7 +318,6 @@ const DuelEngine = {
     atkMon.attacked = true;
     DuelLogger.log(`${atkMon.name} declarou ataque!`);
 
-    // Battle Step: Verifica Armadilhas de Resposta a Ataque (ex: Força Espelho)
     const battleTrap = defField.stZones.find(st =>
       st && st.faceDown && st.setTurn < this.turnCount && st.effects.some(e => e.trigger === "ON_ATTACK_DECLARED")
     );
@@ -338,7 +332,6 @@ const DuelEngine = {
 
     const atkVal = this.getEffectiveStats(atkMon).atk;
 
-    // Ataque Direto
     const hasEnemyMonsters = defField.monsterZones.some(m => m !== null);
     if (!hasEnemyMonsters) {
       this.changeLP(enemyLeaderId, -atkVal, "BATTLE");
@@ -347,7 +340,6 @@ const DuelEngine = {
       return { ok: true, direct: true, msg };
     }
 
-    // Damage Step
     const defMon = defField.monsterZones[defSlot];
     if (!defMon) return { ok: false, msg: "Selecione um monstro alvo do oponente!" };
 

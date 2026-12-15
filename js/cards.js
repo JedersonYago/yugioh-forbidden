@@ -108,7 +108,6 @@ const CARDS_DB = {
     desc: "Uma manipuladora de chamas que é a única mulher entre os HERÓIS Elementais.",
     effects: []
   },
-  // MONSTROS PÊNDULO
   PEND_001: {
     id: "PEND_001",
     konamiId: 94415058,
@@ -141,7 +140,6 @@ const CARDS_DB = {
     desc: "[Escala Pêndulo 8] Pode ser ativado como Magia na Zona 5 para permitir Invocação-Pêndulo.",
     effects: []
   },
-  // MONSTRO DE RITUAL
   RIT_001: {
     id: "RIT_001",
     konamiId: 30208479,
@@ -157,7 +155,6 @@ const CARDS_DB = {
     desc: "Você pode Invocar este card por Invocação-Ritual com 'Ritual da Magia Negra' oferecendo monstros cuja soma dos Níveis seja 8 ou mais.",
     effects: []
   },
-  // EXTRA DECK: FUSÃO, SINCRO, XYZ E LINK
   EXTRA_FUS_001: {
     id: "EXTRA_FUS_001",
     konamiId: 35809262,
@@ -170,7 +167,7 @@ const CARDS_DB = {
     atk: 2100,
     def: 1200,
     archetype: "Herói Elemental",
-    fusionMaterials: ["MON_001", "MON_007"], // Avian + Burstinatrix
+    fusionMaterials: ["MON_001", "MON_007"],
     desc: "'Herói Elemental Avian' + 'Herói Elemental Burstinatrix'. Deve ser Invocado por Invocação-Fusão.",
     effects: []
   },
@@ -216,7 +213,7 @@ const CARDS_DB = {
     subtype: "XYZ",
     attribute: "LUZ",
     race: "Guerreiro",
-    level: 4, // Rank 4
+    level: 4,
     xyzRank: 4,
     xyzCount: 2,
     atk: 2500,
@@ -235,16 +232,15 @@ const CARDS_DB = {
     subtype: "LINK",
     attribute: "TREVAS",
     race: "Ciberso",
-    level: 3, // Link-3
+    level: 3,
     linkRating: 3,
-    linkMaterialsCount: 2, // 2+ monstros de Efeito (simplificado para 2+ monstros no campo)
+    linkMaterialsCount: 2,
     atk: 2300,
     def: 0,
     archetype: "Codificar",
     desc: "Link-3 (2+ monstros). Ganha 500 de ATK para cada monstro que você controla.",
     effects: []
   },
-  // MAGIAS E ARMADILHAS
   SPELL_001: {
     id: "SPELL_001",
     konamiId: 53129443,
@@ -330,7 +326,6 @@ const CARDS_DB = {
       { trigger: "ACTIVATE", speed: 1, targetType: "NONE", action: "PERFORM_RITUAL" }
     ]
   },
-
   FIELD_UMI: {
     id: "FIELD_UMI",
     konamiId: 22702055,
@@ -344,7 +339,7 @@ const CARDS_DB = {
     def: 0,
     fieldTheme: "field-theme-umi",
     archetype: "Oceano",
-    desc: "[Magia de Campo] Transforma o campo em Oceano! Aumenta em 200 o ATK e a DEF de todos os monstros Peixe, Serpente Marinha, Trovão e Aqua, e diminui em 200 o ATK e a DEF de Máquina e Piro.",
+    desc: "[Magia de Campo] Transforma o campo em Oceano! Aumenta em 200 o ATK e a DEF de Peixe, Serpente Marinha, Trovão e Aqua, e reduz em 200 o ATK e a DEF de Máquina e Piro.",
     effects: [{ trigger: "ACTIVATE", speed: 1, action: "ACTIVATE_FIELD_SPELL" }]
   },
   FIELD_MOUNTAIN: {
@@ -376,10 +371,9 @@ const CARDS_DB = {
     def: 0,
     fieldTheme: "field-theme-yami",
     archetype: "Trevas",
-    desc: "[Magia de Campo] Envolve o campo em Trevas! Aumenta em 200 o ATK e a DEF de todos os monstros Demônio e Mago, e diminui em 200 o ATK e a DEF de Fada.",
+    desc: "[Magia de Campo] Envolve o campo em Trevas! Aumenta em 200 o ATK e a DEF de Demônio e Mago, e reduz em 200 o ATK e a DEF de Fada.",
     effects: [{ trigger: "ACTIVATE", speed: 1, action: "ACTIVATE_FIELD_SPELL" }]
   },
-  
   TRAP_001: {
     id: "TRAP_001",
     konamiId: 44095762,

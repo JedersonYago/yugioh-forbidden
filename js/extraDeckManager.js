@@ -1,5 +1,4 @@
 const ExtraDeckManager = {
-  // Verifica se um card do Extra Deck pode ser invocado agora
   canSummonFromExtra(playerId, extraCard) {
     if (DuelEngine.duelOver || DuelEngine.currentPlayer !== playerId) return null;
     if (!["M1", "M2"].includes(DuelEngine.currentPhase)) return null;
@@ -8,7 +7,6 @@ const ExtraDeckManager = {
     const fieldOwner = DuelEngine.players[DuelEngine.getTeamLeader(playerId)];
     const faceUpMonsters = fieldOwner.monsterZones.filter(m => m && !m.faceDown);
 
-    // 1. SINCRO: 1 Regulador + 1+ Não-Regulador com soma exata de níveis
     if (extraCard.subtype === "SYNCHRO") {
       const tuners = faceUpMonsters.filter(m => m.subtype === "TUNER");
       const nonTuners = faceUpMonsters.filter(m => m.subtype !== "TUNER");
@@ -22,7 +20,6 @@ const ExtraDeckManager = {
       return null;
     }
 
-    // 2. XYZ: 2 monstros virados para cima do mesmo Nível que o Rank do Xyz
     if (extraCard.subtype === "XYZ") {
       const matching = faceUpMonsters.filter(m => m.level === extraCard.xyzRank && m.subtype !== "XYZ");
       if (matching.length >= (extraCard.xyzCount || 2)) {
@@ -31,7 +28,6 @@ const ExtraDeckManager = {
       return null;
     }
 
-    // 3. LINK: 2+ monstros virados para cima no campo
     if (extraCard.subtype === "LINK") {
       if (faceUpMonsters.length >= (extraCard.linkMaterialsCount || 2)) {
         return { type: "LINK", materials: faceUpMonsters.slice(0, extraCard.linkMaterialsCount || 2) };
@@ -39,7 +35,6 @@ const ExtraDeckManager = {
       return null;
     }
 
-    // 4. FUSÃO (via Polimerização ou direto se tiver materiais na mão/campo)
     if (extraCard.subtype === "FUSION" && extraCard.fusionMaterials) {
       const available = [...p.hand, ...faceUpMonsters];
       const used = [];
@@ -63,12 +58,10 @@ const ExtraDeckManager = {
 
     const check = this.canSummonFromExtra(playerId, extraCard);
     if (!check) {
-      return { ok: false, msg: `Materiais insuficientes no campo/mão para Invocar ${extraCard.name}!` };
+      return { ok: false, msg: `Materiais insuficientes para Invocar ${extraCard.name}!` };
     }
 
-    // Move materiais conforme o tipo de invocação
     if (check.type === "XYZ") {
-      // No Xyz, os materiais são anexados sob o monstro Xyz (não vão ao GY ainda!)
       check.materials.forEach(mat => {
         ZoneManager.removeFromCurrentZone(mat);
         mat.zone = "XYZ_MATERIAL";
@@ -106,7 +99,6 @@ const ExtraDeckManager = {
     const title = labelMap[check.type] || "INVOCAÇÃO ESPECIAL";
     DuelLogger.log(`${title}: ${extraCard.name}!`);
 
-    // Efeitos desencadeados na invocação
     const trig = extraCard.effects.find(e => e.trigger === `ON_${check.type}_SUMMON`);
     if (trig) {
       ChainManager.addLink(playerId, extraCard, trig);
@@ -116,7 +108,6 @@ const ExtraDeckManager = {
     return { ok: true, slot: freeSlot, summonType: check.type, msg: `${title}: ${extraCard.name}!` };
   },
 
-  // Desanexa 1 Material Xyz e envia ao Cemitério
   detachXyzMaterial(playerId, xyzMonster) {
     if (!xyzMonster || xyzMonster.subtype !== "XYZ" || xyzMonster.xyzMaterials.length === 0) {
       return { ok: false, msg: "Este monstro Xyz não possui Matérias Xyz anexadas." };
@@ -134,7 +125,6 @@ const ExtraDeckManager = {
     return { ok: true, msg };
   },
 
-  // Coloca Monstro Pêndulo nas Zonas de Escala (Slot 0 ou Slot 4 de Magias/Armadilhas)
   activatePendulumScale(playerId, handIdx) {
     const p = DuelEngine.players[playerId];
     const fieldLeader = DuelEngine.getTeamLeader(playerId);
@@ -146,7 +136,7 @@ const ExtraDeckManager = {
     let targetSlot = -1;
     if (fieldOwner.stZones[0] === null) targetSlot = 0;
     else if (fieldOwner.stZones[4] === null) targetSlot = 4;
-    else return { ok: false, msg: "As duas Zonas de Escala Pêndulo (extremos esquerdo e direito) já estão ocupadas!" };
+    else return { ok: false, msg: "As duas Zonas de Escala Pêndulo já estão ocupadas!" };
 
     CardMovement.move(card, "ST_ZONE", {
       controller: fieldLeader,
@@ -161,7 +151,6 @@ const ExtraDeckManager = {
     return { ok: true, msg };
   },
 
-  // Verifica se as duas escalas estão ativas e invoca monstros compatíveis da mão
   canPendulumSummon(playerId) {
     const p = DuelEngine.players[playerId];
     const fieldOwner = DuelEngine.players[DuelEngine.getTeamLeader(playerId)];
@@ -213,16 +202,14 @@ const ExtraDeckManager = {
     return { ok: true, msg };
   },
 
-  // Invocação-Ritual da mão
-  performRitualSummon(playerId, ritualSpellCard) {
+  performRitualSummon(playerId) {
     const p = DuelEngine.players[playerId];
     const fieldLeader = DuelEngine.getTeamLeader(playerId);
     const fieldOwner = DuelEngine.players[fieldLeader];
 
     const ritualMon = p.hand.find(c => c.subtype === "RITUAL");
-    if (!ritualMon) return { ok: false, msg: "Você precisa ter um Monstro de Ritual na mão (ex: Mago do Caos Negro)." };
+    if (!ritualMon) return { ok: false, msg: "Você precisa ter um Monstro de Ritual na mão." };
 
-    // Busca tributos na mão (exceto o próprio monstro ritual) e no campo que somem >= Nível do Ritual
     const candidates = [
       ...fieldOwner.monsterZones.filter(m => m !== null),
       ...p.hand.filter(c => c.type === "MONSTER" && c.uid !== ritualMon.uid)

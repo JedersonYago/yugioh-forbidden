@@ -39,23 +39,20 @@ const UI = {
   vincularCliquesZonasAuxiliares() {
     const pGY = document.getElementById("player-gy");
     const eGY = document.getElementById("enemy-gy");
-    const pBan = document.getElementById("player-banished");
-    const eBan = document.getElementById("enemy-banished");
     const pDeck = document.getElementById("player-deck-box");
 
     if (pGY) pGY.onclick = () => this.abrirVisualizadorZona("SEU CEMITÉRIO (GY)", DuelEngine.players[0].graveyard);
     if (eGY) eGY.onclick = () => this.abrirVisualizadorZona("CEMITÉRIO DO ADVERSÁRIO (GY)", DuelEngine.players[1].graveyard);
-    if (pBan) pBan.onclick = () => this.abrirVisualizadorZona("SUAS CARTAS BANIDAS", DuelEngine.players[0].banished);
-    if (eBan) eBan.onclick = () => this.abrirVisualizadorZona("CARTAS BANIDAS DO ADVERSÁRIO", DuelEngine.players[1].banished);
     if (pDeck) pDeck.onclick = () => this.abrirVisualizadorZona("SEU DECK PRINCIPAL", DuelEngine.players[0].mainDeck);
   },
 
-  fecharInspetor() {
-    document.getElementById("floating-inspector").classList.add("hidden");
-  },
-
-  alternarLog() {
-    document.getElementById("floating-log-drawer").classList.toggle("hidden");
+  aplicarTemaDeCampo(themeClass, fieldName) {
+    const screen = document.getElementById("screen-duel");
+    const badge = document.getElementById("active-field-badge");
+    if (!screen) return;
+    screen.classList.remove("field-theme-default", "field-theme-umi", "field-theme-mountain", "field-theme-yami");
+    screen.classList.add(themeClass || "field-theme-default");
+    if (badge) badge.innerText = `CAMPO: ${fieldName.toUpperCase()}`;
   },
 
   abrirVisualizadorZona(titulo, listaCartas, onSelectCallback = null) {
@@ -135,7 +132,7 @@ const UI = {
     SoundFX.init();
     SoundFX.playDraw();
     document.getElementById("result-modal").classList.add("hidden");
-    this.fecharInspetor();
+    this.aplicarTemaDeCampo("field-theme-default", "PADRÃO");
 
     const deck = GameState.profile.decks.principal;
     const participantes = tagMode
@@ -204,7 +201,7 @@ const UI = {
     setTimeout(() => layer.classList.add("hidden"), 1100);
   },
 
-  dispararRaioAtaque(fromEl, toEl, cor = "#00f0ff") {
+  dispararRaioAtaque(fromEl, toEl, cor = "#00e5ff") {
     if (!fromEl || !toEl) return;
     const r1 = fromEl.getBoundingClientRect();
     const r2 = toEl.getBoundingClientRect();
@@ -257,9 +254,15 @@ const UI = {
     viewport.classList.add("arena-shake");
   },
 
-  animarLP(elementId, valorAtual, valorAlvo, isPlayer) {
+  animarLP(elementId, barId, valorAtual, valorAlvo, isPlayer) {
     const el = document.getElementById(elementId);
+    const bar = document.getElementById(barId);
     if (!el) return;
+
+    if (bar) {
+      const pct = Math.max(0, Math.min(100, (valorAlvo / 8000) * 100));
+      bar.style.width = pct + "%";
+    }
 
     if (valorAtual === valorAlvo) {
       el.innerText = valorAlvo;
@@ -297,12 +300,9 @@ const UI = {
   },
 
   inspecionarCarta(card) {
-    const drawer = document.getElementById("floating-inspector");
     const preview = document.getElementById("inspector-card-preview");
     const meta = document.getElementById("inspector-meta");
     const desc = document.getElementById("inspector-desc");
-
-    drawer.classList.remove("hidden");
 
     let cls = "big-card-preview";
     if (card.type === "SPELL") cls += " spell";
@@ -317,7 +317,7 @@ const UI = {
       <div class="${cls}">
         <div class="big-card-top">
           <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:92px;">${card.name}</span>
-          <span style="color:#00f0ff;">${card.attribute}</span>
+          <span style="color:#00e5ff;">${card.attribute}</span>
         </div>
         <div class="big-card-stars">${stars}</div>
         <div class="big-card-art">${arteHTML}</div>
@@ -328,9 +328,9 @@ const UI = {
     `;
 
     meta.innerHTML = `
-      <span class="tag-badge">${card.attribute}</span>
-      <span class="tag-badge">${card.race}</span>
-      <span class="tag-badge">${card.zone}</span>
+      <span class="psp-tag">${card.attribute}</span>
+      <span class="psp-tag">${card.race}</span>
+      <span class="psp-tag">${card.zone}</span>
     `;
 
     desc.innerText = card.desc;
@@ -340,14 +340,13 @@ const UI = {
     if (DuelEngine.currentPlayer !== 0 || DuelEngine.duelOver) return;
     DuelEngine.currentPhase = fase;
     this.resetarSelecoes();
-    DuelLogger.log(`Fase: ${fase}`);
+    DuelLogger.log(`Fase alterada para ${fase}.`);
     this.renderizar();
   },
 
   encerrarTurno() {
     if (DuelEngine.currentPlayer !== 0 || DuelEngine.duelOver) return;
     this.resetarSelecoes();
-    this.fecharInspetor();
 
     const avancarTurnosIA = () => {
       if (DuelEngine.duelOver) return;
@@ -356,7 +355,7 @@ const UI = {
       this.renderizar();
       const atual = DuelEngine.players[DuelEngine.currentPlayer];
       if (!atual.isHuman && !DuelEngine.duelOver) {
-        this.registrarLog(`${atual.name} está jogando...`);
+        this.registrarLog(`${atual.name} está analisando o campo...`);
         DuelAI.executarTurnoIA(atual.id, (logIA) => {
           this.registrarLog(logIA);
           if (logIA.includes("atacou") || logIA.includes("destruiu")) {
@@ -384,20 +383,35 @@ const UI = {
     document.getElementById("player-name").innerText = DuelEngine.isTagDuel ? "Time Você & Leo" : p0.name;
     document.getElementById("enemy-name").innerText = DuelEngine.isTagDuel ? "Time Kaito & Sombrio" : p1.name;
 
-    this.animarLP("player-lp", this.displayedPlayerLP, p0.lp, true);
-    this.animarLP("enemy-lp", this.displayedEnemyLP, p1.lp, false);
+    this.animarLP("player-lp", "player-lp-bar", this.displayedPlayerLP, p0.lp, true);
+    this.animarLP("enemy-lp", "enemy-lp-bar", this.displayedEnemyLP, p1.lp, false);
 
-    document.getElementById("turn-indicator").innerText = `TURNO ${DuelEngine.turnCount} • ${activePlayer.name.toUpperCase()}`;
+    document.getElementById("turn-indicator").innerText = `TURN ${DuelEngine.turnCount} • ${activePlayer.name.toUpperCase()}`;
 
-    // Atualiza todos os contadores das Asas Laterais (Deck, GY, Banidas, Extra)
+    // Contadores
+    document.getElementById("p1-hand-count").innerText = p0.hand.length;
+    document.getElementById("p2-hand-count").innerText = p1.hand.length;
     document.getElementById("player-deck-count").innerText = p0.mainDeck.length;
     document.getElementById("enemy-deck-count").innerText = p1.mainDeck.length;
     document.getElementById("player-gy-count").innerText = p0.graveyard.length;
+    document.getElementById("sys-gy-count").innerText = p0.graveyard.length;
     document.getElementById("enemy-gy-count").innerText = p1.graveyard.length;
     document.getElementById("player-ban-count").innerText = p0.banished.length;
-    document.getElementById("enemy-ban-count").innerText = p1.banished.length;
     document.getElementById("extra-count").innerText = p0.extraDeck.length;
+    document.getElementById("board-extra-count").innerText = p0.extraDeck.length;
     document.getElementById("enemy-extra-count").innerText = p1.extraDeck.length;
+
+    // Slots de Magia de Campo (FIELD)
+    const pFieldSlot = document.getElementById("player-field-card-slot");
+    const eFieldSlot = document.getElementById("enemy-field-card-slot");
+    if (pFieldSlot) {
+      pFieldSlot.innerHTML = p0.fieldZone ? this.renderizarArteCarta(p0.fieldZone) : "✦";
+      pFieldSlot.onmouseenter = p0.fieldZone ? () => this.inspecionarCarta(p0.fieldZone) : null;
+    }
+    if (eFieldSlot) {
+      eFieldSlot.innerHTML = p1.fieldZone ? this.renderizarArteCarta(p1.fieldZone) : "✦";
+      eFieldSlot.onmouseenter = p1.fieldZone ? () => this.inspecionarCarta(p1.fieldZone) : null;
+    }
 
     ["DP", "SP", "M1", "BP", "M2", "EP"].forEach(f => {
       const btn = document.getElementById(`phase-${f}`);
@@ -485,22 +499,18 @@ const UI = {
           slot.appendChild(setDiv);
           if (isPlayer) slot.onmouseenter = () => this.inspecionarCarta(m);
         } else {
-          const token = document.createElement("div");
-          token.className = "field-monster-token"
-            + (m.position === "DEF" ? " in-defense-horizontal" : "")
-            + (isPlayer && this.selectedAttackerSlot === idx ? " selected-attacker" : "");
+          const cardEl = this.criarElementoCarta(m, isPlayer && this.selectedAttackerSlot === idx);
+          if (m.position === "DEF") cardEl.classList.add("in-defense-horizontal");
+          cardEl.onmouseenter = () => this.inspecionarCarta(m);
+          slot.appendChild(cardEl);
 
+          // Plaquinha Holográfica PSP com ATK/DEF atualizado pela Magia de Campo
+          const effStats = DuelEngine.getEffectiveStats(m);
           const xyzTag = (m.subtype === "XYZ" && m.xyzMaterials?.length > 0) ? ` [${m.xyzMaterials.length}]` : "";
-          token.innerHTML = `
-            ${this.renderizarArteCarta(m)}
-            <div class="token-badge-top">${m.name}${xyzTag}</div>
-            <div class="token-stats-pill">
-              <span class="stat-atk">⚔${m.atk}</span>
-              <span class="stat-def">🛡${m.def}</span>
-            </div>
-          `;
-          token.onmouseenter = () => this.inspecionarCarta(m);
-          slot.appendChild(token);
+          const crown = document.createElement("div");
+          crown.className = "holo-crown-badge";
+          crown.innerText = m.position === "ATK" ? `ATK ${effStats.atk}${xyzTag}` : `DEF ${effStats.def}${xyzTag}`;
+          slot.appendChild(crown);
         }
       }
 
@@ -517,9 +527,10 @@ const UI = {
       slot.className = "slot";
       if (st) {
         if (st.isPendulumActive) {
-          slot.innerHTML = `<div class="pendulum-scale-badge">P-${st.pendulumScale}</div>`;
+          const pCard = this.criarElementoCarta(st, false);
+          slot.appendChild(pCard);
         } else {
-          slot.innerHTML = `<div class="card-back" style="width:30px; height:38px;"></div>`;
+          slot.innerHTML = `<div class="card-back" style="width:60px; height:80px;"></div>`;
         }
         if (isPlayer) {
           slot.onmouseenter = () => this.inspecionarCarta(st);
@@ -545,14 +556,14 @@ const UI = {
     }
 
     if (DuelEngine.currentPlayer !== 0) {
-      prompt.innerText = "Turno do adversário...";
+      prompt.innerText = "Aguardando resolução do turno do adversário...";
       return;
     }
 
     if (DuelEngine.currentPhase === "BP") {
       prompt.innerText = this.selectedAttackerSlot !== null
-        ? "Clique no alvo para atacar!"
-        : "Clique no seu monstro para atacar";
+        ? "Selecione um alvo no campo adversário para atacar!"
+        : "Selecione um monstro em Modo de Ataque para declarar batalha.";
       return;
     }
 
@@ -560,8 +571,8 @@ const UI = {
 
     if (this.selectedHandIdx === null) {
       prompt.innerText = pendCheck.ok
-        ? "Escalas Pêndulo prontas!"
-        : "Escolha um card da mão";
+        ? "Escalas Pêndulo prontas! Você pode realizar Invocação-Pêndulo."
+        : "Selecione um card da mão ou clique em um monstro no campo.";
       if (pendCheck.ok) {
         btns.innerHTML = `<button onclick="UI.executarInvocacaoPendulo()">Invocação-Pêndulo</button>`;
       }
@@ -571,18 +582,18 @@ const UI = {
     const c = DuelEngine.players[0].hand[this.selectedHandIdx];
     if (c.type === "MONSTER") {
       const req = getTributosNecessarios(c);
-      prompt.innerText = `${c.name} (${req} Tributo)`;
+      prompt.innerText = `${c.name} (Nv.${c.level} • ${req} Tributo(s))`;
       let htmlBtns = `
-        <button onclick="UI.prepararInvocacao('ATK', ${req})">Invocar</button>
-        <button class="btn-set" onclick="UI.prepararInvocacao('SET', ${req})">Defesa</button>
+        <button onclick="UI.prepararInvocacao('ATK', ${req})">Invocar (ATK)</button>
+        <button class="btn-set" onclick="UI.prepararInvocacao('SET', ${req})">Baixar (DEF)</button>
       `;
       if (c.subtype === "PENDULUM") {
         htmlBtns += `<button style="background:#17a37d; color:#fff;" onclick="UI.colocarEscalaPendulo()">Escala ${c.pendulumScale}</button>`;
       }
       btns.innerHTML = htmlBtns;
     } else {
-      prompt.innerText = `${c.name}`;
-      btns.innerHTML = `<button onclick="UI.usarMagiaArmadilha()">${c.type === "SPELL" ? "Ativar" : "Baixar"}</button>`;
+      prompt.innerText = `${c.name} (${c.subtype === "FIELD" ? "Magia de Campo" : c.type})`;
+      btns.innerHTML = `<button onclick="UI.usarMagiaArmadilha()">${c.type === "SPELL" ? "Ativar Magia" : "Baixar Armadilha"}</button>`;
     }
   },
 
@@ -619,7 +630,7 @@ const UI = {
     this.selectedTributes = [];
     DuelLogger.log(req > 0
       ? `Selecione ${req} monstro(s) no seu campo para sacrificar.`
-      : "Clique em uma posição livre no campo.");
+      : "Escolha uma zona livre no seu campo para invocar.");
     this.renderizar();
   },
 
@@ -633,11 +644,11 @@ const UI = {
         if (!DuelEngine.players[1].monsterZones.some(em => em !== null)) {
           const atkSlotEl = document.getElementById("player-monster-row").children[slotIdx];
           const enemyHudEl = document.getElementById("hud-enemy-box");
-          const tokenEl = atkSlotEl.querySelector(".field-monster-token");
-          if (tokenEl) tokenEl.classList.add("anim-attack");
+          const cardEl = atkSlotEl.querySelector(".card");
+          if (cardEl) cardEl.classList.add("anim-attack");
 
           SoundFX.playAttack();
-          this.dispararRaioAtaque(atkSlotEl, enemyHudEl, "#00f0ff");
+          this.dispararRaioAtaque(atkSlotEl, enemyHudEl, "#00e5ff");
 
           setTimeout(() => {
             const res = DuelEngine.declareAttack(0, slotIdx, 0);
@@ -721,8 +732,8 @@ const UI = {
       const atkSlot = this.selectedAttackerSlot;
       const atkSlotEl = document.getElementById("player-monster-row").children[atkSlot];
       const defSlotEl = document.getElementById("enemy-monster-row").children[slotIdx];
-      const tokenEl = atkSlotEl.querySelector(".field-monster-token");
-      if (tokenEl) tokenEl.classList.add("anim-attack");
+      const cardEl = atkSlotEl.querySelector(".card");
+      if (cardEl) cardEl.classList.add("anim-attack");
 
       SoundFX.playAttack();
       this.dispararRaioAtaque(atkSlotEl, defSlotEl, "#ffd166");
@@ -791,7 +802,12 @@ const UI = {
     const res = DuelEngine.activateOrSetST(0, card);
     if (res.ok) {
       SoundFX.playSpellTrap();
-      if (card.type === "SPELL") this.dispararCinematica(`MAGIA ATIVADA: ${card.name.toUpperCase()}`);
+      if (res.isFieldSpell && res.theme) {
+        this.aplicarTemaDeCampo(res.theme, card.name);
+        this.dispararCinematica(`CAMPO ATIVADO: ${card.name.toUpperCase()}!`);
+      } else if (card.type === "SPELL") {
+        this.dispararCinematica(`MAGIA ATIVADA: ${card.name.toUpperCase()}`);
+      }
     }
     this.registrarLog(res.msg);
     this.resetarSelecoes();
@@ -844,9 +860,9 @@ const UI = {
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
       r: Math.random() * 2 + 0.8,
-      vx: Math.random() * 0.35 + 0.1,
+      vx: (Math.random() - 0.5) * 0.3,
       vy: -Math.random() * 0.3 - 0.1,
-      color: "rgba(255, 245, 180, 0.5)"
+      color: "rgba(0, 229, 255, 0.35)"
     }));
 
     const loop = () => {
@@ -856,6 +872,7 @@ const UI = {
         p.x += p.vx;
         p.y += p.vy;
         if (p.y < 0) p.y = canvas.height;
+        if (p.x < 0) p.x = canvas.width;
         if (p.x > canvas.width) p.x = 0;
 
         ctx.beginPath();

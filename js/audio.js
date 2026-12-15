@@ -17,7 +17,6 @@ const SoundFX = {
     return this.muted;
   },
 
-  // Som de puxar ou deslizar carta
   playDraw() {
     if (this.muted) return;
     this.init();
@@ -47,7 +46,6 @@ const SoundFX = {
     noise.start(now);
   },
 
-  // Impacto metálico holográfico de invocação
   playSummon(isSpecial = false) {
     if (this.muted) return;
     this.init();
@@ -68,7 +66,6 @@ const SoundFX = {
     osc.stop(now + 0.28);
   },
 
-  // Som icónico de Invocação Sincro (Anéis ascendentes)
   playSynchro() {
     if (this.muted) return;
     this.init();
@@ -91,13 +88,11 @@ const SoundFX = {
     });
   },
 
-  // Disparo de energia + Explosão de batalha
   playAttack() {
     if (this.muted) return;
     this.init();
     const now = this.ctx.currentTime;
 
-    // Laser
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
     osc.type = "sawtooth";
@@ -110,7 +105,6 @@ const SoundFX = {
     osc.start(now);
     osc.stop(now + 0.25);
 
-    // Impacto Grave
     setTimeout(() => {
       const t = this.ctx.currentTime;
       const sub = this.ctx.createOscillator();
@@ -127,7 +121,6 @@ const SoundFX = {
     }, 180);
   },
 
-  // Bipe clássico do contador de LP a rolar (Anime / Tag Force)
   playLPTick() {
     if (this.muted) return;
     this.init();
@@ -144,7 +137,6 @@ const SoundFX = {
     osc.stop(now + 0.03);
   },
 
-  // Ativação de Magia / Armadilha
   playSpellTrap() {
     if (this.muted) return;
     this.init();
@@ -163,7 +155,6 @@ const SoundFX = {
     osc.stop(now + 0.35);
   },
 
-  // Fanfarra de Vitória ou Derrota
   playVictory(won = true) {
     if (this.muted) return;
     this.init();

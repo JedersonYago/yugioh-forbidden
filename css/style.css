@@ -57,22 +57,16 @@ button { font-family: inherit; font-weight: 700; border: none; border-radius: 5p
 /* =========================================================
    TEMAS DINÂMICOS DO CAMPO DE BATALHA (MAGIAS DE CAMPO)
    ========================================================= */
-.psp-duel-screen {
-  position: relative;
-  transition: background 0.8s ease;
-}
+.psp-duel-screen { position: relative; transition: background 0.8s ease; }
 
-/* Tema Padrão (Arena Academia PSP) */
 .psp-duel-screen.field-theme-default {
   background:
     radial-gradient(ellipse at 50% 45%, rgba(0, 140, 255, 0.16) 0%, transparent 65%),
     linear-gradient(180deg, #090e1a 0%, #101a2e 50%, #080d17 100%);
 }
 
-/* Tema UMI (Oceano Lendário) */
 .psp-duel-screen.field-theme-umi {
-  background:
-    radial-gradient(ellipse at 50% 35%, rgba(0, 210, 255, 0.35) 0%, rgba(0, 90, 160, 0.4) 55%, #03192b 100%);
+  background: radial-gradient(ellipse at 50% 35%, rgba(0, 210, 255, 0.35) 0%, rgba(0, 90, 160, 0.4) 55%, #03192b 100%);
 }
 .psp-duel-screen.field-theme-umi .psp-board-frame {
   border-color: #00e5ff;
@@ -80,10 +74,8 @@ button { font-family: inherit; font-weight: 700; border: none; border-radius: 5p
   background: linear-gradient(180deg, rgba(6, 42, 74, 0.92), rgba(4, 28, 52, 0.95));
 }
 
-/* Tema MONTANHA (Mountain) */
 .psp-duel-screen.field-theme-mountain {
-  background:
-    radial-gradient(ellipse at 50% 30%, rgba(255, 190, 80, 0.32) 0%, rgba(130, 85, 35, 0.38) 55%, #1c1106 100%);
+  background: radial-gradient(ellipse at 50% 30%, rgba(255, 190, 80, 0.32) 0%, rgba(130, 85, 35, 0.38) 55%, #1c1106 100%);
 }
 .psp-duel-screen.field-theme-mountain .psp-board-frame {
   border-color: #ffbe55;
@@ -91,10 +83,8 @@ button { font-family: inherit; font-weight: 700; border: none; border-radius: 5p
   background: linear-gradient(180deg, rgba(56, 36, 16, 0.92), rgba(38, 24, 10, 0.95));
 }
 
-/* Tema YAMI (Trevas) */
 .psp-duel-screen.field-theme-yami {
-  background:
-    radial-gradient(ellipse at 50% 40%, rgba(165, 55, 253, 0.32) 0%, rgba(65, 15, 110, 0.45) 55%, #080212 100%);
+  background: radial-gradient(ellipse at 50% 40%, rgba(165, 55, 253, 0.32) 0%, rgba(65, 15, 110, 0.45) 55%, #080212 100%);
 }
 .psp-duel-screen.field-theme-yami .psp-board-frame {
   border-color: #b565ff;
@@ -118,7 +108,6 @@ button { font-family: inherit; font-weight: 700; border: none; border-radius: 5p
   gap: 12px;
 }
 
-/* PAINEL ESQUERDO PSP */
 .psp-left-panel {
   width: 270px;
   flex-shrink: 0;
@@ -145,14 +134,7 @@ button { font-family: inherit; font-weight: 700; border: none; border-radius: 5p
   border-left: 3px solid #00e5ff;
 }
 
-.psp-mini-btn {
-  background: #24385c;
-  color: #fff;
-  font-size: 10px;
-  padding: 2px 6px;
-  border-radius: 3px;
-  border: 1px solid #3c5b91;
-}
+.psp-mini-btn { background: #24385c; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 3px; border: 1px solid #3c5b91; }
 
 .psp-card-zoom {
   height: 205px;
@@ -191,32 +173,9 @@ button { font-family: inherit; font-weight: 700; border: none; border-radius: 5p
 .psp-meta-strip { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 5px; }
 .psp-tag { font-size: 9.5px; font-weight: 700; padding: 2px 6px; background: #182640; border: 1px solid #2e4670; color: #00e5ff; border-radius: 3px; }
 
-.psp-effect-box {
-  background: #080d17;
-  border: 1px solid #25395c;
-  border-radius: 4px;
-  padding: 7px;
-  font-size: 11.5px;
-  line-height: 1.38;
-  color: #dce8fc;
-  height: 92px;
-  overflow-y: auto;
-}
+.psp-effect-box { background: #080d17; border: 1px solid #25395c; border-radius: 4px; padding: 7px; font-size: 11.5px; line-height: 1.38; color: #dce8fc; height: 92px; overflow-y: auto; }
 
-.psp-log-box {
-  flex: 1;
-  margin-top: 5px;
-  background: #080d17;
-  border: 1px solid #25395c;
-  border-radius: 4px;
-  padding: 6px;
-  font-size: 11px;
-  color: #9bb4d9;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
+.psp-log-box { flex: 1; margin-top: 5px; background: #080d17; border: 1px solid #25395c; border-radius: 4px; padding: 6px; font-size: 11px; color: #9bb4d9; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
 .history-entry { border-left: 2px solid #00e5ff; padding-left: 5px; }
 
 .psp-system-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-top: 7px; }
@@ -224,34 +183,10 @@ button { font-family: inherit; font-weight: 700; border: none; border-radius: 5p
 .psp-sys-btn.cyan { border-color: #00e5ff; color: #00e5ff; }
 .psp-sys-btn.danger { background: #4a1220; border-color: #ff3366; color: #ff85a4; }
 
-/* PALCO PRINCIPAL DIREITO */
-.psp-main-stage {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  gap: 4px;
-}
+.psp-main-stage { flex: 1; display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 4px; }
 
-/* HUD SUPERIOR PSP */
-.psp-hud-top {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 10px;
-}
-
-.psp-duelist-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #10192b;
-  border: 1.5px solid #2e4670;
-  padding: 5px 12px;
-  border-radius: 5px;
-}
+.psp-hud-top { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+.psp-duelist-bar { display: flex; align-items: center; gap: 8px; background: #10192b; border: 1.5px solid #2e4670; padding: 5px 12px; border-radius: 5px; }
 .psp-duelist-bar.enemy-bar { justify-content: flex-end; border-color: #5c243b; }
 
 .psp-avatar { width: 32px; height: 32px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px; }
@@ -277,18 +212,10 @@ button { font-family: inherit; font-weight: 700; border: none; border-radius: 5p
 .floating-delta.damage { color: #ff2a5f; text-shadow: 0 2px 5px #000; }
 .floating-delta.heal { color: #00ff88; text-shadow: 0 2px 5px #000; }
 
-.psp-turn-box {
-  background: #0c1322;
-  border: 1.5px solid #ffd166;
-  padding: 5px 16px;
-  border-radius: 5px;
-  text-align: center;
-  min-width: 270px;
-}
+.psp-turn-box { background: #0c1322; border: 1.5px solid #ffd166; padding: 5px 16px; border-radius: 5px; text-align: center; min-width: 270px; }
 .psp-turn-label { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; color: var(--gold-glow); }
 .psp-ticker { font-size: 12px; font-weight: 700; color: #fff; max-width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* MÃOS */
 .psp-hand-row { display: flex; justify-content: center; gap: 6px; min-height: 92px; }
 .psp-hand-row.enemy-hand { min-height: 44px; }
 
@@ -300,9 +227,7 @@ button { font-family: inherit; font-weight: 700; border: none; border-radius: 5p
   background: radial-gradient(ellipse at center, #030101 18%, #4a1c08 42%, #b85d19 52%, #1f0a03 65%, #120502 100%);
 }
 
-/* =========================================================
-   TABULEIRO CLÁSSICO PSP TAG FORCE
-   ========================================================= */
+/* TABULEIRO CLÁSSICO PSP TAG FORCE */
 .psp-board-frame {
   display: flex;
   align-items: center;
@@ -361,7 +286,6 @@ button { font-family: inherit; font-weight: 700; border: none; border-radius: 5p
 .slot.tribute-target { border-color: #ffd166; background: rgba(255, 209, 102, 0.22); cursor: pointer; }
 .slot.attack-target { border-color: #ff3366; background: rgba(255, 51, 102, 0.25); cursor: pointer; }
 
-/* BARRA DE FASES PSP */
 .psp-phase-strip {
   display: flex;
   justify-content: center;
@@ -373,19 +297,10 @@ button { font-family: inherit; font-weight: 700; border: none; border-radius: 5p
   padding: 3px 0;
 }
 .phase-arrow { font-size: 8px; color: #4c6896; }
-.psp-phase-btn {
-  padding: 3px 10px;
-  font-size: 10.5px;
-  font-weight: 900;
-  background: #142036;
-  color: #7d98c2;
-  border: 1px solid #283d63;
-  border-radius: 3px;
-}
+.psp-phase-btn { padding: 3px 10px; font-size: 10.5px; font-weight: 900; background: #142036; color: #7d98c2; border: 1px solid #283d63; border-radius: 3px; }
 .psp-phase-btn.active { background: #00e5ff; color: #02060d; border-color: #fff; box-shadow: 0 0 10px #00e5ff; }
 .psp-phase-btn.ep-btn:not(:disabled) { color: var(--gold-glow); border-color: #806626; }
 
-/* HOLOGRAMA 3D SUTIL SOBRE MONSTROS INVOCADOS */
 .holo-crown-badge {
   position: absolute;
   top: -10px;
@@ -406,7 +321,6 @@ button { font-family: inherit; font-weight: 700; border: none; border-radius: 5p
 }
 .enemy-zones .holo-crown-badge { border-color: #ff3366; color: #ff85a4; box-shadow: 0 0 8px rgba(255, 51, 102, 0.6); }
 
-/* CARTAS E DEFESA DEITADA */
 .card-set-horizontal {
   width: 78px;
   height: 54px;
@@ -462,7 +376,6 @@ button { font-family: inherit; font-weight: 700; border: none; border-radius: 5p
 .card-svg { width: 32px; height: 32px; }
 .card-stats { background: rgba(0,0,0,0.8); color: #fff; padding: 1px; font-weight: 800; font-size: 8px; text-align: center; }
 
-/* BARRA DE COMANDO PSP */
 .psp-command-bar {
   width: 100%;
   max-width: 680px;
@@ -480,7 +393,6 @@ button { font-family: inherit; font-weight: 700; border: none; border-radius: 5p
 .cmd-buttons button { padding: 5px 11px; font-size: 11px; background: #00e5ff; color: #02060d; }
 .cmd-buttons button.btn-set { background: #263854; color: #fff; border: 1px solid #00e5ff; }
 
-/* Animações & Modais */
 .anim-draw { animation: drawCardAnim 0.35s ease-out forwards; }
 .anim-attack { animation: attackLunge 0.42s ease-in-out; }
 .arena-shake { animation: arenaShake 0.35s ease-in-out; }

@@ -8,8 +8,8 @@ const RuleEngine = {
     const p = DuelEngine.players[playerId];
     if (p.normalSummonUsed) return { ok: false, reason: "Você já realizou sua Invocação Normal neste turno." };
     if (!card || card.type !== "MONSTER") return { ok: false, reason: "Card selecionado não é um monstro." };
-    if (["FUSION", "SYNCHRO", "XYZ", "LINK"].includes(card.subtype)) {
-      return { ok: false, reason: "Monstros do Extra Deck devem ser Invocados por Invocação-Especial." };
+    if (["FUSION", "SYNCHRO", "XYZ", "LINK", "RITUAL"].includes(card.subtype)) {
+      return { ok: false, reason: "Este monstro exige Invocação Especial ou Ritual." };
     }
 
     const reqTributes = getTributosNecessarios(card);
@@ -28,8 +28,14 @@ const RuleEngine = {
     const fieldOwner = DuelEngine.players[DuelEngine.getTeamLeader(playerId)];
 
     if (card.type === "SPELL") {
+      if (card.subtype === "FIELD") {
+        if (DuelEngine.currentPlayer !== playerId || !["M1", "M2"].includes(DuelEngine.currentPhase)) {
+          return { ok: false, reason: "Magias de Campo só podem ser ativadas na sua Main Phase." };
+        }
+        return { ok: true };
+      }
+
       if (card.subtype === "QUICK_PLAY") {
-        // Magia Rápida: da mão só no próprio turno; baixada no campo pode no turno do oponente (exceto no turno em que foi baixada)
         if (fromZone === "HAND" && DuelEngine.currentPlayer !== playerId) {
           return { ok: false, reason: "Magias Rápidas só podem ser ativadas da mão no seu próprio turno." };
         }
@@ -46,7 +52,6 @@ const RuleEngine = {
         return { ok: false, reason: "Zona de Magias/Armadilhas cheia." };
       }
 
-      // Validação específica de alvo (ex: Reviver Monstro precisa de monstro no GY)
       const eff = card.effects[0];
       if (eff && eff.targetType === "ANY_GY_MONSTER") {
         const anyGY = DuelEngine.players.some(pl => pl.graveyard.some(c => c.type === "MONSTER"));
@@ -62,7 +67,6 @@ const RuleEngine = {
 
     if (card.type === "TRAP") {
       if (fromZone === "HAND") {
-        // Da mão, só pode baixar (Set) na própria Main Phase
         if (DuelEngine.currentPlayer !== playerId || !["M1", "M2"].includes(DuelEngine.currentPhase)) {
           return { ok: false, reason: "Armadilhas só podem ser baixadas na sua Main Phase." };
         }
@@ -99,19 +103,17 @@ const RuleEngine = {
 };
 
 const ChainManager = {
-  stack: [], // [{ linkNumber, playerId, card, effect, speed, target, negated }]
+  stack: [],
 
   addLink(playerId, card, effect, target = null) {
     const speed = effect.speed || 1;
     if (this.stack.length > 0) {
       const top = this.stack[this.stack.length - 1];
-      // Regra oficial: Spell Speed 1 nunca pode encadear; respostas exigem speed >= top.speed (mínimo 2)
       if (speed < 2 || speed < top.speed) {
-        return { ok: false, reason: `Velocidade de Magia (${speed}) insuficiente para responder ao Elo ${top.linkNumber} (Velocidade ${top.speed}).` };
+        return { ok: false, reason: `Velocidade de Magia (${speed}) insuficiente para responder ao Elo ${top.linkNumber}.` };
       }
     }
 
-    // Paga custos de ativação imediatamente (ex: metade dos LP no Julgamento Solene)
     if (effect.cost === "HALF_LP") {
       const leaderId = DuelEngine.getTeamLeader(playerId);
       const costAmount = Math.floor(DuelEngine.players[leaderId].lp / 2);
@@ -136,7 +138,6 @@ const ChainManager = {
   resolveAll() {
     if (this.stack.length === 0) return [];
     const logs = [];
-    // Resolução LIFO (Último a entrar -> Primeiro a resolver)
     while (this.stack.length > 0) {
       const link = this.stack.pop();
       if (link.negated) {
@@ -146,7 +147,6 @@ const ChainManager = {
         if (resMsg) logs.push(resMsg);
       }
 
-      // Magias e Armadilhas Normais/Rápidas/Resposta vão para o Cemitério após resolverem a corrente
       if (link.card.zone === "ST_ZONE" && !["CONTINUOUS", "FIELD", "EQUIP"].includes(link.card.subtype)) {
         CardMovement.move(link.card, "GY", { reason: "RESOLVE" });
       }

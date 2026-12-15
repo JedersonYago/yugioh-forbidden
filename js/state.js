@@ -11,7 +11,7 @@ const GameState = {
     decks: {
       principal: {
         main: [
-          "FIELD_MOUNTAIN", "FIELD_YAMI", "FIELD_UMI", // Cartas de Campo que mudam a arena!
+          "FIELD_MOUNTAIN", "FIELD_YAMI", "FIELD_UMI",
           "MON_001", "MON_001", "MON_007", "MON_007",
           "MON_002", "MON_002", "MON_002",
           "MON_004", "MON_004", "MON_004",

@@ -38,216 +38,203 @@
       </div>
       <div class="academy-body">
         <h2>Entrada Principal da Academia</h2>
-        <p>Bem-vindo à Academia! Entre na Arena da Praia para duelar com todas as regras oficiais.</p>
+        <p>Bem-vindo à Academia! Entre na Arena PSP Tag Force para duelar com todas as regras oficiais e Magias de Campo dinâmicas.</p>
         <div class="academy-actions">
-          <button class="btn-primary" onclick="UI.iniciarDueloRapido(false)">Duelo na Praia (1v1)</button>
-          <button class="btn-primary" onclick="UI.iniciarDueloRapido(true)">Tag Duel na Praia (2v2)</button>
+          <button class="btn-primary" onclick="UI.iniciarDueloRapido(false)">Duelo Individual (1v1)</button>
+          <button class="btn-primary" onclick="UI.iniciarDueloRapido(true)">Tag Duel (2v2)</button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- TELA 3: ARENA MINIMALISTA COMPLETA (TODAS AS ZONAS OFICIAIS) -->
-  <section id="screen-duel" class="screen duel-universe">
-    <!-- Cenário de Fundo: Praia de Anime -->
-    <div class="anime-beach-backdrop">
-      <div class="beach-sun"></div>
-      <div class="beach-cloud cloud-1"></div>
-      <div class="beach-cloud cloud-2"></div>
-      <div class="beach-cloud cloud-3"></div>
-      <div class="beach-ocean">
-        <div class="ocean-glint"></div>
-        <div class="ocean-wave wave-1"></div>
-        <div class="ocean-wave wave-2"></div>
-      </div>
-      <div class="beach-shore-foam"></div>
-      <div class="beach-sand"></div>
-      <div class="palm-tree palm-left"></div>
-      <div class="palm-tree palm-right"></div>
-    </div>
-
-    <!-- Partículas e Feixes de Ataque -->
+  <!-- TELA 3: ARENA CLÁSSICA PSP TAG FORCE (COM TEMAS DE MAGIA DE CAMPO) -->
+  <section id="screen-duel" class="screen psp-duel-screen field-theme-default">
     <canvas id="arena-particles"></canvas>
 
     <!-- Camada Cinematográfica -->
     <div id="cinematic-layer" class="cinematic-layer hidden">
-      <div class="cinematic-ring" id="cinematic-ring"></div>
-      <div class="cinematic-ring secondary" id="cinematic-ring-2"></div>
       <div class="cinematic-banner" id="cinematic-text">INVOCAÇÃO-SINCRO!</div>
     </div>
 
-    <!-- LAYOUT MINIMALISTA EM TELA CHEIA -->
-    <div class="minimal-arena" id="arena-viewport">
+    <div class="psp-layout" id="arena-viewport">
 
-      <!-- TOPO: HUD LIMPO (JOGADOR | TURNO/MENSAGEM | ADVERSÁRIO) -->
-      <header class="minimal-topbar">
-        <div class="player-pill player-theme" id="hud-player-box">
-          <div class="pill-avatar">P1</div>
-          <div class="pill-meta">
-            <span class="pill-name" id="player-name">Você</span>
-            <div class="pill-lp-wrap">
-              <strong class="pill-lp" id="player-lp">8000</strong>
-              <div id="player-lp-float" class="lp-float-anchor"></div>
-            </div>
+      <!-- PAINEL ESQUERDO CLÁSSICO DO PSP (INSPETOR + LOG) -->
+      <aside class="psp-left-panel">
+        <div class="psp-panel-header">
+          <span>CARD DATA</span>
+          <div style="display:flex; gap:4px;">
+            <button class="psp-mini-btn" id="btn-audio-toggle" onclick="UI.alternarAudio()" title="Som">🔊</button>
+            <button class="psp-mini-btn" onclick="UI.abrirVisualizadorZona('BANIDAS', DuelEngine.players[0].banished)" title="Cartas Banidas">BAN (<span id="player-ban-count">0</span>)</button>
           </div>
         </div>
 
-        <div class="center-ticker">
-          <div class="ticker-turn" id="turn-indicator">TURNO 1 • SUA VEZ</div>
-          <div class="ticker-msg" id="duel-log">Duelo iniciado!</div>
+        <!-- Carta Ampliada -->
+        <div id="inspector-card-preview" class="psp-card-zoom">
+          <p class="placeholder-text">Passe o cursor ou clique em um card para visualizar</p>
         </div>
 
-        <div class="player-pill enemy-theme" id="hud-enemy-box">
-          <div class="pill-meta" style="text-align: right;">
-            <span class="pill-name" id="enemy-name">Rival Kaito</span>
-            <div class="pill-lp-wrap" style="justify-content: flex-end;">
-              <strong class="pill-lp" id="enemy-lp">8000</strong>
-              <div id="enemy-lp-float" class="lp-float-anchor"></div>
-            </div>
-          </div>
-          <div class="pill-avatar">CPU</div>
-        </div>
-      </header>
-
-      <!-- MÃO DO OPONENTE -->
-      <div class="enemy-hand-minimal" id="enemy-hand"></div>
-
-      <!-- CAMPO DE BATALHA COM TODAS AS ZONAS OFICIAIS FLUTUANTES -->
-      <main class="battlefield-wrapper">
-
-        <!-- ASA ESQUERDA: EXTRA DECK / CEMITÉRIO (GY) / BANIDAS -->
-        <div class="floating-wing left-wing">
-          <!-- Zonas do Adversário -->
-          <div class="zone-chip enemy-chip" title="Extra Deck do Adversário">
-            <span class="chip-tag">EXTRA CPU</span>
-            <strong id="enemy-extra-count">5</strong>
-          </div>
-          <div class="zone-chip enemy-chip interactive" id="enemy-gy" title="Clique para ver o Cemitério do Adversário">
-            <span class="chip-tag">💀 GY CPU</span>
-            <strong id="enemy-gy-count">0</strong>
-          </div>
-          <div class="zone-chip enemy-chip interactive" id="enemy-banished" title="Clique para ver Banidas do Adversário">
-            <span class="chip-tag">🌀 BAN CPU</span>
-            <strong id="enemy-ban-count">0</strong>
-          </div>
-
-          <div class="wing-sep"></div>
-
-          <!-- Zonas do Jogador -->
-          <div class="zone-chip player-chip interactive" id="player-field-zone" title="Zona de Magia de Campo">
-            <span class="chip-tag">✦ CAMPO</span>
-            <strong id="player-field-status">—</strong>
-          </div>
-          <div class="zone-chip player-chip interactive" id="player-banished" title="Clique para ver suas Cartas Banidas">
-            <span class="chip-tag">🌀 BANIDAS</span>
-            <strong id="player-ban-count">0</strong>
-          </div>
-          <div class="zone-chip player-chip interactive gold-chip" onclick="UI.abrirExtraDeck()" title="Clique para abrir seu Extra Deck">
-            <span class="chip-tag">✦ EXTRA</span>
-            <strong id="extra-count">5</strong>
-          </div>
+        <!-- Metadados -->
+        <div class="psp-meta-strip" id="inspector-meta">
+          <span class="psp-tag">AGUARDANDO</span>
         </div>
 
-        <!-- NÚCLEO CENTRAL: ZONAS DE MONSTROS, MAGIAS/ARMADILHAS, PÊNDULO E EMZ -->
-        <div class="open-battlefield">
-          <!-- Lado Adversário -->
-          <div class="field-half enemy-half">
-            <div class="st-strip" id="enemy-st-row"></div>
-            <div class="monster-strip" id="enemy-monster-row"></div>
-          </div>
-
-          <!-- Linha Central + Zona de Monstro Extra (EMZ) -->
-          <div class="emz-horizon-bar">
-            <div class="horizon-line"></div>
-            <div class="emz-pair">
-              <div class="emz-slot" id="emz-0" title="Zona de Monstro Extra Esquerda (Fusão / Sincro / Xyz / Link)">
-                <span class="emz-label">EMZ</span>
-              </div>
-              <div class="emz-slot" id="emz-1" title="Zona de Monstro Extra Direita (Fusão / Sincro / Xyz / Link)">
-                <span class="emz-label">EMZ</span>
-              </div>
-            </div>
-            <div class="horizon-line"></div>
-          </div>
-
-          <!-- Lado Jogador -->
-          <div class="field-half player-half">
-            <div class="monster-strip" id="player-monster-row"></div>
-            <div class="st-strip" id="player-st-row"></div>
-          </div>
+        <!-- Descrição do Efeito -->
+        <div class="psp-effect-box" id="inspector-desc">
+          Selecione um card na mão, no campo, no Cemitério ou no Extra Deck para ler seu efeito completo.
         </div>
 
-        <!-- ASA DIREITA: DECK PRINCIPAL / CEMITÉRIO (GY) / CAMPO OPONENTE -->
-        <div class="floating-wing right-wing">
-          <!-- Zonas do Adversário -->
-          <div class="zone-chip enemy-chip deck-chip" title="Deck Principal do Adversário">
-            <span class="chip-tag">DECK CPU</span>
-            <strong id="enemy-deck-count">35</strong>
-          </div>
-          <div class="zone-chip enemy-chip" title="Zona de Campo do Adversário">
-            <span class="chip-tag">✦ CAMPO</span>
-            <strong id="enemy-field-status">—</strong>
-          </div>
-
-          <div class="wing-sep"></div>
-
-          <!-- Zonas do Jogador -->
-          <div class="zone-chip player-chip interactive gy-highlight" id="player-gy" title="Clique para abrir seu Cemitério (GY)">
-            <span class="chip-tag">💀 CEMITÉRIO</span>
-            <strong id="player-gy-count">0</strong>
-          </div>
-          <div class="zone-chip player-chip deck-chip interactive" id="player-deck-box" title="Clique para visualizar seu Deck">
-            <span class="chip-tag">🃏 DECK</span>
-            <strong id="player-deck-count">35</strong>
-          </div>
+        <!-- Histórico Compacto -->
+        <div class="psp-panel-header" style="margin-top:6px;">
+          <span>DUEL LOG</span>
+          <span id="active-field-badge" style="color:#ffd166; font-size:10px;">CAMPO: PADRÃO</span>
         </div>
+        <div id="battle-history" class="psp-log-box"></div>
 
-      </main>
-
-      <!-- GAVETA FLUTUANTE DE INSPEÇÃO DE CARTA -->
-      <aside id="floating-inspector" class="floating-inspector hidden">
-        <button class="close-inspector" onclick="UI.fecharInspetor()" title="Fechar">✕</button>
-        <div id="inspector-card-preview" class="inspector-preview-box"></div>
-        <div class="inspector-details">
-          <div class="inspector-meta" id="inspector-meta"></div>
-          <p class="inspector-desc" id="inspector-desc"></p>
+        <!-- Botões de Sistema PSP -->
+        <div class="psp-system-grid">
+          <button class="psp-sys-btn cyan" onclick="UI.abrirExtraDeck()">EXTRA (<span id="extra-count">5</span>)</button>
+          <button class="psp-sys-btn" onclick="UI.abrirVisualizadorZona('SEU CEMITÉRIO', DuelEngine.players[0].graveyard)">GY (<span id="sys-gy-count">0</span>)</button>
+          <button class="psp-sys-btn danger" onclick="UI.abrirTela('screen-menu')">SAIR</button>
         </div>
       </aside>
 
-      <!-- HISTÓRICO FLUTUANTE COMPACTO -->
-      <div id="floating-log-drawer" class="floating-log-drawer hidden">
-        <div class="drawer-header">
-          <span>HISTÓRICO DO DUELO</span>
-          <button onclick="UI.alternarLog()">✕</button>
-        </div>
-        <div id="battle-history" class="battle-history"></div>
-      </div>
+      <!-- ÁREA PRINCIPAL DIREITA: HUD + MÃOS + TABULEIRO PSP + BARRA DE AÇÕES -->
+      <main class="psp-main-stage">
 
-      <!-- RODAPÉ: CÁPSULA DE FASES & AÇÕES + MÃO DO JOGADOR -->
-      <footer class="minimal-bottom">
-        <div class="action-capsule" id="action-bar">
-          <div class="phase-pills">
-            <button class="p-pill" id="phase-DP" disabled>DP</button>
-            <button class="p-pill" id="phase-SP" disabled>SP</button>
-            <button class="p-pill active" id="phase-M1" onclick="UI.mudarFase('M1')">M1</button>
-            <button class="p-pill" id="phase-BP" onclick="UI.mudarFase('BP')">BATALHA</button>
-            <button class="p-pill" id="phase-M2" onclick="UI.mudarFase('M2')">M2</button>
-            <button class="p-pill end-pill" id="phase-EP" onclick="UI.encerrarTurno()">PASSAR</button>
+        <!-- HUD SUPERIOR ESTILO TAG FORCE -->
+        <header class="psp-hud-top">
+          <div class="psp-duelist-bar player-bar" id="hud-player-box">
+            <div class="psp-avatar p1">P1</div>
+            <div class="psp-bar-details">
+              <div class="psp-name-row">
+                <span id="player-name">Você</span>
+                <span class="psp-hand-badge">MÃO: <b id="p1-hand-count">5</b></span>
+              </div>
+              <div class="psp-lp-track">
+                <div class="psp-lp-fill p1-fill" id="player-lp-bar" style="width:100%;"></div>
+              </div>
+            </div>
+            <div class="lp-wrapper">
+              <div class="psp-lp-num p1-num" id="player-lp">8000</div>
+              <div id="player-lp-float" class="lp-float-anchor"></div>
+            </div>
           </div>
-          <div class="capsule-divider"></div>
-          <span class="capsule-prompt" id="action-prompt">Selecione um card da mão</span>
-          <div class="capsule-btns" id="action-buttons"></div>
+
+          <div class="psp-turn-box">
+            <div class="psp-turn-label" id="turn-indicator">TURN 1 • YOUR TURN</div>
+            <div class="psp-ticker" id="duel-log">Duelo iniciado!</div>
+          </div>
+
+          <div class="psp-duelist-bar enemy-bar" id="hud-enemy-box">
+            <div class="lp-wrapper">
+              <div class="psp-lp-num p2-num" id="enemy-lp">8000</div>
+              <div id="enemy-lp-float" class="lp-float-anchor"></div>
+            </div>
+            <div class="psp-bar-details" style="text-align:right;">
+              <div class="psp-name-row" style="justify-content:flex-end;">
+                <span class="psp-hand-badge">MÃO: <b id="p2-hand-count">5</b></span>
+                <span id="enemy-name">Rival Kaito</span>
+              </div>
+              <div class="psp-lp-track">
+                <div class="psp-lp-fill p2-fill" id="enemy-lp-bar" style="width:100%;"></div>
+              </div>
+            </div>
+            <div class="psp-avatar p2">CPU</div>
+          </div>
+        </header>
+
+        <!-- MÃO DO ADVERSÁRIO -->
+        <div class="psp-hand-row enemy-hand" id="enemy-hand"></div>
+
+        <!-- TABULEIRO CLÁSSICO TAG FORCE PSP -->
+        <div class="psp-board-frame">
+
+          <!-- COLUNA LATERAL ESQUERDA -->
+          <div class="psp-side-col">
+            <div class="psp-aux-slot enemy-aux" title="Extra Deck Oponente">
+              <span class="aux-title">EXTRA</span>
+              <span class="aux-val" id="enemy-extra-count">5</span>
+            </div>
+            <div class="psp-aux-slot enemy-aux clickable-zone" id="enemy-gy" title="Cemitério Oponente (Clique para ver)">
+              <span class="aux-title">GY</span>
+              <span class="aux-val" id="enemy-gy-count">0</span>
+            </div>
+
+            <div class="psp-side-divider"></div>
+
+            <div class="psp-aux-slot player-aux field-zone-slot" id="player-field-zone" title="Sua Zona de Magia de Campo">
+              <span class="aux-title">FIELD</span>
+              <div id="player-field-card-slot" class="field-mini-card">✦</div>
+            </div>
+            <div class="psp-aux-slot player-aux clickable-zone" id="player-deck-box" title="Seu Deck (Clique para ver)">
+              <span class="aux-title">DECK</span>
+              <span class="aux-val" id="player-deck-count">35</span>
+            </div>
+          </div>
+
+          <!-- CENTRO 5x4 + BARRA DE FASES PSP -->
+          <div class="psp-grid-center">
+            <!-- Linha 1: Magias e Armadilhas Oponente -->
+            <div class="psp-zone-row enemy-zones" id="enemy-st-row"></div>
+            <!-- Linha 2: Monstros Oponente -->
+            <div class="psp-zone-row enemy-zones" id="enemy-monster-row"></div>
+
+            <!-- BARRA DE FASES CLÁSSICA TAG FORCE -->
+            <div class="psp-phase-strip">
+              <button class="psp-phase-btn" id="phase-DP" disabled>DP</button>
+              <span class="phase-arrow">▶</span>
+              <button class="psp-phase-btn" id="phase-SP" disabled>SP</button>
+              <span class="phase-arrow">▶</span>
+              <button class="psp-phase-btn active" id="phase-M1" onclick="UI.mudarFase('M1')">M1</button>
+              <span class="phase-arrow">▶</span>
+              <button class="psp-phase-btn" id="phase-BP" onclick="UI.mudarFase('BP')">BP</button>
+              <span class="phase-arrow">▶</span>
+              <button class="psp-phase-btn" id="phase-M2" onclick="UI.mudarFase('M2')">M2</button>
+              <span class="phase-arrow">▶</span>
+              <button class="psp-phase-btn ep-btn" id="phase-EP" onclick="UI.encerrarTurno()">EP</button>
+            </div>
+
+            <!-- Linha 3: Monstros Jogador -->
+            <div class="psp-zone-row player-zones" id="player-monster-row"></div>
+            <!-- Linha 4: Magias e Armadilhas Jogador -->
+            <div class="psp-zone-row player-zones" id="player-st-row"></div>
+          </div>
+
+          <!-- COLUNA LATERAL DIREITA -->
+          <div class="psp-side-col">
+            <div class="psp-aux-slot enemy-aux" title="Deck Oponente">
+              <span class="aux-title">DECK</span>
+              <span class="aux-val" id="enemy-deck-count">35</span>
+            </div>
+            <div class="psp-aux-slot enemy-aux field-zone-slot" id="enemy-field-zone" title="Zona de Campo Oponente">
+              <span class="aux-title">FIELD</span>
+              <div id="enemy-field-card-slot" class="field-mini-card">✦</div>
+            </div>
+
+            <div class="psp-side-divider"></div>
+
+            <div class="psp-aux-slot player-aux clickable-zone gy-slot-glow" id="player-gy" title="Seu Cemitério (Clique para ver)">
+              <span class="aux-title">GY</span>
+              <span class="aux-val" id="player-gy-count">0</span>
+            </div>
+            <div class="psp-aux-slot player-aux clickable-zone" onclick="UI.abrirExtraDeck()" title="Seu Extra Deck (Clique para invocar)">
+              <span class="aux-title">EXTRA</span>
+              <span class="aux-val" id="board-extra-count" style="color:#ffd166;">5</span>
+            </div>
+          </div>
+
         </div>
 
-        <div class="player-hand-minimal" id="player-hand"></div>
-
-        <!-- Controles de Sistema no Canto Inferior Esquerdo -->
-        <div class="corner-dock left-dock">
-          <button class="dock-pill" onclick="UI.alternarLog()">📜 LOG</button>
-          <button class="dock-pill" id="btn-audio-toggle" onclick="UI.alternarAudio()">🔊</button>
-          <button class="dock-pill danger" onclick="UI.abrirTela('screen-menu')">SAIR</button>
+        <!-- BARRA DE COMANDOS DO DUELISTA -->
+        <div class="psp-command-bar" id="action-bar">
+          <span class="cmd-prompt" id="action-prompt">Selecione um card da mão para jogar.</span>
+          <div class="cmd-buttons" id="action-buttons"></div>
         </div>
-      </footer>
+
+        <!-- MÃO DO JOGADOR -->
+        <div class="psp-hand-row player-hand" id="player-hand"></div>
+
+      </main>
     </div>
 
     <!-- MODAL DO EXTRA DECK -->
@@ -255,19 +242,19 @@
       <div class="modal-content holo-modal">
         <div class="modal-header">
           <h3>EXTRA DECK (FUSÃO / SINCRO / XYZ / LINK)</h3>
-          <p>Clique em um card iluminado para realizar Invocação-Especial</p>
+          <p>Clique em um card iluminado para Invocar Especialmente</p>
         </div>
         <div id="extra-deck-list" class="extra-list"></div>
         <button class="holo-btn cyan" onclick="UI.fecharExtraDeck()">FECHAR</button>
       </div>
     </div>
 
-    <!-- MODAL UNIVERSAL DE ZONAS (CEMITÉRIO / BANIDAS / DECK / SELEÇÃO DE ALVO) -->
+    <!-- MODAL UNIVERSAL DE ZONAS (CEMITÉRIO / BANIDAS / DECK / ALVOS) -->
     <div id="zone-viewer-modal" class="modal hidden">
       <div class="modal-content holo-modal" style="max-width: 680px;">
         <div class="modal-header">
           <h3 id="zone-viewer-title">CEMITÉRIO (GY)</h3>
-          <p id="zone-viewer-subtitle">Clique em um card para visualizar detalhes</p>
+          <p id="zone-viewer-subtitle">Clique em um card para inspecionar</p>
         </div>
         <div id="zone-viewer-list" class="extra-list" style="max-height: 320px; overflow-y: auto; padding: 8px;"></div>
         <div style="display:flex; gap:10px; justify-content:center;">
@@ -276,7 +263,7 @@
       </div>
     </div>
 
-    <!-- TELA CINEMATOGRÁFICA DE RESULTADO DO DUELO -->
+    <!-- TELA DE RESULTADO DO DUELO -->
     <div id="result-modal" class="modal hidden">
       <div class="result-card" id="result-card-box">
         <div class="result-subtitle" id="result-reason">PONTOS DE VIDA ZERADOS</div>

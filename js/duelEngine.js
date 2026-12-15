@@ -57,7 +57,8 @@ const DuelEngine = {
         fieldZone: null,
         graveyard: [],
         banished: [],
-        normalSummonUsed: false
+        normalSummonUsed: false,
+        pendulumSummonUsed: false
       };
     });
 
@@ -76,6 +77,39 @@ const DuelEngine = {
   getFieldMonsters(playerId) {
     const fieldOwner = this.players[this.getTeamLeader(playerId)];
     return fieldOwner.monsterZones.filter(m => m !== null);
+  },
+
+  // Calcula ATK e DEF atuais considerando a Magia de Campo ativa na arena
+  getEffectiveStats(monster) {
+    let atk = monster.atk;
+    let def = monster.def;
+
+    const activeField = this.players[0]?.fieldZone || this.players[1]?.fieldZone;
+    if (activeField) {
+      if (activeField.id === "FIELD_MOUNTAIN" && ["Dragão", "Besta Alada", "Trovão"].includes(monster.race)) {
+        atk += 200;
+        def += 200;
+      } else if (activeField.id === "FIELD_YAMI") {
+        if (["Demônio", "Mago"].includes(monster.race)) {
+          atk += 200;
+          def += 200;
+        }
+        if (monster.race === "Fada") {
+          atk = Math.max(0, atk - 200);
+          def = Math.max(0, def - 200);
+        }
+      } else if (activeField.id === "FIELD_UMI") {
+        if (["Peixe", "Serpente Marinha", "Trovão", "Aqua"].includes(monster.race)) {
+          atk += 200;
+          def += 200;
+        }
+        if (["Máquina", "Piro"].includes(monster.race)) {
+          atk = Math.max(0, atk - 200);
+          def = Math.max(0, def - 200);
+        }
+      }
+    }
+    return { atk, def };
   },
 
   drawCard(playerId, checkDeckOut = true) {
@@ -107,7 +141,6 @@ const DuelEngine = {
     }
 
     const fieldOwner = this.players[this.getTeamLeader(playerId)];
-    // Envia tributos ao Cemitério via CardMovement
     for (const s of tributeSlots) {
       const tribMon = fieldOwner.monsterZones[s];
       if (!tribMon) return { ok: false, msg: "Tributo inválido." };
@@ -136,7 +169,6 @@ const DuelEngine = {
       : `${p.name} invocou ${card.name} em Posição de Ataque!`;
     DuelLogger.log(summonMsg);
 
-    // Dispara efeitos de Invocação Normal (se virado para cima)
     if (!isSet && card.effects.length > 0) {
       const trig = card.effects.find(e => e.trigger === "ON_NORMAL_SUMMON");
       if (trig) {
@@ -199,34 +231,10 @@ const DuelEngine = {
   },
 
   synchroSummon(playerId, extraIdx) {
-    const materials = this.canSynchroSummon(playerId, extraIdx);
-    if (!materials) return { ok: false, msg: "Materiais no campo incompatíveis (Requer Regulador + Não-Regulador com soma exata)." };
-
-    const p = this.players[playerId];
-    const fieldOwner = this.players[this.getTeamLeader(playerId)];
-    const synchroCard = p.extraDeck[extraIdx];
-
-    CardMovement.move(fieldOwner.monsterZones[materials.tunerSlot], "GY", { reason: "SYNCHRO_MATERIAL" });
-    CardMovement.move(fieldOwner.monsterZones[materials.nonTunerSlot], "GY", { reason: "SYNCHRO_MATERIAL" });
-
-    const freeSlot = fieldOwner.monsterZones.findIndex(z => z === null);
-    CardMovement.move(synchroCard, "MONSTER_ZONE", {
-      controller: this.getTeamLeader(playerId),
-      slot: freeSlot,
-      position: "ATK",
-      faceDown: false,
-      reason: "SYNCHRO_SUMMON"
-    });
-
-    DuelLogger.log(`INVOCAÇÃO-SINCRO: ${synchroCard.name}!`);
-
-    const trig = synchroCard.effects.find(e => e.trigger === "ON_SYNCHRO_SUMMON");
-    if (trig) {
-      ChainManager.addLink(playerId, synchroCard, trig);
-      ChainManager.resolveAll();
+    if (typeof ExtraDeckManager !== "undefined") {
+      return ExtraDeckManager.summonFromExtra(playerId, extraIdx);
     }
-
-    return { ok: true, slot: freeSlot, msg: `INVOCAÇÃO-SINCRO: ${synchroCard.name}!` };
+    return { ok: false, msg: "ExtraDeckManager não carregado." };
   },
 
   activateOrSetST(playerId, card, target = null) {
@@ -234,6 +242,22 @@ const DuelEngine = {
     if (!check.ok) return { ok: false, msg: check.reason };
 
     const fieldLeader = this.getTeamLeader(playerId);
+
+    // Ativar Magia de Campo (substitui a antiga e muda o ambiente da arena)
+    if (card.type === "SPELL" && card.subtype === "FIELD") {
+      const ownerPlayer = this.players[fieldLeader];
+      if (ownerPlayer.fieldZone) {
+        CardMovement.move(ownerPlayer.fieldZone, "GY", { reason: "FIELD_REPLACED" });
+      }
+      ZoneManager.removeFromCurrentZone(card);
+      card.zone = "FIELD_ZONE";
+      card.controller = fieldLeader;
+      ownerPlayer.fieldZone = card;
+
+      const msg = `MAGIA DE CAMPO ATIVADA: ${card.name}! O ambiente da arena mudou!`;
+      DuelLogger.log(msg);
+      return { ok: true, isFieldSpell: true, theme: card.fieldTheme, msg };
+    }
 
     // Baixar Armadilha (Set)
     if (card.type === "TRAP" && card.zone === "HAND") {
@@ -248,7 +272,7 @@ const DuelEngine = {
       return { ok: true, msg };
     }
 
-    // Ativar Magia (da mão vai para ST_ZONE durante a corrente e depois para o GY)
+    // Ativar Magia
     if (card.zone === "HAND") {
       const moved = CardMovement.move(card, "ST_ZONE", {
         controller: fieldLeader,
@@ -263,7 +287,6 @@ const DuelEngine = {
     const eff = card.effects[0];
     ChainManager.addLink(playerId, card, eff, target);
 
-    // Janela de Resposta da CPU: Se o oponente tiver Julgamento Solene (Spell Speed 3) baixada
     this._verificarRespostaCPU(1 - fieldLeader);
 
     const resolvedLogs = ChainManager.resolveAll();
@@ -274,7 +297,6 @@ const DuelEngine = {
     const cpuField = this.players[cpuLeaderId];
     if (cpuField.isHuman) return;
 
-    // Verifica se a CPU tem Counter Trap (Spell Speed 3) baixada de turnos anteriores
     const counterTrap = cpuField.stZones.find(st =>
       st && st.faceDown && st.subtype === "COUNTER" && st.setTurn < this.turnCount && cpuField.lp > 1500
     );
@@ -283,7 +305,9 @@ const DuelEngine = {
       counterTrap.faceDown = false;
       const topLink = ChainManager.stack[ChainManager.stack.length - 1];
       ChainManager.addLink(cpuLeaderId, counterTrap, counterTrap.effects[0], topLink);
-      if (typeof UI !== "undefined") UI.dispararCinematica(`CORRENTE: ${counterTrap.name.toUpperCase()}!`, "TRAP");
+      if (typeof UI !== "undefined" && UI.dispararCinematica) {
+        UI.dispararCinematica(`CORRENTE: ${counterTrap.name.toUpperCase()}!`, "TRAP");
+      }
     }
   },
 
@@ -312,11 +336,13 @@ const DuelEngine = {
       return { ok: true, trapActivated: true, msg: logs[0] || `${battleTrap.name} ativada!` };
     }
 
+    const atkVal = this.getEffectiveStats(atkMon).atk;
+
     // Ataque Direto
     const hasEnemyMonsters = defField.monsterZones.some(m => m !== null);
     if (!hasEnemyMonsters) {
-      this.changeLP(enemyLeaderId, -atkMon.atk, "BATTLE");
-      const msg = `${atkMon.name} atacou diretamente! (-${atkMon.atk} LP)`;
+      this.changeLP(enemyLeaderId, -atkVal, "BATTLE");
+      const msg = `${atkMon.name} atacou diretamente! (-${atkVal} LP)`;
       DuelLogger.log(msg);
       return { ok: true, direct: true, msg };
     }
@@ -330,12 +356,13 @@ const DuelEngine = {
       DuelLogger.log(`${defMon.name} foi revelado em Posição de Defesa!`);
     }
 
-    const defVal = defMon.position === "ATK" ? defMon.atk : defMon.def;
+    const defStats = this.getEffectiveStats(defMon);
+    const defVal = defMon.position === "ATK" ? defStats.atk : defStats.def;
 
-    if (atkMon.atk > defVal) {
+    if (atkVal > defVal) {
       CardMovement.move(defMon, "GY", { reason: "DESTROY_BATTLE" });
       if (defMon.position === "ATK") {
-        const dmg = atkMon.atk - defVal;
+        const dmg = atkVal - defVal;
         this.changeLP(enemyLeaderId, -dmg, "BATTLE");
         const msg = `${atkMon.name} destruiu ${defMon.name} em batalha! (-${dmg} LP)`;
         DuelLogger.log(msg);
@@ -344,8 +371,8 @@ const DuelEngine = {
       const msg = `${atkMon.name} destruiu ${defMon.name} em Posição de Defesa!`;
       DuelLogger.log(msg);
       return { ok: true, msg };
-    } else if (atkMon.atk < defVal) {
-      const dmg = defVal - atkMon.atk;
+    } else if (atkVal < defVal) {
+      const dmg = defVal - atkVal;
       this.changeLP(this.getTeamLeader(attackerId), -dmg, "BATTLE");
       if (defMon.position === "ATK") {
         CardMovement.move(atkMon, "GY", { reason: "DESTROY_BATTLE" });
@@ -439,6 +466,20 @@ const DuelEngine = {
         return `${target.name} foi Invocado por Invocação-Especial do Cemitério!`;
       }
 
+      case "PERFORM_FUSION": {
+        const fusionIdx = this.players[playerId].extraDeck.findIndex(
+          c => c.subtype === "FUSION" && ExtraDeckManager.canSummonFromExtra(playerId, c)
+        );
+        if (fusionIdx === -1) return "Nenhum Monstro de Fusão com materiais disponíveis na mão/campo.";
+        const res = ExtraDeckManager.summonFromExtra(playerId, fusionIdx);
+        return res.msg;
+      }
+
+      case "PERFORM_RITUAL": {
+        const res = ExtraDeckManager.performRitualSummon(playerId, sourceCard);
+        return res.msg;
+      }
+
       case "NEGATE_AND_DESTROY": {
         if (target && target.card) {
           target.negated = true;
@@ -486,6 +527,7 @@ const DuelEngine = {
     this.currentPhase = "M1";
     const activeP = this.players[this.currentPlayer];
     activeP.normalSummonUsed = false;
+    activeP.pendulumSummonUsed = false;
 
     const fieldOwner = this.players[this.getTeamLeader(this.currentPlayer)];
     fieldOwner.monsterZones.forEach(m => {

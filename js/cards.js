@@ -330,6 +330,56 @@ const CARDS_DB = {
       { trigger: "ACTIVATE", speed: 1, targetType: "NONE", action: "PERFORM_RITUAL" }
     ]
   },
+
+  FIELD_UMI: {
+    id: "FIELD_UMI",
+    konamiId: 22702055,
+    name: "Umi",
+    type: "SPELL",
+    subtype: "FIELD",
+    attribute: "MAGIA",
+    race: "Campo",
+    level: 0,
+    atk: 0,
+    def: 0,
+    fieldTheme: "field-theme-umi",
+    archetype: "Oceano",
+    desc: "[Magia de Campo] Transforma o campo em Oceano! Aumenta em 200 o ATK e a DEF de todos os monstros Peixe, Serpente Marinha, Trovão e Aqua, e diminui em 200 o ATK e a DEF de Máquina e Piro.",
+    effects: [{ trigger: "ACTIVATE", speed: 1, action: "ACTIVATE_FIELD_SPELL" }]
+  },
+  FIELD_MOUNTAIN: {
+    id: "FIELD_MOUNTAIN",
+    konamiId: 50913601,
+    name: "Montanha",
+    type: "SPELL",
+    subtype: "FIELD",
+    attribute: "MAGIA",
+    race: "Campo",
+    level: 0,
+    atk: 0,
+    def: 0,
+    fieldTheme: "field-theme-mountain",
+    archetype: "Montanha",
+    desc: "[Magia de Campo] Transforma o campo em Montanha! Aumenta em 200 o ATK e a DEF de todos os monstros Dragão, Besta Alada e Trovão.",
+    effects: [{ trigger: "ACTIVATE", speed: 1, action: "ACTIVATE_FIELD_SPELL" }]
+  },
+  FIELD_YAMI: {
+    id: "FIELD_YAMI",
+    konamiId: 59197169,
+    name: "Yami",
+    type: "SPELL",
+    subtype: "FIELD",
+    attribute: "MAGIA",
+    race: "Campo",
+    level: 0,
+    atk: 0,
+    def: 0,
+    fieldTheme: "field-theme-yami",
+    archetype: "Trevas",
+    desc: "[Magia de Campo] Envolve o campo em Trevas! Aumenta em 200 o ATK e a DEF de todos os monstros Demônio e Mago, e diminui em 200 o ATK e a DEF de Fada.",
+    effects: [{ trigger: "ACTIVATE", speed: 1, action: "ACTIVATE_FIELD_SPELL" }]
+  },
+  
   TRAP_001: {
     id: "TRAP_001",
     konamiId: 44095762,

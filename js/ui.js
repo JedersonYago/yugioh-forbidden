@@ -50,6 +50,9 @@ const UI = {
 
     this.vincularCliquesZonasAuxiliares();
     this.iniciarMotorVisualCanvas();
+    if (typeof VFXEngine !== "undefined") {
+      VFXEngine.init();
+    }
   },
 
   atualizarMenuPrincipal() {
@@ -602,7 +605,7 @@ const UI = {
     const handDiv = document.getElementById("player-hand");
     handDiv.innerHTML = "";
     p0.hand.forEach((c, idx) => {
-      const cardEl = this.criarElementoCarta(c, this.selectedHandIdx === idx);
+      const cardEl = this.criarElementoCarta(c, this.selectedHandIdx === idx, false);
       if (animarMao) {
         cardEl.classList.add("anim-draw");
         cardEl.style.animationDelay = `${idx * 0.08}s`;
@@ -622,7 +625,7 @@ const UI = {
     this.atualizarBarraAcoes();
   },
 
-  criarElementoCarta(c, isSelected = false) {
+  criarElementoCarta(c, isSelected = false, inField = false) {
     const div = document.createElement("div");
     let cls = "card";
     if (c.type === "SPELL") cls += " spell";
@@ -635,6 +638,13 @@ const UI = {
     else if (c.subtype === "PENDULUM") cls += " pendulum";
     else if (c.subtype === "EFFECT") cls += " effect";
     if (isSelected) cls += " selected";
+
+    if (inField && c.type === "MONSTER") {
+      cls += ` monster-living attr-${c.attribute || "LUZ"}`;
+      if (c.atk >= 2500 || c.level >= 7 || ["FUSION", "SYNCHRO", "XYZ", "LINK", "RITUAL"].includes(c.subtype)) {
+        cls += " legendary-aura";
+      }
+    }
 
     const arteHTML = this.renderizarArteCarta(c);
 
@@ -676,7 +686,7 @@ const UI = {
           slot.appendChild(setDiv);
           if (isPlayer) slot.onmouseenter = () => this.inspecionarCarta(m);
         } else {
-          const cardEl = this.criarElementoCarta(m, isPlayer && this.selectedAttackerSlot === idx);
+          const cardEl = this.criarElementoCarta(m, isPlayer && this.selectedAttackerSlot === idx, true);
           if (m.position === "DEF") cardEl.classList.add("in-defense-horizontal");
           cardEl.onmouseenter = () => this.inspecionarCarta(m);
           slot.appendChild(cardEl);
@@ -711,7 +721,7 @@ const UI = {
       slot.className = "slot";
       if (st) {
         if (!st.faceDown) {
-          const faceUpCard = this.criarElementoCarta(st, false);
+          const faceUpCard = this.criarElementoCarta(st, false, false);
           slot.appendChild(faceUpCard);
         } else {
           slot.innerHTML = `<div class="card-back" style="width:60px; height:80px;"></div>`;

@@ -1,0 +1,353 @@
+/* =========================================================
+   MOTOR DE VFX & CÂMERA CINEMATOGRÁFICA AAA (YU-GI-OH! ANIME)
+   ========================================================= */
+
+/* Palco da Câmera Cinematográfica */
+.psp-main-stage {
+  transform-origin: center center;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+  will-change: transform;
+}
+
+.psp-duel-screen.camera-slowmo .psp-main-stage {
+  filter: contrast(1.16) saturate(1.25);
+}
+
+/* Vinheta de Profundidade de Campo & Holofote Lendário */
+.vfx-depth-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  opacity: 0;
+  background: radial-gradient(circle at 55% 50%, transparent 28%, rgba(2, 5, 14, 0.78) 100%);
+  transition: opacity 0.45s ease;
+}
+.vfx-depth-overlay.active {
+  opacity: 1;
+}
+
+/* Canvas de Efeitos Especiais em Primeiro Plano (60 FPS) */
+#vfx-foreground-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 55;
+}
+
+/* =========================================================
+   CRIATURAS VIVAS NO CAMPO (IDLE, AURAS ELEMENTAIS E DEFESA)
+   ========================================================= */
+.slot {
+  transform-style: preserve-3d;
+  overflow: visible !important;
+}
+
+/* Monstro Vivo em Modo de Ataque */
+.slot .card.monster-living {
+  animation: monsterAliveIdle 3.2s ease-in-out infinite;
+  transform-origin: center bottom;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.85), 0 0 14px var(--attr-glow, rgba(0, 229, 255, 0.45));
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.22s ease;
+}
+
+.slot .card.monster-living:hover {
+  transform: translateY(-6px) scale(1.08) !important;
+  filter: brightness(1.15);
+  z-index: 30;
+}
+
+/* Brilho Volumétrico Interno na Arte do Monstro */
+.slot .card.monster-living .card-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, transparent 30%, rgba(255, 255, 255, 0.22) 50%, transparent 70%);
+  background-size: 200% 200%;
+  animation: holoArtShimmer 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Auras por Atributo Elemental */
+.card.attr-LUZ { --attr-glow: rgba(255, 230, 120, 0.72); }
+.card.attr-TREVAS { --attr-glow: rgba(185, 90, 255, 0.72); }
+.card.attr-FOGO { --attr-glow: rgba(255, 95, 45, 0.75); }
+.card.attr-ÁGUA { --attr-glow: rgba(0, 210, 255, 0.75); }
+.card.attr-VENTO { --attr-glow: rgba(70, 245, 165, 0.72); }
+.card.attr-TERRA { --attr-glow: rgba(215, 155, 75, 0.72); }
+.card.attr-DIVINO { --attr-glow: rgba(255, 215, 0, 0.95); }
+
+/* Aura Especial para Monstros Lendários / Chefes em Campo */
+.card.legendary-aura {
+  border-width: 2.5px;
+  animation: monsterAliveIdle 2.8s ease-in-out infinite, legendaryPulseAura 2.2s ease-in-out infinite alternate !important;
+}
+
+/* Postura de Defesa (Escudo Energético Holográfico) */
+.slot .card.in-defense-horizontal {
+  animation: defenseShieldIdle 3.4s ease-in-out infinite;
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.65), inset 0 0 10px rgba(0, 229, 255, 0.35);
+}
+
+.slot .card.in-defense-horizontal::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(0, 229, 255, 0.75);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.55);
+  pointer-events: none;
+  animation: shieldRingBreath 2s ease-in-out infinite alternate;
+}
+
+/* Reação ao Receber Impacto / Dano */
+.anim-hit-flinch {
+  animation: monsterHitReaction 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) !important;
+}
+
+/* Preparação e Avanço de Ataque */
+.anim-attack-strike {
+  animation: monsterAttackStrike 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  z-index: 45 !important;
+}
+
+.enemy-zones .anim-attack-strike {
+  animation: enemyMonsterAttackStrike 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  z-index: 45 !important;
+}
+
+/* =========================================================
+   ANIMAÇÕES DE ENTRADA POR TIPO DE INVOCAÇÃO
+   ========================================================= */
+.anim-summon-normal {
+  animation: summonMaterializeNormal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.anim-summon-special {
+  animation: summonDimensionalDrop 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.anim-summon-legendary {
+  animation: summonLegendaryRise 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* =========================================================
+   APRESENTAÇÃO CINEMATOGRÁFICA DE MONSTROS LENDÁRIOS (CUT-IN)
+   ========================================================= */
+.legendary-cutin-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 229, 255, 0.15) 0%, rgba(3, 6, 14, 0.82) 100%);
+  animation: cutinBackdropFade 1.85s ease forwards;
+}
+.legendary-cutin-stage.hidden {
+  display: none;
+}
+
+.legendary-cutin-banner {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 0 40px;
+  background: linear-gradient(90deg, transparent 0%, rgba(8, 16, 34, 0.94) 18%, rgba(16, 30, 62, 0.96) 50%, rgba(8, 16, 34, 0.94) 82%, transparent 100%);
+  border-top: 2px solid #ffd166;
+  border-bottom: 2px solid #00e5ff;
+  box-shadow: 0 0 60px rgba(0, 229, 255, 0.45), inset 0 0 40px rgba(255, 209, 102, 0.2);
+  overflow: hidden;
+  animation: cutinSlideBanner 1.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.legendary-cutin-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(-45deg, rgba(255, 209, 102, 0.06) 0px, rgba(255, 209, 102, 0.06) 10px, transparent 10px, transparent 20px);
+  animation: speedLinesScroll 0.6s linear infinite;
+}
+
+.cutin-art-frame {
+  width: 132px;
+  height: 132px;
+  border-radius: 12px;
+  border: 2.5px solid #ffd166;
+  box-shadow: 0 0 30px #ffd166, 0 0 50px #00e5ff;
+  overflow: hidden;
+  flex-shrink: 0;
+  z-index: 2;
+  background: #070c18;
+  animation: cutinPortraitZoom 1.85s ease-out forwards;
+}
+.cutin-art-frame img, .cutin-art-frame svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cutin-text-block {
+  z-index: 2;
+  text-align: left;
+}
+
+.cutin-summon-type {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  color: #00e5ff;
+  text-shadow: 0 0 10px #00e5ff;
+  margin-bottom: 4px;
+}
+
+.cutin-monster-name {
+  font-size: 30px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 1px;
+  background: linear-gradient(180deg, #ffffff 0%, #ffe699 50%, #f4a261 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 0 #1f0d04) drop-shadow(0 0 18px rgba(255, 209, 102, 0.65));
+  margin-bottom: 6px;
+}
+
+.cutin-stats-line {
+  display: inline-flex;
+  gap: 14px;
+  font-family: 'Courier New', monospace;
+  font-size: 15px;
+  font-weight: 900;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.65);
+  padding: 4px 14px;
+  border-radius: 4px;
+  border-left: 3px solid #ffd166;
+}
+
+/* =========================================================
+   TRANSIÇÕES DE FASE & INTERFACE RESPONSIVA
+   ========================================================= */
+.psp-phase-btn.active {
+  animation: phasePulseGlow 1.6s ease-in-out infinite alternate;
+}
+
+.psp-duelist-bar.active-turn-glow {
+  border-color: #00e5ff;
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+}
+
+/* =========================================================
+   KEYFRAMES CINEMATOGRÁFICOS
+   ========================================================= */
+@keyframes monsterAliveIdle {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.025);
+  }
+}
+
+@keyframes holoArtShimmer {
+  0%, 100% { background-position: -150% 0%; }
+  50% { background-position: 150% 0%; }
+}
+
+@keyframes legendaryPulseAura {
+  from {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.9), 0 0 16px #ffd166, 0 0 28px var(--attr-glow, #00e5ff);
+  }
+  to {
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.95), 0 0 26px #ffd166, 0 0 44px var(--attr-glow, #00e5ff);
+  }
+}
+
+@keyframes defenseShieldIdle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes shieldRingBreath {
+  from { opacity: 0.45; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1.03); }
+}
+
+@keyframes monsterHitReaction {
+  0% { transform: translate(0, 0) scale(1); filter: brightness(3) saturate(0); }
+  20% { transform: translate(-10px, 6px) rotate(-8deg) scale(0.92); filter: brightness(2) hue-rotate(-40deg); }
+  45% { transform: translate(9px, -4px) rotate(6deg) scale(0.95); }
+  70% { transform: translate(-5px, 2px) rotate(-3deg); }
+  100% { transform: translate(0, 0) rotate(0deg) scale(1); filter: brightness(1); }
+}
+
+@keyframes monsterAttackStrike {
+  0% { transform: translateY(0) scale(1); }
+  25% { transform: translateY(14px) scale(0.94); filter: brightness(1.3); }
+  55% { transform: translateY(-78px) scale(1.26); box-shadow: 0 0 35px #ffd166, 0 0 55px #00e5ff; filter: brightness(1.65); }
+  100% { transform: translateY(0) scale(1); filter: brightness(1); }
+}
+
+@keyframes enemyMonsterAttackStrike {
+  0% { transform: translateY(0) scale(1); }
+  25% { transform: translateY(-14px) scale(0.94); filter: brightness(1.3); }
+  55% { transform: translateY(78px) scale(1.26); box-shadow: 0 0 35px #ff3366, 0 0 55px #ffd166; filter: brightness(1.65); }
+  100% { transform: translateY(0) scale(1); filter: brightness(1); }
+}
+
+@keyframes summonMaterializeNormal {
+  0% { opacity: 0; transform: translateY(-38px) scale(1.45); filter: brightness(2.6) blur(3px); }
+  65% { opacity: 1; transform: translateY(3px) scale(0.96); filter: brightness(1.4) blur(0px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); }
+}
+
+@keyframes summonDimensionalDrop {
+  0% { opacity: 0; transform: scale(0.15) rotateY(180deg); filter: brightness(3); }
+  60% { opacity: 1; transform: scale(1.16) rotateY(0deg); filter: brightness(1.5); }
+  100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+}
+
+@keyframes summonLegendaryRise {
+  0% { opacity: 0; transform: translateY(30px) scale(0.2); filter: brightness(3.5); }
+  45% { opacity: 1; transform: translateY(-18px) scale(1.28); filter: brightness(1.8); }
+  75% { transform: translateY(4px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); }
+}
+
+@keyframes cutinBackdropFade {
+  0% { opacity: 0; }
+  14% { opacity: 1; }
+  84% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes cutinSlideBanner {
+  0% { transform: scaleY(0.1) translateX(-80px); opacity: 0; }
+  18% { transform: scaleY(1) translateX(0); opacity: 1; }
+  85% { transform: scaleY(1) translateX(0); opacity: 1; }
+  100% { transform: scaleY(0.1) translateX(80px); opacity: 0; }
+}
+
+@keyframes cutinPortraitZoom {
+  0% { transform: scale(1.45); }
+  25% { transform: scale(1.0); }
+  85% { transform: scale(1.06); }
+  100% { transform: scale(1.25); }
+}
+
+@keyframes speedLinesScroll {
+  from { background-position: 0 0; }
+  to { background-position: 40px 0; }
+}
+
+@keyframes phasePulseGlow {
+  from { box-shadow: 0 0 8px #00e5ff; }
+  to { box-shadow: 0 0 18px #00e5ff, 0 0 26px rgba(0, 229, 255, 0.5); }
+}

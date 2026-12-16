@@ -43,7 +43,6 @@ class CardInstance {
     this.negatedEffects = false;
     this.tempAtkMod = 0;
 
-    // Vínculos de Xyz, Pêndulo e Equipamentos
     this.xyzMaterials = [];
     this.isPendulumActive = false;
     this.equippedToUid = null;
@@ -95,14 +94,12 @@ const ZoneManager = {
         break;
       case "MONSTER_ZONE":
         if (cardInstance.slotIndex >= 0 && owner.monsterZones[cardInstance.slotIndex]?.uid === cardInstance.uid) {
-          // 1. Envia Matérias Xyz ao Cemitério
           if (cardInstance.xyzMaterials && cardInstance.xyzMaterials.length > 0) {
             while (cardInstance.xyzMaterials.length > 0) {
               const mat = cardInstance.xyzMaterials.pop();
               CardMovement.move(mat, "GY", { reason: "XYZ_MATERIAL_SENT" });
             }
           }
-          // 2. Envia qualquer Carta de Equipamento vinculada a este monstro ao Cemitério
           DuelEngine.players.forEach(pl => {
             pl.stZones.forEach(st => {
               if (st && st.equippedToUid === cardInstance.uid) {
@@ -156,6 +153,8 @@ const CardMovement = {
       : targetController;
     cardInstance.zone = finalZone;
 
+    let assignedSlot = options.slot;
+
     switch (finalZone) {
       case "HAND":
         cardInstance.resetFieldState();
@@ -165,6 +164,7 @@ const CardMovement = {
       case "MONSTER_ZONE": {
         const slot = options.slot !== undefined ? options.slot : destOwner.monsterZones.findIndex(z => z === null);
         if (slot === -1 || destOwner.monsterZones[slot] !== null) return false;
+        assignedSlot = slot;
         cardInstance.slotIndex = slot;
         cardInstance.position = options.position || "ATK";
         cardInstance.faceDown = options.faceDown || false;
@@ -177,6 +177,7 @@ const CardMovement = {
       case "ST_ZONE": {
         const slot = options.slot !== undefined ? options.slot : destOwner.stZones.findIndex(z => z === null);
         if (slot === -1 || destOwner.stZones[slot] !== null) return false;
+        assignedSlot = slot;
         cardInstance.slotIndex = slot;
         cardInstance.faceDown = options.faceDown || false;
         cardInstance.setTurn = DuelEngine.turnCount;
@@ -221,13 +222,16 @@ const CardMovement = {
 
     if (finalZone === "GY" && fromZone !== "GY") {
       DuelLogger.log(`${cardInstance.name} foi enviado ao Cemitério (${this._traduzirMotivo(reason)}).`);
-      // Dispara efeitos de cards que ativam quando enviados ao Cemitério (ex: Sangan / Bruxa)
       if (!cardInstance.negatedEffects && cardInstance.effects?.some(e => e.trigger === "ON_SENT_TO_GY")) {
         const eff = cardInstance.effects.find(e => e.trigger === "ON_SENT_TO_GY");
         DuelEngine.executeEffect(cardInstance.owner, cardInstance, eff);
       }
     } else if (finalZone === "BANISHED") {
       DuelLogger.log(`${cardInstance.name} foi banido do jogo!`);
+    }
+
+    if (typeof VFXEngine !== "undefined" && VFXEngine.onCardMoved) {
+      VFXEngine.onCardMoved(cardInstance, fromZone, finalZone, reason, assignedSlot);
     }
 
     return true;

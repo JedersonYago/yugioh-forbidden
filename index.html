@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Yu-Gi-Oh! Legacy Tag Force</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/vfx.css">
 </head>
 <body>
 
@@ -27,7 +28,7 @@
       <header class="ygo-menu-topbar">
         <div class="ygo-brand-tag">
           <span class="millennium-diamond">◆</span>
-          <span>DUEL DISK SYSTEM • MASTER RULES & CHAINS</span>
+          <span>DUEL DISK SYSTEM • MASTER RULES &amp; CHAINS</span>
         </div>
 
         <div class="ygo-profile-ribbon">
@@ -70,7 +71,7 @@
         </div>
 
         <nav class="ygo-nav-dock">
-          <div class="nav-section-header">MODO HISTÓRIA & FARM</div>
+          <div class="nav-section-header">MODO HISTÓRIA &amp; FARM</div>
 
           <button class="ygo-cmd-btn gold-accent" onclick="UI.abrirTela('screen-campaign')">
             <div class="cmd-icon">🏛️</div>
@@ -101,7 +102,7 @@
             <span class="cmd-arrow">▶</span>
           </button>
 
-          <div class="nav-section-header" style="margin-top:4px;">PREPARAÇÃO & COLEÇÃO</div>
+          <div class="nav-section-header" style="margin-top:4px;">PREPARAÇÃO &amp; COLEÇÃO</div>
 
           <button class="ygo-cmd-btn" onclick="UI.abrirTela('screen-deck-editor')">
             <div class="cmd-icon">🃏</div>
@@ -160,7 +161,7 @@
 
       <div class="campaign-tabs-bar">
         <button class="camp-tab active" onclick="CampaignMode.setTab('STORY', this)">HISTÓRIA (PROGRESSÃO DOS TEMPLOS)</button>
-        <button class="camp-tab" onclick="CampaignMode.setTab('FREE_DUEL', this)">DUELO LIVRE (FARMAR CARTAS & DP)</button>
+        <button class="camp-tab" onclick="CampaignMode.setTab('FREE_DUEL', this)">DUELO LIVRE (FARMAR CARTAS &amp; DP)</button>
       </div>
 
       <div id="campaign-stages-list" class="campaign-stages-list"></div>
@@ -586,6 +587,7 @@
   <script src="js/deckEditor.js"></script>
   <script src="js/shop.js"></script>
   <script src="js/campaign.js"></script>
+  <script src="js/vfxEngine.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/tests.js"></script>
 </body>

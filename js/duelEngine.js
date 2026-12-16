@@ -350,6 +350,10 @@ const DuelEngine = {
       card.fieldAtkBoost = card.effects?.[0]?.atkBoost || 0;
       ownerPlayer.fieldZone = card;
 
+      if (typeof VFXEngine !== "undefined" && VFXEngine.playSpellTrapCinematic) {
+        VFXEngine.playSpellTrapCinematic(card, playerId === 0);
+      }
+
       const msg = `MAGIA DE CAMPO ATIVADA: ${card.name}! O ambiente da arena mudou!`;
       DuelLogger.log(msg);
       if (onResolved) onResolved([msg]);
@@ -375,6 +379,10 @@ const DuelEngine = {
     const eff = card.effects?.[0] || { trigger: "ACTIVATE", speed: card.subtype === "QUICK_PLAY" ? 2 : 1, action: "TEMP_ATK_MOD", value: 500 };
     ChainManager.addLink(playerId, card, eff, target);
 
+    if (typeof VFXEngine !== "undefined" && VFXEngine.playSpellTrapCinematic) {
+      VFXEngine.playSpellTrapCinematic(card, playerId === 0);
+    }
+
     ChainManager.runChainWindow(playerId, "CHAIN_LINK", (logs) => {
       if (typeof UI !== "undefined") UI.renderizar();
       if (onResolved) onResolved(logs);
@@ -398,6 +406,11 @@ const DuelEngine = {
     atkMon.attacked = true;
     this.preventNextBattleDamage = false;
     DuelLogger.log(`⚔️ ${atkMon.name} declarou ataque!`);
+
+    if (typeof VFXEngine !== "undefined" && VFXEngine.playBattleCinematic) {
+      const isDirect = !defField.monsterZones.some(m => m !== null);
+      VFXEngine.playBattleCinematic(atkMon, this.getTeamLeader(attackerId) === 0, atkSlot, defSlot, isDirect);
+    }
 
     this._currentAttackContext = { attackerId, atkMon, atkSlot, defSlot };
 

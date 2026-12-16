@@ -2,7 +2,7 @@ let _nextCardUID = 1;
 
 class CardInstance {
   constructor(templateId, ownerId) {
-    const base = CARDS_DB[templateId];
+    const base = CARDS_DB[templateId] || CARDS_DB.MON_001;
     this.uid = `CARD_${_nextCardUID++}`;
     this.id = base.id;
     this.konamiId = base.konamiId;
@@ -12,6 +12,13 @@ class CardInstance {
     this.attribute = base.attribute;
     this.race = base.race;
     this.level = base.level;
+    this.pendulumScale = base.pendulumScale || 0;
+    this.xyzRank = base.xyzRank || 0;
+    this.xyzCount = base.xyzCount || 0;
+    this.linkRating = base.linkRating || 0;
+    this.linkMaterialsCount = base.linkMaterialsCount || 0;
+    this.fusionMaterials = base.fusionMaterials || null;
+    this.fieldTheme = base.fieldTheme || null;
     this.baseAtk = base.atk;
     this.baseDef = base.def;
     this.atk = base.atk;
@@ -22,19 +29,26 @@ class CardInstance {
     this.imageCropped = base.imageCropped || null;
     this.imageFull = base.imageFull || null;
 
-    // Controle de Propriedade e Localização (Única Fonte de Verdade)
     this.owner = ownerId;
     this.controller = ownerId;
-    this.zone = "DECK"; // DECK, EXTRA_DECK, HAND, MONSTER_ZONE, ST_ZONE, FIELD_ZONE, GY, BANISHED
+    this.zone = "DECK";
     this.slotIndex = -1;
 
-    // Estados de Campo
-    this.position = "ATK"; // ATK ou DEF
+    this.position = "ATK";
     this.faceDown = false;
     this.attacked = false;
     this.changedPosThisTurn = false;
     this.setTurn = -1;
+    this.usedEffectThisTurn = false;
+    this.negatedEffects = false;
+    this.tempAtkMod = 0;
+
+    // Vínculos de Xyz, Pêndulo e Equipamentos
     this.xyzMaterials = [];
+    this.isPendulumActive = false;
+    this.equippedToUid = null;
+    this.equipAtkBonus = 0;
+    this.equipDefBonus = 0;
   }
 
   sincronizarImagem() {
@@ -53,7 +67,14 @@ class CardInstance {
     this.faceDown = false;
     this.attacked = false;
     this.changedPosThisTurn = false;
+    this.usedEffectThisTurn = false;
+    this.negatedEffects = false;
+    this.tempAtkMod = 0;
     this.slotIndex = -1;
+    this.isPendulumActive = false;
+    this.equippedToUid = null;
+    this.equipAtkBonus = 0;
+    this.equipDefBonus = 0;
   }
 }
 
@@ -74,12 +95,32 @@ const ZoneManager = {
         break;
       case "MONSTER_ZONE":
         if (cardInstance.slotIndex >= 0 && owner.monsterZones[cardInstance.slotIndex]?.uid === cardInstance.uid) {
+          // 1. Envia Matérias Xyz ao Cemitério
+          if (cardInstance.xyzMaterials && cardInstance.xyzMaterials.length > 0) {
+            while (cardInstance.xyzMaterials.length > 0) {
+              const mat = cardInstance.xyzMaterials.pop();
+              CardMovement.move(mat, "GY", { reason: "XYZ_MATERIAL_SENT" });
+            }
+          }
+          // 2. Envia qualquer Carta de Equipamento vinculada a este monstro ao Cemitério
+          DuelEngine.players.forEach(pl => {
+            pl.stZones.forEach(st => {
+              if (st && st.equippedToUid === cardInstance.uid) {
+                CardMovement.move(st, "GY", { reason: "EQUIP_TARGET_LEFT" });
+              }
+            });
+          });
           owner.monsterZones[cardInstance.slotIndex] = null;
         }
         break;
       case "ST_ZONE":
         if (cardInstance.slotIndex >= 0 && owner.stZones[cardInstance.slotIndex]?.uid === cardInstance.uid) {
           owner.stZones[cardInstance.slotIndex] = null;
+        }
+        break;
+      case "FIELD_ZONE":
+        if (owner.fieldZone?.uid === cardInstance.uid) {
+          owner.fieldZone = null;
         }
         break;
       case "GY":
@@ -100,25 +141,21 @@ const CardMovement = {
     const fromZone = cardInstance.zone;
     const targetController = options.controller !== undefined ? options.controller : cardInstance.owner;
     const destOwner = DuelEngine.players[targetController];
-    const reason = options.reason || "EFFECT"; // DRAW, SUMMON, DESTROY_BATTLE, DESTROY_EFFECT, TRIBUTE, BANISH, RESOLVE, RETURN_HAND
+    const reason = options.reason || "EFFECT";
 
-    // 1. Remove obrigatoriamente da zona de origem (impede duplicação)
     ZoneManager.removeFromCurrentZone(cardInstance);
 
-    // 2. Se um monstro do Extra Deck iria para o GY, vai para o GY (ou Extra se Pêndulo), se voltar à mão/deck volta ao Extra Deck
     let finalZone = destZone;
     const isExtraCard = ["FUSION", "SYNCHRO", "XYZ", "LINK"].includes(cardInstance.subtype);
     if (isExtraCard && (destZone === "HAND" || destZone === "DECK")) {
       finalZone = "EXTRA_DECK";
     }
 
-    // 3. Atualiza metadados da instância
-    cardInstance.controller = (finalZone === "GY" || finalZone === "BANISHED" || finalZone === "HAND" || finalZone === "DECK" || finalZone === "EXTRA_DECK")
+    cardInstance.controller = (["GY", "BANISHED", "HAND", "DECK", "EXTRA_DECK"].includes(finalZone))
       ? cardInstance.owner
       : targetController;
     cardInstance.zone = finalZone;
 
-    // 4. Insere na zona de destino
     switch (finalZone) {
       case "HAND":
         cardInstance.resetFieldState();
@@ -173,19 +210,22 @@ const CardMovement = {
         break;
     }
 
-    // 5. Regista no histórico universal e log de batalha
-    const eventRecord = {
+    this.history.push({
       uid: cardInstance.uid,
       cardName: cardInstance.name,
       owner: cardInstance.owner,
       from: fromZone,
       to: finalZone,
       reason
-    };
-    this.history.push(eventRecord);
+    });
 
     if (finalZone === "GY" && fromZone !== "GY") {
       DuelLogger.log(`${cardInstance.name} foi enviado ao Cemitério (${this._traduzirMotivo(reason)}).`);
+      // Dispara efeitos de cards que ativam quando enviados ao Cemitério (ex: Sangan / Bruxa)
+      if (!cardInstance.negatedEffects && cardInstance.effects?.some(e => e.trigger === "ON_SENT_TO_GY")) {
+        const eff = cardInstance.effects.find(e => e.trigger === "ON_SENT_TO_GY");
+        DuelEngine.executeEffect(cardInstance.owner, cardInstance, eff);
+      }
     } else if (finalZone === "BANISHED") {
       DuelLogger.log(`${cardInstance.name} foi banido do jogo!`);
     }
@@ -199,6 +239,14 @@ const CardMovement = {
       DESTROY_EFFECT: "destruído por efeito",
       TRIBUTE: "tributo",
       SYNCHRO_MATERIAL: "material Sincro",
+      FUSION_MATERIAL: "material Fusão",
+      LINK_MATERIAL: "material Link",
+      RITUAL_TRIBUTE: "tributo Ritual",
+      XYZ_DETACH: "desanexado de Xyz",
+      EQUIP_TARGET_LEFT: "monstro equipado deixou o campo",
+      FIELD_REPLACED: "campo substituído",
+      DISCARD_COST: "custo de ativação",
+      HAND_LIMIT: "limite de 6 cards na End Phase",
       RESOLVE: "resolução",
       NEGATED: "ativação negada"
     };

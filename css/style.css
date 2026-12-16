@@ -414,3 +414,108 @@ button { font-family: inherit; font-weight: 700; border: none; border-radius: 5p
 .result-actions { display: flex; gap: 12px; justify-content: center; }
 .extra-list { display: flex; gap: 12px; justify-content: center; margin: 18px 0; flex-wrap: wrap; }
 .holo-btn { padding: 8px 18px; font-size: 11px; background: #00e5ff; color: #02060d; }
+
+/* =========================================================
+   SISTEMA DE CORRENTES (CHAIN LINKS) & MAGIAS/ARMADILHAS ATIVAS
+   ========================================================= */
+.chain-stack-hud {
+  position: fixed;
+  top: 64px;
+  right: 18px;
+  width: 250px;
+  background: rgba(10, 17, 32, 0.96);
+  border: 2px solid #ffd166;
+  border-radius: 8px;
+  padding: 10px;
+  z-index: 65;
+  box-shadow: 0 0 28px rgba(255, 209, 102, 0.45);
+  animation: chainSlideIn 0.25s ease-out;
+}
+.chain-stack-hud.hidden { display: none; }
+
+.chain-hud-title {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #ffd166;
+  border-bottom: 1px solid rgba(255, 209, 102, 0.3);
+  padding-bottom: 5px;
+  margin-bottom: 8px;
+}
+
+.chain-links-visual {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
+}
+
+.chain-link-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #162440;
+  border-left: 3px solid #00e5ff;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+.chain-link-pill.enemy-link { border-left-color: #ff3366; }
+.chain-link-num {
+  background: #ffd166;
+  color: #02060d;
+  font-weight: 900;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+.chain-modal-box {
+  max-width: 560px;
+  border-color: #ffd166;
+  box-shadow: 0 0 45px rgba(255, 209, 102, 0.4);
+}
+
+.chain-preview-strip {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+  padding: 8px;
+  background: #080d17;
+  border-radius: 6px;
+  border: 1px solid #2b4166;
+}
+
+.chain-chip-item {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #182640;
+  color: #00e5ff;
+  border: 1px solid #00e5ff;
+}
+
+.equip-badge-tag {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #17a37d;
+  color: #fff;
+  font-size: 8px;
+  font-weight: 900;
+  padding: 1px 4px;
+  border-radius: 3px;
+  border: 1px solid #fff;
+  white-space: nowrap;
+  z-index: 12;
+  pointer-events: none;
+}
+
+@keyframes chainSlideIn {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: translateX(0); }
+}

@@ -5,16 +5,16 @@ const CARDS_DB = {
   MON_007: { id: "MON_007", konamiId: 58932615, name: "Herói Elemental Burstinatrix", type: "MONSTER", subtype: "NORMAL", attribute: "FOGO", race: "Guerreiro", level: 3, atk: 1200, def: 800, archetype: "Herói Elemental", desc: "Uma manipuladora de chamas que é a única mulher entre os HERÓIS Elementais.", effects: [] },
   MON_CELTIC: { id: "MON_CELTIC", konamiId: 91152256, name: "Guardião Celta", type: "MONSTER", subtype: "NORMAL", attribute: "TERRA", race: "Guerreiro", level: 4, atk: 1400, def: 1200, archetype: "Guardião", desc: "Um elfo que aprendeu a manejar uma espada e que confunde os inimigos com ataques relâmpago.", effects: [] },
   MON_ELF: { id: "MON_ELF", konamiId: 15025844, name: "Elfa Mística", type: "MONSTER", subtype: "NORMAL", attribute: "LUZ", race: "Mago", level: 4, atk: 800, def: 2000, archetype: "Elfo", desc: "Uma elfa delicada que carece de ataque, mas possui uma defesa incrível apoiada por poderes místicos.", effects: [] },
-  MON_KURIBOH: { id: "MON_KURIBOH", konamiId: 40640057, name: "Kuriboh", type: "MONSTER", subtype: "EFFECT", attribute: "TREVAS", race: "Demônio", level: 1, atk: 300, def: 200, archetype: "Kuriboh", desc: "Uma pequena criatura peluda que surge para proteger seu mestre nos momentos mais difíceis.", effects: [] },
+  MON_KURIBOH: { id: "MON_KURIBOH", konamiId: 40640057, name: "Kuriboh", type: "MONSTER", subtype: "EFFECT", attribute: "TREVAS", race: "Demônio", level: 1, atk: 300, def: 200, archetype: "Kuriboh", desc: "Durante o cálculo de dano, se um monstro do oponente atacar: você pode descartar este card; você não sofre dano de batalha dessa batalha.", effects: [{ trigger: "ON_ATTACK_DECLARED", speed: 2, fromHand: true, cost: "DISCARD_SELF", targetType: "NONE", action: "PREVENT_BATTLE_DAMAGE" }] },
   MON_BEAVER: { id: "MON_BEAVER", konamiId: 32452818, name: "Guerreiro Castor", type: "MONSTER", subtype: "NORMAL", attribute: "TERRA", race: "Besta-Guerreira", level: 4, atk: 1200, def: 1500, archetype: "Guerreiro", desc: "O que esta criatura perde em tamanho compensa com sua defesa nas pradarias.", effects: [] },
   MON_FERAL_IMP: { id: "MON_FERAL_IMP", konamiId: 41392891, name: "Diabrete Selvagem", type: "MONSTER", subtype: "NORMAL", attribute: "TREVAS", race: "Demônio", level: 4, atk: 1300, def: 1400, archetype: "Demônio", desc: "Um pequeno demônio travesso que ataca furtivamente na escuridão.", effects: [] },
   MON_HAPPY_LOVER: { id: "MON_HAPPY_LOVER", konamiId: 99030164, name: "Amante Feliz", type: "MONSTER", subtype: "NORMAL", attribute: "LUZ", race: "Fada", level: 2, atk: 800, def: 500, archetype: "Fada", desc: "Inimigos ficam encantados ao serem atingidos pelos raios em forma de coração deste querubim.", effects: [] },
   MON_DANCING_ELF: { id: "MON_DANCING_ELF", konamiId: 59983499, name: "Elfa Dançarina", type: "MONSTER", subtype: "NORMAL", attribute: "VENTO", race: "Fada", level: 1, atk: 300, def: 200, archetype: "Elfo", desc: "Uma elfa que dança no céu com asas de lâmina afiadas.", effects: [] },
   MON_BABY_DRAGON: { id: "MON_BABY_DRAGON", konamiId: 88819587, name: "Dragão Bebê", type: "MONSTER", subtype: "NORMAL", attribute: "VENTO", race: "Dragão", level: 3, atk: 1200, def: 700, archetype: "Dragão", desc: "Muito mais do que apenas uma criança, este dragão guarda um poder oculto inimaginável.", effects: [] },
-  MON_TIME_WIZARD: { id: "MON_TIME_WIZARD", konamiId: 71625222, name: "Mago do Tempo", type: "MONSTER", subtype: "EFFECT", attribute: "LUZ", race: "Mago", level: 2, atk: 500, def: 400, archetype: "Mago", desc: "Quando este card é Invocado por Invocação-Normal em Ataque: compre 1 card.", effects: [{ trigger: "ON_NORMAL_SUMMON", speed: 1, optional: true, targetType: "NONE", action: "DRAW", value: 1 }] },
+  MON_TIME_WIZARD: { id: "MON_TIME_WIZARD", konamiId: 71625222, name: "Mago do Tempo", type: "MONSTER", subtype: "EFFECT", attribute: "LUZ", race: "Mago", level: 2, atk: 500, def: 400, archetype: "Mago", desc: "Uma vez por turno: você pode lançar uma moeda; se der cara, destrua todos os monstros que seu oponente controla.", effects: [{ trigger: "IGNITION", speed: 1, targetType: "NONE", action: "TIME_WIZARD_ROULETTE" }] },
   MON_AXE_RAIDER: { id: "MON_AXE_RAIDER", konamiId: 48305365, name: "Saqueador do Machado", type: "MONSTER", subtype: "NORMAL", attribute: "TERRA", race: "Guerreiro", level: 4, atk: 1700, def: 1150, archetype: "Guerreiro", desc: "Um guerreiro que empunha um machado pesado com força e agilidade impressionantes.", effects: [] },
   MON_RED_EYES: { id: "MON_RED_EYES", konamiId: 74677422, name: "Dragão Negro de Olhos Vermelhos", type: "MONSTER", subtype: "NORMAL", attribute: "TREVAS", race: "Dragão", level: 7, atk: 2400, def: 2000, archetype: "Olhos Vermelhos", desc: "Um dragão feroz com um ataque mortal que simboliza o potencial infinito.", effects: [] },
-  MON_THUNDER_DRAGON: { id: "MON_THUNDER_DRAGON", konamiId: 31786629, name: "Dragão do Trovão", type: "MONSTER", subtype: "EFFECT", attribute: "LUZ", race: "Trovão", level: 5, atk: 1600, def: 1500, archetype: "Dragão do Trovão", desc: "Uma criatura elétrica que habita os picos das montanhas e se funde em um dragão de duas cabeças.", effects: [] },
+  MON_THUNDER_DRAGON: { id: "MON_THUNDER_DRAGON", konamiId: 31786629, name: "Dragão do Trovão", type: "MONSTER", subtype: "EFFECT", attribute: "LUZ", race: "Trovão", level: 5, atk: 1600, def: 1500, archetype: "Dragão do Trovão", desc: "Você pode descartar este card; adicione até 2 'Dragão do Trovão' do seu Deck à sua mão.", effects: [{ trigger: "IGNITION", speed: 1, fromHand: true, cost: "DISCARD_SELF", targetType: "NONE", action: "SEARCH_BY_ID", searchId: "MON_THUNDER_DRAGON", count: 2 }] },
   MON_WINGED_DRAGON: { id: "MON_WINGED_DRAGON", konamiId: 87796900, name: "Dragão Alado, Guardião da Fortaleza Nº 1", type: "MONSTER", subtype: "NORMAL", attribute: "VENTO", race: "Dragão", level: 4, atk: 1400, def: 1200, archetype: "Dragão", desc: "Um dragão comumente encontrado guardando fortalezas nas montanhas.", effects: [] },
   MON_CURSE_DRAGON: { id: "MON_CURSE_DRAGON", konamiId: 28279543, name: "Maldição do Dragão", type: "MONSTER", subtype: "NORMAL", attribute: "TREVAS", race: "Dragão", level: 5, atk: 2000, def: 1500, archetype: "Dragão", desc: "Um dragão maligno que utiliza forças das trevas para lançar maldições.", effects: [] },
   MON_7COLOR_FISH: { id: "MON_7COLOR_FISH", konamiId: 23771716, name: "Peixe de 7 Cores", type: "MONSTER", subtype: "NORMAL", attribute: "ÁGUA", race: "Peixe", level: 4, atk: 1800, def: 800, archetype: "Oceano", desc: "Um peixe arco-íris raríssimo e extremamente ágil nos mares de Umi.", effects: [] },
@@ -23,7 +23,7 @@ const CARDS_DB = {
   MON_SUIJIN: { id: "MON_SUIJIN", konamiId: 98434877, name: "Suijin", type: "MONSTER", subtype: "EFFECT", attribute: "ÁGUA", race: "Aqua", level: 7, atk: 2500, def: 2400, archetype: "Guardião do Portão", desc: "O guardião elemental das águas. Uma das três partes do lendário Guardião do Portão.", effects: [] },
   MON_LA_JINN: { id: "MON_LA_JINN", konamiId: 97590747, name: "La Jinn, o Gênio Místico da Lâmpada", type: "MONSTER", subtype: "NORMAL", attribute: "TREVAS", race: "Demônio", level: 4, atk: 1800, def: 1000, archetype: "Demônio", desc: "Um gênio da lâmpada que obedece a todos os comandos de seu mestre.", effects: [] },
   MON_NEO: { id: "MON_NEO", konamiId: 50930991, name: "Neo, o Espadachim Mágico", type: "MONSTER", subtype: "NORMAL", attribute: "LUZ", race: "Mago", level: 4, atk: 1700, def: 1000, archetype: "Mago", desc: "Um espadachim dimensional capaz de dominar tanto a lâmina quanto a magia.", effects: [] },
-  MON_DARK_MAGICIAN_GIRL: { id: "MON_DARK_MAGICIAN_GIRL", konamiId: 38033121, name: "Pequena Maga Negra", type: "MONSTER", subtype: "EFFECT", attribute: "TREVAS", race: "Mago", level: 6, atk: 2000, def: 1700, archetype: "Mago Negro", desc: "A discípula fiel do Mago Negro que domina feitiços das trevas.", effects: [] },
+  MON_DARK_MAGICIAN_GIRL: { id: "MON_DARK_MAGICIAN_GIRL", konamiId: 38033121, name: "Pequena Maga Negra", type: "MONSTER", subtype: "EFFECT", attribute: "TREVAS", race: "Mago", level: 6, atk: 2000, def: 1700, archetype: "Mago Negro", desc: "Ganha 300 de ATK para cada 'Mago Negro' ou 'Mago do Caos Negro' nos Cemitérios.", effects: [{ trigger: "CONTINUOUS", action: "DMG_GY_BOOST" }] },
   MON_LABYRINTH_WALL: { id: "MON_LABYRINTH_WALL", konamiId: 67284908, name: "Parede Labirinto", type: "MONSTER", subtype: "NORMAL", attribute: "TERRA", race: "Rocha", level: 5, atk: 0, def: 3000, archetype: "Labirinto", desc: "Essas paredes formam um labirinto impenetrável sem saída para os invasores.", effects: [] },
   MON_KAZEJIN: { id: "MON_KAZEJIN", konamiId: 62340868, name: "Kazejin", type: "MONSTER", subtype: "EFFECT", attribute: "VENTO", race: "Mago", level: 7, atk: 2400, def: 2200, archetype: "Guardião do Portão", desc: "O guardião elemental dos ventos. Uma das três partes do Guardião do Portão.", effects: [] },
   MON_SANGA: { id: "MON_SANGA", konamiId: 25955164, name: "Sanga do Trovão", type: "MONSTER", subtype: "EFFECT", attribute: "LUZ", race: "Trovão", level: 7, atk: 2600, def: 2200, archetype: "Guardião do Portão", desc: "O guardião elemental dos trovões. Uma das três partes do Guardião do Portão.", effects: [] },
@@ -69,7 +69,258 @@ function getTributosNecessarios(card) {
 }
 
 // =========================================================
-// INTEGRAÇÃO COM O CATÁLOGO COMPLETO (+13.000 CARTAS YGOPRODECK)
+// PARSER UNIVERSAL DE EFEITOS REAIS PARA AS +13.000 CARTAS
+// =========================================================
+function _extrairNumero(texto, regexes, padrao) {
+  for (const rx of regexes) {
+    const m = texto.match(rx);
+    if (m && m[1]) return parseInt(m[1], 10);
+  }
+  return padrao;
+}
+
+function _inferirEfeitosReais(type, subtype, desc, name = "") {
+  const d = (desc || "").toLowerCase();
+  const n = (name || "").toLowerCase();
+
+  // Condição Especial: Exodia, o Proibido
+  if (n.includes("exodia, o proibido") || n.includes("exodia the forbidden one")) {
+    return [{ trigger: "PASSIVE_HAND", speed: 0, action: "EXODIA_WIN_CHECK" }];
+  }
+
+  // 1. MAGIAS
+  if (type === "SPELL") {
+    if (subtype === "FIELD") {
+      const atkBoost = _extrairNumero(d, [/(\d{3,4})\s*de\s*atk/i, /gain\s*(\d{3,4})\s*atk/i], 300);
+      return [{ trigger: "ACTIVATE", speed: 1, action: "ACTIVATE_FIELD_SPELL", atkBoost }];
+    }
+
+    if (subtype === "EQUIP") {
+      const atkBoost = _extrairNumero(d, [/(\d{3,4})\s*de\s*atk/i, /gains?\s*(\d{3,4})\s*atk/i], 700);
+      const defBoost = _extrairNumero(d, [/(\d{3,4})\s*de\s*def/i, /gains?\s*(\d{3,4})\s*def/i], 500);
+      return [{ trigger: "ACTIVATE", speed: 1, targetType: "FACEUP_MONSTER", action: "EQUIP_MONSTER", atkBoost, defBoost }];
+    }
+
+    if (subtype === "CONTINUOUS") {
+      // Espadas da Luz Reveladora ou similares que impedem ataques
+      if (d.includes("não podem declarar um ataque") || d.includes("cannot declare an attack")) {
+        return [{ trigger: "ACTIVATE", speed: 1, targetType: "NONE", action: "FLIP_ALL_ENEMY_FACEUP_AND_LOCK_ATTACK" }];
+      }
+      if (d.includes("compre") || d.includes("draw")) {
+        return [{ trigger: "IGNITION", speed: 1, targetType: "NONE", action: "DRAW", value: 1 }];
+      }
+      return [{ trigger: "CONTINUOUS", speed: 1, action: "CONTINUOUS_AURA", atkBoost: 300 }];
+    }
+
+    const speed = subtype === "QUICK_PLAY" ? 2 : 1;
+
+    // Negação (ex: Cálice Proibido / Called by the Grave / Negate)
+    if (d.includes("negue os efeitos") || d.includes("negate the effects") || d.includes("negate its effects")) {
+      return [{ trigger: "ACTIVATE", speed, targetType: "FACEUP_MONSTER", action: "NEGATE_MONSTER_EFFECT_AND_BOOST" }];
+    }
+
+    // Mudar posição (ex: Livro da Lua / Controlador de Inimigos)
+    if (d.includes("posição de defesa com a face para baixo") || d.includes("face-down defense position")) {
+      return [{ trigger: "ACTIVATE", speed, targetType: "FACEUP_MONSTER", action: "BOOK_OF_MOON" }];
+    }
+    if (d.includes("mude a posição de batalha") || d.includes("change its battle position")) {
+      return [{ trigger: "ACTIVATE", speed, targetType: "ANY_MONSTER", action: "CHANGE_TARGET_POSITION" }];
+    }
+
+    // Destruição em massa
+    if (d.includes("destrua todos os monstros no campo") || d.includes("destroy all monsters on the field")) {
+      return [{ trigger: "ACTIVATE", speed, targetType: "NONE", action: "DESTROY_ALL_MONSTERS" }];
+    }
+    if (d.includes("destrua todos os monstros que seu oponente") || d.includes("destroy all monsters your opponent")) {
+      return [{ trigger: "ACTIVATE", speed, targetType: "NONE", action: "DESTROY_OPPONENT_MONSTERS" }];
+    }
+    if ((d.includes("destrua todas as magias") || d.includes("destroy all spell")) && (d.includes("armadilhas") || d.includes("trap"))) {
+      return [{ trigger: "ACTIVATE", speed, targetType: "NONE", action: "DESTROY_ALL_ST" }];
+    }
+
+    // Destruição de alvo
+    if ((d.includes("destrua") || d.includes("destroy")) && (d.includes("magia") || d.includes("armadilha") || d.includes("spell") || d.includes("trap"))) {
+      return [{ trigger: "ACTIVATE", speed, targetType: "FIELD_ST", action: "DESTROY_TARGET_ST" }];
+    }
+    if (d.includes("destrua") || d.includes("destroy")) {
+      return [{ trigger: "ACTIVATE", speed, targetType: "ANY_MONSTER", action: "DESTROY_TARGET_MONSTER" }];
+    }
+
+    // Banimento
+    if (d.includes("bana") || d.includes("banish")) {
+      return [{ trigger: "ACTIVATE", speed, targetType: "ANY_MONSTER", action: "BANISH_TARGET_MONSTER" }];
+    }
+
+    // Devolver à mão
+    if (d.includes("devolva") && (d.includes("mão") || d.includes("hand"))) {
+      return [{ trigger: "ACTIVATE", speed, targetType: "ANY_MONSTER", action: "BOUNCE_TARGET_MONSTER" }];
+    }
+
+    // Invocação Especial do Cemitério / Mão / Deck
+    if ((d.includes("cemitério") || d.includes("graveyard")) && (d.includes("invocação-especial") || d.includes("special summon"))) {
+      return [{ trigger: "ACTIVATE", speed, targetType: "ANY_GY_MONSTER", action: "SPECIAL_SUMMON_FROM_GY", position: "ATK" }];
+    }
+    if ((d.includes("da sua mão") || d.includes("from your hand")) && (d.includes("invocação-especial") || d.includes("special summon"))) {
+      return [{ trigger: "ACTIVATE", speed, targetType: "HAND_MONSTER", action: "SPECIAL_SUMMON_FROM_HAND" }];
+    }
+
+    // Fusão e Ritual
+    if (d.includes("invocação-fusão") || d.includes("fusion summon")) {
+      return [{ trigger: "ACTIVATE", speed: 1, targetType: "FUSION_EXTRA", action: "PERFORM_FUSION" }];
+    }
+    if (d.includes("invocação-ritual") || d.includes("ritual summon")) {
+      return [{ trigger: "ACTIVATE", speed: 1, targetType: "NONE", action: "PERFORM_RITUAL" }];
+    }
+
+    // Buscar no Deck
+    if ((d.includes("adicione") || d.includes("add")) && (d.includes("do seu deck à sua mão") || d.includes("from your deck to your hand"))) {
+      return [{ trigger: "ACTIVATE", speed: 1, targetType: "DECK_CARD", action: "SEARCH_DECK_TO_HAND" }];
+    }
+
+    // Compra de Cards
+    if (d.includes("compre") || d.includes("draw")) {
+      const qty = _extrairNumero(d, [/compre\s*(\d+)/i, /draw\s*(\d+)/i], 1);
+      return [{ trigger: "ACTIVATE", speed, targetType: "NONE", action: "DRAW", value: Math.min(qty, 3) }];
+    }
+
+    // Dano aos LP (Burn) e Recuperação de LP
+    if ((d.includes("cause") || d.includes("inflict")) && (d.includes("dano") || d.includes("damage"))) {
+      const dmg = _extrairNumero(d, [/(\d{3,4})\s*de\s*dano/i, /inflict\s*(\d{3,4})/i], 800);
+      return [{ trigger: "ACTIVATE", speed, targetType: "NONE", action: "BURN_OPPONENT_LP", value: dmg }];
+    }
+    if ((d.includes("ganhe") && d.includes("pv")) || (d.includes("gain") && d.includes("lp"))) {
+      const heal = _extrairNumero(d, [/ganhe\s*(\d{3,4})/i, /gain\s*(\d{3,4})/i], 1000);
+      return [{ trigger: "ACTIVATE", speed, targetType: "NONE", action: "GAIN_LP", value: heal }];
+    }
+
+    // Fallback tático real: modifica ATK/DEF de um monstro no campo
+    return [{ trigger: "ACTIVATE", speed, targetType: "FACEUP_MONSTER", action: "TEMP_ATK_MOD", value: 500 }];
+  }
+
+  // 2. ARMADILHAS
+  if (type === "TRAP") {
+    const speed = subtype === "COUNTER" ? 3 : 2;
+
+    if (subtype === "COUNTER" || d.includes("negue a ativação") || d.includes("negue a invocação") || d.includes("negate the activation") || d.includes("negate the summon")) {
+      const payHalf = d.includes("metade") || d.includes("half");
+      return [{ trigger: "ON_CHAIN_LINK", speed: 3, cost: payHalf ? "HALF_LP" : null, targetType: "LAST_CHAIN_LINK", action: "NEGATE_AND_DESTROY" }];
+    }
+
+    // Chamado dos Assombrados (Armadilha Contínua que revive do GY)
+    if (subtype === "CONTINUOUS" && (d.includes("cemitério") || d.includes("graveyard")) && (d.includes("invocação-especial") || d.includes("special summon"))) {
+      return [{ trigger: "ACTIVATE", speed: 2, targetType: "OWN_GY_MONSTER", action: "SPECIAL_SUMMON_FROM_GY", position: "ATK" }];
+    }
+
+    // Armadilhas reativas a ataque (Força Espelho, Cilindro Mágico, Armadura Sakuretsu)
+    if (d.includes("declarar um ataque") || d.includes("declares an attack") || d.includes("monstro atacante") || d.includes("attacking monster")) {
+      if ((d.includes("cause dano") || d.includes("inflict damage")) && (d.includes("igual ao atk") || d.includes("equal to its atk"))) {
+        return [{ trigger: "ON_ATTACK_DECLARED", speed: 2, targetType: "NONE", action: "MAGIC_CYLINDER" }];
+      }
+      if (d.includes("todos os monstros em posição de ataque") || d.includes("all attack position monsters")) {
+        return [{ trigger: "ON_ATTACK_DECLARED", speed: 2, targetType: "NONE", action: "DESTROY_OPPONENT_ATK_MONSTERS" }];
+      }
+      return [{ trigger: "ON_ATTACK_DECLARED", speed: 2, targetType: "NONE", action: "DESTROY_ATTACKING_MONSTER" }];
+    }
+
+    // Armadilhas reativas a invocação (Tributo Torrencial, Buraco Armadilha sem Fundo)
+    if (d.includes("invocado") || d.includes("summoned")) {
+      if (d.includes("destrua todos os monstros no campo") || d.includes("destroy all monsters on the field")) {
+        return [{ trigger: "ON_ANY_SUMMON", speed: 2, targetType: "NONE", action: "DESTROY_ALL_MONSTERS" }];
+      }
+      if (d.includes("bana") || d.includes("banish")) {
+        return [{ trigger: "ON_ANY_SUMMON", speed: 2, targetType: "NONE", action: "BANISH_SUMMONED_MONSTER" }];
+      }
+      return [{ trigger: "ON_ANY_SUMMON", speed: 2, targetType: "NONE", action: "DESTROY_SUMMONED_MONSTER" }];
+    }
+
+    // Armadilhas ativáveis livremente (Tufão, Jarra da Ganância, Renascimento, etc.)
+    if ((d.includes("destrua") || d.includes("destroy")) && (d.includes("magia") || d.includes("armadilha") || d.includes("spell") || d.includes("trap"))) {
+      return [{ trigger: "ACTIVATE", speed: 2, targetType: "FIELD_ST", action: "DESTROY_TARGET_ST" }];
+    }
+    if (d.includes("destrua") || d.includes("destroy")) {
+      return [{ trigger: "ACTIVATE", speed: 2, targetType: "ANY_MONSTER", action: "DESTROY_TARGET_MONSTER" }];
+    }
+    if (d.includes("compre") || d.includes("draw")) {
+      const qty = _extrairNumero(d, [/compre\s*(\d+)/i, /draw\s*(\d+)/i], 1);
+      return [{ trigger: "ACTIVATE", speed: 2, targetType: "NONE", action: "DRAW", value: Math.min(qty, 2) }];
+    }
+    if ((d.includes("cause") || d.includes("inflict")) && (d.includes("dano") || d.includes("damage"))) {
+      const dmg = _extrairNumero(d, [/(\d{3,4})\s*de\s*dano/i, /inflict\s*(\d{3,4})/i], 1000);
+      return [{ trigger: "ACTIVATE", speed: 2, targetType: "NONE", action: "BURN_OPPONENT_LP", value: dmg }];
+    }
+
+    return [{ trigger: "ACTIVATE", speed: 2, targetType: "FACEUP_MONSTER", action: "TEMP_ATK_MOD", value: -600 }];
+  }
+
+  // 3. MONSTROS DE EFEITO / FLIP / SINCRO / XYZ / LINK
+  if (type === "MONSTER" && subtype !== "NORMAL") {
+    // Efeitos de Virar (FLIP - ex: Comedor de Homens)
+    if (d.startsWith("vire:") || d.startsWith("flip:")) {
+      if (d.includes("destrua") || d.includes("destroy")) {
+        return [{ trigger: "ON_FLIP", speed: 1, targetType: "NONE", action: "DESTROY_STRONGEST_ENEMY" }];
+      }
+      if (d.includes("compre") || d.includes("draw")) {
+        return [{ trigger: "ON_FLIP", speed: 1, targetType: "NONE", action: "DRAW", value: 1 }];
+      }
+    }
+
+    // Efeitos Rápidos (Quick Effect - Spell Speed 2)
+    if (d.includes("efeito rápido") || d.includes("quick effect")) {
+      if (d.includes("negue") || d.includes("negate")) {
+        return [{ trigger: "ON_CHAIN_LINK", speed: 2, targetType: "LAST_CHAIN_LINK", action: "NEGATE_EFFECT_ONLY" }];
+      }
+      if (d.includes("destrua") || d.includes("destroy")) {
+        return [{ trigger: "QUICK_FIELD", speed: 2, targetType: "ANY_MONSTER", action: "DESTROY_TARGET_MONSTER" }];
+      }
+    }
+
+    // Gatilho ao ser Invocado
+    if (d.includes("quando este card for invocado") || d.includes("se este card for invocado") || d.includes("when this card is summoned") || d.includes("if this card is summoned")) {
+      if ((d.includes("adicione") || d.includes("add")) && (d.includes("deck") || d.includes("mão"))) {
+        return [{ trigger: "ON_NORMAL_SUMMON", speed: 1, targetType: "DECK_CARD", action: "SEARCH_DECK_TO_HAND" }];
+      }
+      if ((d.includes("cemitério") || d.includes("graveyard")) && (d.includes("invocação-especial") || d.includes("special summon"))) {
+        return [{ trigger: "ON_NORMAL_SUMMON", speed: 1, targetType: "OWN_GY_MONSTER", action: "SPECIAL_SUMMON_FROM_GY", position: "DEF" }];
+      }
+      if (d.includes("destrua") || d.includes("destroy")) {
+        return [{ trigger: "ON_NORMAL_SUMMON", speed: 1, targetType: "ANY_MONSTER", action: "DESTROY_TARGET_MONSTER" }];
+      }
+      if (d.includes("compre") || d.includes("draw")) {
+        return [{ trigger: "ON_NORMAL_SUMMON", speed: 1, targetType: "NONE", action: "DRAW", value: 1 }];
+      }
+    }
+
+    // Gatilho ao ser Destruído / Enviado ao Cemitério (ex: Bruxa da Floresta Negra, Sangan)
+    if (d.includes("enviado para o cemitério") || d.includes("sent to the graveyard") || d.includes("destruído em batalha") || d.includes("destroyed by battle")) {
+      if (d.includes("adicione") || d.includes("add")) {
+        return [{ trigger: "ON_SENT_TO_GY", speed: 1, targetType: "NONE", action: "AUTO_SEARCH_MONSTER" }];
+      }
+    }
+
+    // Efeitos de Ignição (Uma vez por turno / Once per turn)
+    if (d.includes("uma vez por turno") || d.includes("once per turn")) {
+      const detach = d.includes("desassocie") || d.includes("detach");
+      if (d.includes("destrua") || d.includes("destroy")) {
+        return [{ trigger: "IGNITION", speed: 1, cost: detach ? "DETACH_XYZ" : null, targetType: "ANY_MONSTER", action: "DESTROY_TARGET_MONSTER" }];
+      }
+      if (d.includes("compre") || d.includes("draw")) {
+        return [{ trigger: "IGNITION", speed: 1, cost: detach ? "DETACH_XYZ" : null, targetType: "NONE", action: "DRAW", value: 1 }];
+      }
+      if ((d.includes("cause") || d.includes("inflict")) && (d.includes("dano") || d.includes("damage"))) {
+        const dmg = _extrairNumero(d, [/(\d{3,4})\s*de\s*dano/i, /inflict\s*(\d{3,4})/i], 600);
+        return [{ trigger: "IGNITION", speed: 1, cost: detach ? "DETACH_XYZ" : null, targetType: "NONE", action: "BURN_OPPONENT_LP", value: dmg }];
+      }
+      if (d.includes("ganhe") || d.includes("gain")) {
+        return [{ trigger: "IGNITION", speed: 1, cost: detach ? "DETACH_XYZ" : null, targetType: "NONE", action: "GAIN_LP", value: 800 }];
+      }
+    }
+  }
+
+  return [];
+}
+
+// =========================================================
+// CACHE INDEXEDDB DO CATÁLOGO COMPLETO (+13.000 CARTAS)
 // =========================================================
 const YGO_CACHE_DB = "ygo_tag_force_catalog_db";
 const YGO_CACHE_STORE = "cards_store";
@@ -114,103 +365,25 @@ async function _salvarCacheCatalogo(lista) {
 }
 
 function _traduzirAtributo(attr) {
-  const map = {
-    LIGHT: "LUZ",
-    DARK: "TREVAS",
-    WATER: "ÁGUA",
-    FIRE: "FOGO",
-    EARTH: "TERRA",
-    WIND: "VENTO",
-    DIVINE: "DIVINO"
-  };
+  const map = { LIGHT: "LUZ", DARK: "TREVAS", WATER: "ÁGUA", FIRE: "FOGO", EARTH: "TERRA", WIND: "VENTO", DIVINE: "DIVINO" };
   return map[attr] || attr || "LUZ";
 }
 
 function _traduzirRaca(race) {
   const map = {
-    Dragon: "Dragão",
-    Spellcaster: "Mago",
-    Warrior: "Guerreiro",
-    Fiend: "Demônio",
-    Machine: "Máquina",
-    Rock: "Rocha",
-    Fairy: "Fada",
-    Fish: "Peixe",
-    Thunder: "Trovão",
-    "Beast-Warrior": "Besta-Guerreira",
-    Beast: "Besta",
-    "Winged Beast": "Besta Alada",
-    Zombie: "Zumbi",
-    Dinosaur: "Dinossauro",
-    Cyberse: "Ciberso",
-    Aqua: "Aqua",
-    Pyro: "Piro",
-    "Sea Serpent": "Serpente Marinha",
-    Insect: "Inseto",
-    Plant: "Planta",
-    Reptile: "Réptil",
-    Psychic: "Psíquico",
-    Wyrm: "Wyrm",
-    "Divine-Beast": "Besta Divina"
+    Dragon: "Dragão", Spellcaster: "Mago", Warrior: "Guerreiro", Fiend: "Demônio",
+    Machine: "Máquina", Rock: "Rocha", Fairy: "Fada", Fish: "Peixe", Thunder: "Trovão",
+    "Beast-Warrior": "Besta-Guerreira", Beast: "Besta", "Winged Beast": "Besta Alada",
+    Zombie: "Zumbi", Dinosaur: "Dinossauro", Cyberse: "Ciberso", Aqua: "Aqua",
+    Pyro: "Piro", "Sea Serpent": "Serpente Marinha", Insect: "Inseto", Plant: "Planta",
+    Reptile: "Réptil", Psychic: "Psíquico", Wyrm: "Wyrm", "Divine-Beast": "Besta Divina"
   };
   return map[race] || race || "Normal";
-}
-
-function _inferirEfeitosReais(type, subtype, desc) {
-  const d = (desc || "").toLowerCase();
-
-  if (type === "SPELL") {
-    if (subtype === "FIELD") {
-      return [{ trigger: "ACTIVATE", speed: 1, action: "ACTIVATE_FIELD_SPELL" }];
-    }
-    if (d.includes("destrua todos os monstros no campo") || d.includes("destroy all monsters on the field")) {
-      return [{ trigger: "ACTIVATE", speed: 1, targetType: "NONE", action: "DESTROY_ALL_MONSTERS" }];
-    }
-    if (d.includes("destrua todos os monstros que seu oponente") || d.includes("destroy all monsters your opponent")) {
-      return [{ trigger: "ACTIVATE", speed: 1, targetType: "NONE", action: "DESTROY_OPPONENT_MONSTERS" }];
-    }
-    if ((d.includes("destrua") || d.includes("destroy")) && (d.includes("magia") || d.includes("armadilha") || d.includes("spell") || d.includes("trap"))) {
-      return [{ trigger: "ACTIVATE", speed: subtype === "QUICK_PLAY" ? 2 : 1, targetType: "FIELD_ST", action: "DESTROY_TARGET_ST" }];
-    }
-    if ((d.includes("cemitério") || d.includes("graveyard")) && (d.includes("invocação-especial") || d.includes("special summon"))) {
-      return [{ trigger: "ACTIVATE", speed: 1, targetType: "ANY_GY_MONSTER", action: "SPECIAL_SUMMON_FROM_GY", position: "ATK" }];
-    }
-    if (d.includes("invocação-fusão") || d.includes("fusion summon")) {
-      return [{ trigger: "ACTIVATE", speed: 1, targetType: "FUSION_EXTRA", action: "PERFORM_FUSION" }];
-    }
-    if (d.includes("invocação-ritual") || d.includes("ritual summon")) {
-      return [{ trigger: "ACTIVATE", speed: 1, targetType: "NONE", action: "PERFORM_RITUAL" }];
-    }
-    if (d.includes("compre 2") || d.includes("draw 2")) {
-      return [{ trigger: "ACTIVATE", speed: 1, targetType: "NONE", action: "DRAW", value: 2 }];
-    }
-    if (d.includes("compre 1") || d.includes("draw 1")) {
-      return [{ trigger: "ACTIVATE", speed: 1, targetType: "NONE", action: "DRAW", value: 1 }];
-    }
-    if ((d.includes("ganhe") && d.includes("pv")) || (d.includes("gain") && d.includes("lp"))) {
-      return [{ trigger: "ACTIVATE", speed: 1, targetType: "NONE", action: "GAIN_LP", value: 1000 }];
-    }
-    return [{ trigger: "ACTIVATE", speed: subtype === "QUICK_PLAY" ? 2 : 1, targetType: "NONE", action: "CUSTOM_TEXT_NOTICE" }];
-  }
-
-  if (type === "TRAP") {
-    if ((d.includes("declarar um ataque") || d.includes("declares an attack")) && (d.includes("destrua") || d.includes("destroy"))) {
-      return [{ trigger: "ON_ATTACK_DECLARED", speed: 2, targetType: "NONE", action: "DESTROY_OPPONENT_ATK_MONSTERS" }];
-    }
-    if (subtype === "COUNTER" && (d.includes("negue") || d.includes("negate"))) {
-      return [{ trigger: "ON_CHAIN_LINK", speed: 3, cost: "HALF_LP", targetType: "LAST_CHAIN_LINK", action: "NEGATE_AND_DESTROY" }];
-    }
-    return [{ trigger: "ACTIVATE", speed: subtype === "COUNTER" ? 3 : 2, targetType: "NONE", action: "CUSTOM_TEXT_NOTICE" }];
-  }
-
-  return [];
 }
 
 function _converterCartaYGOPRODeck(apiCard) {
   const rawType = (apiCard.type || "").toUpperCase();
   const rawRace = apiCard.race || "";
-
-  // Ignora Tokens e Skill Cards
   if (rawType.includes("TOKEN") || rawType.includes("SKILL")) return null;
 
   let type = "MONSTER";
@@ -222,10 +395,8 @@ function _converterCartaYGOPRODeck(apiCard) {
     type = "SPELL";
     attribute = "MAGIA";
     if (rawRace === "Quick-Play") subtype = "QUICK_PLAY";
-    else if (rawRace === "Field") {
-      subtype = "FIELD";
-      fieldTheme = "field-theme-mountain";
-    } else if (rawRace === "Continuous") subtype = "CONTINUOUS";
+    else if (rawRace === "Field") { subtype = "FIELD"; fieldTheme = "field-theme-mountain"; }
+    else if (rawRace === "Continuous") subtype = "CONTINUOUS";
     else if (rawRace === "Equip") subtype = "EQUIP";
     else if (rawRace === "Ritual") subtype = "RITUAL";
     else subtype = "NORMAL";
@@ -244,7 +415,7 @@ function _converterCartaYGOPRODeck(apiCard) {
     else if (rawType.includes("RITUAL")) subtype = "RITUAL";
     else if (rawType.includes("PENDULUM")) subtype = "PENDULUM";
     else if (rawType.includes("TUNER")) subtype = "TUNER";
-    else if (rawType.includes("EFFECT")) subtype = "EFFECT";
+    else if (rawType.includes("EFFECT") || rawType.includes("FLIP")) subtype = "EFFECT";
     else subtype = "NORMAL";
   }
 
@@ -272,7 +443,7 @@ function _converterCartaYGOPRODeck(apiCard) {
     desc: apiCard.desc || "",
     imageCropped: imgObj.image_url_cropped || null,
     imageFull: imgObj.image_url || null,
-    effects: _inferirEfeitosReais(type, subtype, apiCard.desc)
+    effects: _inferirEfeitosReais(type, subtype, apiCard.desc, apiCard.name)
   };
 }
 
@@ -286,7 +457,6 @@ function _registrarListaNoBanco(listaApi) {
     }
   });
 
-  // Atualiza também as imagens e nomes em português das cartas base da Campanha
   Object.values(CARDS_DB).forEach(card => {
     if (!card.id.startsWith("YGO_")) {
       const apiCard = mapPorKonamiId[card.konamiId];
@@ -301,23 +471,17 @@ function _registrarListaNoBanco(listaApi) {
 
 async function carregarImagensOficiais() {
   try {
-    // 1. Tenta carregar do IndexedDB instantaneamente
     const cached = await _lerCacheCatalogo();
     if (cached && cached.length > 1000) {
       _registrarListaNoBanco(cached);
-      console.log(`Catálogo completo carregado do cache: ${Object.keys(CARDS_DB).length} cards.`);
       return;
     }
 
-    // 2. Baixa o catálogo oficial completo em português
     let resp = await fetch("https://db.ygoprodeck.com/api/v7/cardinfo.php?language=pt");
-    if (!resp.ok) {
-      resp = await fetch("https://db.ygoprodeck.com/api/v7/cardinfo.php");
-    }
+    if (!resp.ok) resp = await fetch("https://db.ygoprodeck.com/api/v7/cardinfo.php");
     const json = await resp.json();
     if (!json.data) return;
 
-    // Salva versão enxuta no IndexedDB para aberturas instantâneas nas próximas vezes
     const compactList = json.data.map(c => ({
       id: c.id,
       name: c.name,
@@ -339,7 +503,6 @@ async function carregarImagensOficiais() {
 
     _registrarListaNoBanco(compactList);
     _salvarCacheCatalogo(compactList);
-    console.log(`Catálogo oficial sincronizado: ${Object.keys(CARDS_DB).length} cards disponíveis!`);
   } catch (err) {
     console.warn("Modo offline: usando catálogo local base.", err);
   }

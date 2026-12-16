@@ -96,7 +96,6 @@ const DuelEngine = {
     return fieldOwner.monsterZones.filter(m => m !== null);
   },
 
-  // Verifica vitória automática por ter as 5 partes de Exodia na mão
   verificarExodia() {
     if (this.duelOver) return;
     const exodiaParts = [33396948, 7902349, 70903634, 44519536, 8124921];
@@ -110,12 +109,10 @@ const DuelEngine = {
     });
   },
 
-  // Calcula ATK e DEF considerando Magias de Campo, Equipamentos, Contínuas e Efeitos
   getEffectiveStats(monster) {
     let atk = monster.atk + (monster.tempAtkMod || 0);
     let def = monster.def;
 
-    // 1. Bônus de Magia de Campo
     const activeField = this.players[0]?.fieldZone || this.players[1]?.fieldZone;
     if (activeField) {
       if (activeField.id === "FIELD_MOUNTAIN" && ["Dragão", "Besta Alada", "Trovão"].includes(monster.race)) {
@@ -132,7 +129,6 @@ const DuelEngine = {
       }
     }
 
-    // 2. Bônus de Cartas de Equipamento vinculadas a este monstro
     this.players.forEach(pl => {
       pl.stZones.forEach(st => {
         if (st && !st.faceDown && st.equippedToUid === monster.uid) {
@@ -142,7 +138,6 @@ const DuelEngine = {
       });
     });
 
-    // 3. Efeitos Contínuos próprios (ex: Pequena Maga Negra / Decodificador Transmissor)
     if (!monster.negatedEffects && !monster.faceDown) {
       if (monster.id === "MON_DARK_MAGICIAN_GIRL") {
         const gyMagicians = [...this.players[0].graveyard, ...this.players[1].graveyard]
@@ -182,20 +177,28 @@ const DuelEngine = {
     const p = this.players[playerId];
     const card = p.hand[handIdx];
     const check = RuleEngine.canNormalSummon(playerId, card);
-    if (!check.ok) return { ok: false, msg: check.reason };
+    if (!check.ok) {
+      if (onComplete) onComplete();
+      return { ok: false, msg: check.reason };
+    }
 
     if (tributeSlots.length !== check.requiredTributes) {
+      if (onComplete) onComplete();
       return { ok: false, msg: `Selecione exatamente ${check.requiredTributes} tributo(s).` };
     }
 
     const fieldOwner = this.players[this.getTeamLeader(playerId)];
     for (const s of tributeSlots) {
       const tribMon = fieldOwner.monsterZones[s];
-      if (!tribMon) return { ok: false, msg: "Tributo inválido." };
+      if (!tribMon) {
+        if (onComplete) onComplete();
+        return { ok: false, msg: "Tributo inválido." };
+      }
       CardMovement.move(tribMon, "GY", { reason: "TRIBUTE" });
     }
 
     if (fieldOwner.monsterZones[targetSlot] !== null) {
+      if (onComplete) onComplete();
       return { ok: false, msg: "Zona de Monstros ocupada!" };
     }
 
@@ -217,15 +220,13 @@ const DuelEngine = {
       : `${p.name} invocou ${card.name} em Posição de Ataque!`;
     DuelLogger.log(summonMsg);
 
-    // Dispara efeito de Invocação Normal (se virado para cima)
-    if (!isSet && card.effects.length > 0) {
+    if (!isSet && card.effects?.length > 0) {
       const trig = card.effects.find(e => e.trigger === "ON_NORMAL_SUMMON");
       if (trig) {
         ChainManager.addLink(playerId, card, trig, targetForEffect);
       }
     }
 
-    // Abre Janela de Corrente para resposta à Invocação (ex: Tributo Torrencial / Buraco Armadilha sem Fundo)
     ChainManager.runChainWindow(playerId, "SUMMON_OCCURRED", () => {
       if (typeof UI !== "undefined") UI.renderizar();
       if (onComplete) onComplete();
@@ -268,7 +269,6 @@ const DuelEngine = {
     return { ok: true, msg };
   },
 
-  // Ativa Efeito de Ignição de um monstro virado para cima no campo ou Magia Contínua
   activateFieldIgnition(playerId, card) {
     if (this.currentPlayer !== playerId || !["M1", "M2"].includes(this.currentPhase)) {
       return { ok: false, msg: "Efeitos de Ignição só podem ser ativados na sua Main Phase." };
@@ -329,11 +329,13 @@ const DuelEngine = {
 
   activateOrSetST(playerId, card, target = null, onResolved = null) {
     const check = RuleEngine.canActivateSpellOrTrap(playerId, card, card.zone);
-    if (!check.ok) return { ok: false, msg: check.reason };
+    if (!check.ok) {
+      if (onResolved) onResolved([]);
+      return { ok: false, msg: check.reason };
+    }
 
     const fieldLeader = this.getTeamLeader(playerId);
 
-    // 1. Magia de Campo
     if (card.type === "SPELL" && card.subtype === "FIELD") {
       this.players.forEach(pl => {
         if (pl.fieldZone) {
@@ -345,31 +347,32 @@ const DuelEngine = {
       ZoneManager.removeFromCurrentZone(card);
       card.zone = "FIELD_ZONE";
       card.controller = fieldLeader;
-      card.fieldAtkBoost = card.effects[0]?.atkBoost || 0;
+      card.fieldAtkBoost = card.effects?.[0]?.atkBoost || 0;
       ownerPlayer.fieldZone = card;
 
       const msg = `MAGIA DE CAMPO ATIVADA: ${card.name}! O ambiente da arena mudou!`;
       DuelLogger.log(msg);
-      if (onResolved) onResolved();
+      if (onResolved) onResolved([msg]);
       return { ok: true, isFieldSpell: true, theme: card.fieldTheme, msg };
     }
 
-    // 2. Baixar Armadilha (Set)
     if (card.type === "TRAP" && card.zone === "HAND") {
       const moved = CardMovement.move(card, "ST_ZONE", {
         controller: fieldLeader,
         faceDown: true,
         reason: "SET_TRAP"
       });
-      if (!moved) return { ok: false, msg: "Zona de Magias/Armadilhas cheia." };
+      if (!moved) {
+        if (onResolved) onResolved([]);
+        return { ok: false, msg: "Zona de Magias/Armadilhas cheia." };
+      }
       const msg = `${this.players[playerId].name} baixou um card na Zona de Magias/Armadilhas.`;
       DuelLogger.log(msg);
-      if (onResolved) onResolved();
+      if (onResolved) onResolved([msg]);
       return { ok: true, msg };
     }
 
-    // 3. Ativar Magia ou Armadilha na Corrente!
-    const eff = card.effects[0] || { trigger: "ACTIVATE", speed: card.subtype === "QUICK_PLAY" ? 2 : 1, action: "TEMP_ATK_MOD", value: 500 };
+    const eff = card.effects?.[0] || { trigger: "ACTIVATE", speed: card.subtype === "QUICK_PLAY" ? 2 : 1, action: "TEMP_ATK_MOD", value: 500 };
     ChainManager.addLink(playerId, card, eff, target);
 
     ChainManager.runChainWindow(playerId, "CHAIN_LINK", (logs) => {
@@ -382,7 +385,10 @@ const DuelEngine = {
 
   declareAttack(attackerId, atkSlot, defSlot, onComplete = null) {
     const check = RuleEngine.canDeclareAttack(attackerId, atkSlot);
-    if (!check.ok) return { ok: false, msg: check.reason };
+    if (!check.ok) {
+      if (onComplete) onComplete();
+      return { ok: false, msg: check.reason };
+    }
 
     const atkField = this.players[this.getTeamLeader(attackerId)];
     const enemyLeaderId = 1 - this.getTeamLeader(attackerId);
@@ -393,17 +399,9 @@ const DuelEngine = {
     this.preventNextBattleDamage = false;
     DuelLogger.log(`⚔️ ${atkMon.name} declarou ataque!`);
 
-    // Battle Step: Abre Janela de Corrente para Armadilhas de Ataque / Magias Rápidas / Kuriboh!
-    const battleLink = {
-      linkNumber: 0,
-      playerId: attackerId,
-      card: atkMon,
-      isAttackDeclaration: true
-    };
     this._currentAttackContext = { attackerId, atkMon, atkSlot, defSlot };
 
     ChainManager.runChainWindow(attackerId, "ATTACK_DECLARED", () => {
-      // Verifica se o atacante ainda está no campo e em Ataque após resolver a corrente!
       if (!atkField.monsterZones[atkSlot] || atkMon.zone !== "MONSTER_ZONE" || atkMon.position !== "ATK" || this.duelOver) {
         DuelLogger.log(`O ataque de ${atkMon.name} foi interrompido!`);
         if (typeof UI !== "undefined") UI.renderizar();
@@ -414,7 +412,6 @@ const DuelEngine = {
       const atkVal = this.getEffectiveStats(atkMon).atk;
       const hasEnemyMonsters = defField.monsterZones.some(m => m !== null);
 
-      // Ataque Direto
       if (!hasEnemyMonsters) {
         if (!this.preventNextBattleDamage) {
           this.changeLP(enemyLeaderId, -atkVal, "BATTLE");
@@ -427,7 +424,6 @@ const DuelEngine = {
         return;
       }
 
-      // Battle Replay: Se o alvo original sumiu do slot, redireciona para o primeiro monstro disponível
       let targetSlot = defSlot;
       if (!defField.monsterZones[targetSlot]) {
         targetSlot = defField.monsterZones.findIndex(m => m !== null);
@@ -440,19 +436,15 @@ const DuelEngine = {
         return;
       }
 
-      // Damage Step: Vira monstro em Defesa para cima e dispara Flip Effect
-      let triggeredFlip = false;
       if (defMon.faceDown) {
         defMon.faceDown = false;
         DuelLogger.log(`${defMon.name} foi revelado no Damage Step!`);
         const flipEff = defMon.effects?.find(e => e.trigger === "ON_FLIP");
         if (flipEff && !defMon.negatedEffects) {
-          triggeredFlip = true;
           this.executeEffect(enemyLeaderId, defMon, flipEff);
         }
       }
 
-      // Se o efeito Flip destruiu o atacante, encerra o cálculo
       if (!atkField.monsterZones[atkSlot] || atkMon.zone !== "MONSTER_ZONE") {
         if (typeof UI !== "undefined") UI.renderizar();
         if (onComplete) onComplete();
@@ -916,7 +908,6 @@ const DuelEngine = {
     activeP.normalSummonUsed = false;
     activeP.pendulumSummonUsed = false;
 
-    // Reseta bloqueios temporários e estados por turno
     this.players.forEach(pl => {
       pl.stZones.forEach(st => {
         if (st && st.blocksAttacks && st.owner === this.currentPlayer) {

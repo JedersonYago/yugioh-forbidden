@@ -97,9 +97,6 @@ const UI = {
     this.atualizarMenuPrincipal();
   },
 
-  // =========================================================
-  // HUD DE CORRENTE (CHAIN LINKS) E JANELA DE RESPOSTA INTERATIVA
-  // =========================================================
   atualizarVisualCorrente(chainStack) {
     const hud = document.getElementById("chain-stack-hud");
     const list = document.getElementById("chain-links-visual");
@@ -309,10 +306,13 @@ const UI = {
   },
 
   registrarLog(mensagem) {
+    if (!mensagem) return;
     const logBanner = document.getElementById("duel-log");
     if (logBanner) logBanner.innerText = mensagem;
-    this.historyLogs.unshift(mensagem);
-    if (this.historyLogs.length > 30) this.historyLogs.pop();
+    if (this.historyLogs[0] !== mensagem) {
+      this.historyLogs.unshift(mensagem);
+      if (this.historyLogs.length > 30) this.historyLogs.pop();
+    }
 
     const histEl = document.getElementById("battle-history");
     if (histEl) {
@@ -517,7 +517,6 @@ const UI = {
     this.resetarSelecoes();
 
     const p0 = DuelEngine.players[0];
-    // Regra Oficial: Limite de 6 cards na mão ao final do turno (End Phase)
     if (p0.hand.length > 6) {
       this.abrirVisualizadorZona(`END PHASE: DESCARTE 1 CARD (MÃO: ${p0.hand.length}/6)`, p0.hand, (cardToDiscard) => {
         CardMovement.move(cardToDiscard, "GY", { reason: "HAND_LIMIT" });
@@ -538,7 +537,7 @@ const UI = {
         DuelAI.executarTurnoIA(atual.id, (logIA) => {
           this.registrarLog(logIA);
           this.renderizar();
-          setTimeout(avancarTurnosIA, 950);
+          setTimeout(avancarTurnosIA, 850);
         });
       } else if (!DuelEngine.duelOver) {
         this.renderizar();
@@ -689,7 +688,6 @@ const UI = {
           crown.innerText = m.position === "ATK" ? `ATK ${effStats.atk}${xyzTag}` : `DEF ${effStats.def}${xyzTag}`;
           slot.appendChild(crown);
 
-          // Indica se o monstro está equipado com alguma Magia de Equipamento
           const isEquipped = DuelEngine.players.some(pl => pl.stZones.some(st => st && st.equippedToUid === m.uid));
           if (isEquipped) {
             const eqTag = document.createElement("div");
@@ -713,7 +711,6 @@ const UI = {
       slot.className = "slot";
       if (st) {
         if (!st.faceDown) {
-          // Magias/Armadilhas Contínuas, Equipamento ou Escala Pêndulo ficam visíveis viradas para cima!
           const faceUpCard = this.criarElementoCarta(st, false);
           slot.appendChild(faceUpCard);
         } else {
@@ -874,7 +871,6 @@ const UI = {
     if (!this.pendingMode) {
       const m = DuelEngine.players[0].monsterZones[slotIdx];
       if (m) {
-        // Se o monstro virado para cima tem Efeito de Ignição / Xyz disponível e ainda não usou no turno
         if (!m.faceDown && !m.usedEffectThisTurn && ((m.subtype === "XYZ" && m.xyzMaterials?.length > 0) || m.effects?.some(e => e.trigger === "IGNITION"))) {
           const resIgn = DuelEngine.activateFieldIgnition(0, m);
           SoundFX.playSpellTrap();
@@ -884,7 +880,7 @@ const UI = {
         }
         const res = DuelEngine.changeBattlePosition(0, slotIdx);
         if (res.ok) SoundFX.playDraw();
-        this.registrarLog(res.msg);
+        else this.registrarLog(res.msg);
         this.renderizar();
       }
       return;
@@ -905,7 +901,7 @@ const UI = {
 
     const cardInvocada = DuelEngine.players[0].hand[this.selectedHandIdx];
     const eraTributo = this.requiredTributes > 0;
-    const eff = cardInvocada.effects[0];
+    const eff = cardInvocada.effects?.[0];
 
     if (this.pendingMode === "ATK" && eff && (eff.targetType === "GY_MONSTER_LV3_OR_LESS" || eff.targetType === "OWN_GY_MONSTER")) {
       const validTargets = DuelEngine.players[0].graveyard.filter(c =>
@@ -918,6 +914,7 @@ const UI = {
         this.abrirVisualizadorZona("ESCOLHA 1 MONSTRO NO SEU CEMITÉRIO", validTargets, (chosenGYCard) => {
           const res = DuelEngine.normalSummon(0, handIdx, slotIdx, mode, tribs, chosenGYCard);
           if (res.ok) SoundFX.playSummon(eraTributo);
+          else this.registrarLog(res.msg);
           this.resetarSelecoes();
           this.renderizar();
         });
@@ -930,9 +927,10 @@ const UI = {
     if (res.ok) {
       SoundFX.playSummon(eraTributo);
       if (eraTributo) this.dispararCinematica(`INVOCAÇÃO POR TRIBUTO: ${cardInvocada.name.toUpperCase()}!`);
+    } else {
+      this.registrarLog(res.msg);
     }
 
-    this.registrarLog(res.msg);
     this.resetarSelecoes();
     this.renderizar();
   },
@@ -971,9 +969,8 @@ const UI = {
       return;
     }
 
-    const eff = card.effects[0];
+    const eff = card.effects?.[0];
 
-    // Seleção de Alvo no Cemitério
     if (eff && (eff.targetType === "ANY_GY_MONSTER" || eff.targetType === "OWN_GY_MONSTER")) {
       const gyMonsters = eff.targetType === "OWN_GY_MONSTER"
         ? DuelEngine.players[0].graveyard.filter(c => c.type === "MONSTER")
@@ -988,7 +985,6 @@ const UI = {
       return;
     }
 
-    // Seleção de Magia/Armadilha no Campo
     if (eff && eff.targetType === "FIELD_ST") {
       const fieldSTs = [
         ...DuelEngine.players[1].stZones.filter(z => z !== null),
@@ -1003,7 +999,6 @@ const UI = {
       return;
     }
 
-    // Seleção de Monstro no Campo (Equipamento / Livro da Lua / Destruição de Alvo / Banimento)
     if (eff && (eff.targetType === "FACEUP_MONSTER" || eff.targetType === "ANY_MONSTER")) {
       const allMonsters = [
         ...DuelEngine.players[0].monsterZones.filter(m => m && (eff.targetType === "ANY_MONSTER" || !m.faceDown)),
@@ -1018,7 +1013,6 @@ const UI = {
       return;
     }
 
-    // Seleção de Carta no Deck (Buscadores)
     if (eff && eff.targetType === "DECK_CARD") {
       this.abrirVisualizadorZona("ESCOLHA 1 CARD DO SEU DECK PARA ADICIONAR À MÃO", DuelEngine.players[0].mainDeck, (chosenDeckCard) => {
         DuelEngine.activateOrSetST(0, card, chosenDeckCard);
@@ -1035,8 +1029,9 @@ const UI = {
       if (res.isFieldSpell) {
         this.dispararCinematica(`CAMPO ATIVADO: ${card.name.toUpperCase()}!`);
       }
+    } else {
+      this.registrarLog(res.msg);
     }
-    this.registrarLog(res.msg);
     this.resetarSelecoes();
     this.renderizar();
   },
@@ -1057,8 +1052,9 @@ const UI = {
           SoundFX.playSynchro();
           this.dispararCinematica(`${res.msg.toUpperCase()}`);
           ChainManager.runChainWindow(0, "SUMMON_OCCURRED", () => this.renderizar());
+        } else {
+          this.registrarLog(res.msg);
         }
-        this.registrarLog(res.msg);
         this.fecharExtraDeck();
         this.renderizar();
       };

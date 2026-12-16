@@ -25,7 +25,9 @@ const RuleEngine = {
 
   canActivateSpellOrTrap(playerId, card, fromZone = "HAND", contextEvent = "MAIN_PHASE") {
     if (DuelEngine.duelOver) return { ok: false, reason: "O duelo já terminou." };
+    if (!card) return { ok: false, reason: "Card inválido." };
     const fieldOwner = DuelEngine.players[DuelEngine.getTeamLeader(playerId)];
+    const eff = card.effects?.[0];
 
     if (card.type === "SPELL") {
       if (card.subtype === "FIELD") {
@@ -52,8 +54,6 @@ const RuleEngine = {
         return { ok: false, reason: "Zona de Magias/Armadilhas cheia." };
       }
 
-      // Validação de alvos obrigatórios
-      const eff = card.effects[0];
       if (eff) {
         if (eff.targetType === "ANY_GY_MONSTER" || eff.targetType === "OWN_GY_MONSTER") {
           const gyList = eff.targetType === "OWN_GY_MONSTER"
@@ -95,7 +95,6 @@ const RuleEngine = {
         if (card.setTurn === DuelEngine.turnCount) {
           return { ok: false, reason: "Armadilhas não podem ser ativadas no mesmo turno em que foram baixadas." };
         }
-        const eff = card.effects[0];
         if (eff) {
           if (eff.trigger === "ON_ATTACK_DECLARED" && contextEvent !== "ATTACK_DECLARED") {
             return { ok: false, reason: "Esta armadilha só pode ser ativada quando um ataque é declarado." };
@@ -126,7 +125,6 @@ const RuleEngine = {
     if (mon.position !== "ATK") return { ok: false, reason: "Monstros em Posição de Defesa não podem atacar." };
     if (mon.attacked) return { ok: false, reason: "Este monstro já atacou neste turno." };
 
-    // Verifica se há efeito contínuo bloqueando ataques (ex: Espadas da Luz Reveladora)
     const enemyField = DuelEngine.players[1 - DuelEngine.getTeamLeader(playerId)];
     const hasAttackLock = enemyField.stZones.some(st => st && !st.faceDown && st.blocksAttacks);
     if (hasAttackLock) {
@@ -136,21 +134,20 @@ const RuleEngine = {
     return { ok: true };
   },
 
-  // Retorna todas as cartas/efeitos válidos que um jogador pode encadear neste momento
   getLegalChainResponses(playerId, eventContext = "CHAIN_LINK") {
     if (DuelEngine.duelOver) return [];
     const p = DuelEngine.players[playerId];
+    if (!p) return [];
     const fieldLeader = DuelEngine.getTeamLeader(playerId);
     const fieldOwner = DuelEngine.players[fieldLeader];
     const topLink = ChainManager.stack[ChainManager.stack.length - 1];
     const minSpeed = topLink ? Math.max(2, topLink.speed) : 2;
     const responses = [];
 
-    // 1. Cartas baixadas na Zona S/T (Armadilhas ou Magias Rápidas baixadas em turnos anteriores)
     fieldOwner.stZones.forEach(st => {
       if (st && st.faceDown && st.setTurn < DuelEngine.turnCount) {
-        const eff = st.effects[0];
-        const speed = eff?.speed || (st.subtype === "COUNTER" ? 3 : 2);
+        const eff = st.effects?.[0] || { trigger: "ACTIVATE", speed: st.subtype === "COUNTER" ? 3 : 2, action: "TEMP_ATK_MOD", value: -500 };
+        const speed = eff.speed || (st.subtype === "COUNTER" ? 3 : 2);
         if (speed >= minSpeed) {
           const check = this.canActivateSpellOrTrap(playerId, st, "ST_ZONE", eventContext);
           if (check.ok) {
@@ -160,12 +157,11 @@ const RuleEngine = {
       }
     });
 
-    // 2. Magias Rápidas na mão (apenas durante o próprio turno do jogador)
     if (DuelEngine.currentPlayer === playerId) {
       p.hand.forEach(c => {
         if (c.type === "SPELL" && c.subtype === "QUICK_PLAY") {
-          const eff = c.effects[0];
-          const speed = eff?.speed || 2;
+          const eff = c.effects?.[0] || { trigger: "ACTIVATE", speed: 2, action: "TEMP_ATK_MOD", value: 500 };
+          const speed = eff.speed || 2;
           if (speed >= minSpeed) {
             const check = this.canActivateSpellOrTrap(playerId, c, "HAND", eventContext);
             if (check.ok) {
@@ -176,7 +172,6 @@ const RuleEngine = {
       });
     }
 
-    // 3. Monstros na mão com Efeito Rápido de descarte (ex: Kuriboh no ataque)
     p.hand.forEach(c => {
       if (c.type === "MONSTER" && c.effects?.length > 0) {
         const quickEff = c.effects.find(e => e.speed >= minSpeed && e.fromHand && e.trigger === "ON_ATTACK_DECLARED" && eventContext === "ATTACK_DECLARED");
@@ -190,15 +185,13 @@ const RuleEngine = {
   }
 };
 
-// =========================================================
-// GERENCIADOR INTERATIVO DE CORRENTES (CHAIN MANAGER - LIFO)
-// =========================================================
 const ChainManager = {
   stack: [],
   isResolving: false,
 
   addLink(playerId, card, effect, target = null) {
-    const speed = effect?.speed || 1;
+    const safeEffect = effect || { trigger: "ACTIVATE", speed: 1, action: "TEMP_ATK_MOD", value: 500 };
+    const speed = safeEffect.speed || 1;
     if (this.stack.length > 0) {
       const top = this.stack[this.stack.length - 1];
       if (speed < 2 || speed < top.speed) {
@@ -206,17 +199,15 @@ const ChainManager = {
       }
     }
 
-    // Paga custos imediatamente na ativação
-    if (effect?.cost === "HALF_LP") {
+    if (safeEffect.cost === "HALF_LP") {
       const leaderId = DuelEngine.getTeamLeader(playerId);
       const costAmount = Math.floor(DuelEngine.players[leaderId].lp / 2);
       DuelEngine.changeLP(leaderId, -costAmount, "COST");
       DuelLogger.log(`${DuelEngine.players[playerId].name} pagou ${costAmount} LP como custo de ${card.name}!`);
-    } else if (effect?.cost === "DISCARD_SELF") {
+    } else if (safeEffect.cost === "DISCARD_SELF") {
       CardMovement.move(card, "GY", { reason: "DISCARD_COST" });
     }
 
-    // Se a carta estava baixada no campo, vira para cima agora
     if (card.zone === "ST_ZONE") {
       card.faceDown = false;
     } else if (card.zone === "HAND" && (card.type === "SPELL" || card.type === "TRAP")) {
@@ -231,7 +222,7 @@ const ChainManager = {
       linkNumber: this.stack.length + 1,
       playerId,
       card,
-      effect,
+      effect: safeEffect,
       speed,
       target,
       negated: false
@@ -245,63 +236,65 @@ const ChainManager = {
     return { ok: true, link: linkObj };
   },
 
-  // Inicia o fluxo de prioridade entre Jogador e CPU até ambos passarem, e então resolve LIFO!
   runChainWindow(lastResponderId, eventContext, onFinished) {
-    const nextPlayerId = 1 - DuelEngine.getTeamLeader(lastResponderId);
-    const legalResponses = RuleEngine.getLegalChainResponses(nextPlayerId, eventContext);
+    try {
+      const nextPlayerId = 1 - DuelEngine.getTeamLeader(lastResponderId);
+      const legalResponses = RuleEngine.getLegalChainResponses(nextPlayerId, eventContext);
 
-    if (legalResponses.length === 0) {
-      // Verifica se o outro jogador ainda quer encadear algo após a última resposta
-      const otherResponses = RuleEngine.getLegalChainResponses(DuelEngine.getTeamLeader(lastResponderId), eventContext);
-      if (otherResponses.length === 0 || this.stack.length >= 4) {
-        const logs = this.resolveAll();
-        if (onFinished) onFinished(logs);
-        return;
-      }
-    }
-
-    // Caso 1: É a vez da CPU responder
-    if (!DuelEngine.players[nextPlayerId].isHuman) {
-      const chosen = DuelAI.escolherRespostaCorrente(nextPlayerId, legalResponses, this.stack);
-      if (chosen) {
-        const topLink = this.stack[this.stack.length - 1] || null;
-        this.addLink(nextPlayerId, chosen.card, chosen.effect, topLink);
-        if (typeof UI !== "undefined") {
-          SoundFX.playSpellTrap();
-          UI.dispararCinematica(`CORRENTE ELO ${this.stack.length}: ${chosen.card.name.toUpperCase()}!`);
-          UI.renderizar();
-        }
-        // Passa a prioridade de volta ao jogador humano para ver se quer encadear!
-        setTimeout(() => this.runChainWindow(nextPlayerId, eventContext, onFinished), 550);
-        return;
-      } else {
-        // CPU passou prioridade -> Resolve a corrente!
-        const logs = this.resolveAll();
-        if (onFinished) onFinished(logs);
-        return;
-      }
-    }
-
-    // Caso 2: É a vez do Jogador Humano responder!
-    if (DuelEngine.players[nextPlayerId].isHuman && legalResponses.length > 0 && typeof UI !== "undefined" && UI.perguntarRespostaCorrente) {
-      UI.perguntarRespostaCorrente(this.stack, legalResponses, (selectedResponse) => {
-        if (selectedResponse) {
-          const topLink = this.stack[this.stack.length - 1] || null;
-          this.addLink(nextPlayerId, selectedResponse.card, selectedResponse.effect, topLink);
-          SoundFX.playSpellTrap();
-          UI.renderizar();
-          setTimeout(() => this.runChainWindow(nextPlayerId, eventContext, onFinished), 400);
-        } else {
-          // Jogador escolheu "Não Encadear" -> Resolve a corrente!
+      if (legalResponses.length === 0) {
+        const otherResponses = RuleEngine.getLegalChainResponses(DuelEngine.getTeamLeader(lastResponderId), eventContext);
+        if (otherResponses.length === 0 || this.stack.length >= 4) {
           const logs = this.resolveAll();
           if (onFinished) onFinished(logs);
+          return;
         }
-      });
-      return;
-    }
+      }
 
-    const logs = this.resolveAll();
-    if (onFinished) onFinished(logs);
+      if (!DuelEngine.players[nextPlayerId].isHuman) {
+        const chosen = typeof DuelAI !== "undefined"
+          ? DuelAI.escolherRespostaCorrente(nextPlayerId, legalResponses, this.stack)
+          : null;
+
+        if (chosen) {
+          const topLink = this.stack[this.stack.length - 1] || null;
+          this.addLink(nextPlayerId, chosen.card, chosen.effect, topLink);
+          if (typeof UI !== "undefined") {
+            SoundFX.playSpellTrap();
+            UI.dispararCinematica(`CORRENTE ELO ${this.stack.length}: ${chosen.card.name.toUpperCase()}!`);
+            UI.renderizar();
+          }
+          setTimeout(() => this.runChainWindow(nextPlayerId, eventContext, onFinished), 500);
+          return;
+        } else {
+          const logs = this.resolveAll();
+          if (onFinished) onFinished(logs);
+          return;
+        }
+      }
+
+      if (DuelEngine.players[nextPlayerId].isHuman && legalResponses.length > 0 && typeof UI !== "undefined" && UI.perguntarRespostaCorrente) {
+        UI.perguntarRespostaCorrente(this.stack, legalResponses, (selectedResponse) => {
+          if (selectedResponse) {
+            const topLink = this.stack[this.stack.length - 1] || null;
+            this.addLink(nextPlayerId, selectedResponse.card, selectedResponse.effect, topLink);
+            SoundFX.playSpellTrap();
+            UI.renderizar();
+            setTimeout(() => this.runChainWindow(nextPlayerId, eventContext, onFinished), 380);
+          } else {
+            const logs = this.resolveAll();
+            if (onFinished) onFinished(logs);
+          }
+        });
+        return;
+      }
+
+      const logs = this.resolveAll();
+      if (onFinished) onFinished(logs);
+    } catch (err) {
+      console.error("Erro na janela de corrente:", err);
+      const logs = this.resolveAll();
+      if (onFinished) onFinished(logs);
+    }
   },
 
   resolveAll() {
@@ -309,24 +302,26 @@ const ChainManager = {
     this.isResolving = true;
     const logs = [];
 
-    // Resolução oficial LIFO: do maior Elo até o Elo 1
     while (this.stack.length > 0) {
       const link = this.stack.pop();
-      if (link.negated) {
-        const negMsg = `Elo ${link.linkNumber} (${link.card.name}) foi negado!`;
-        DuelLogger.log(negMsg);
-        logs.push(negMsg);
-      } else if (link.effect) {
-        const resMsg = DuelEngine.executeEffect(link.playerId, link.card, link.effect, link.target);
-        if (resMsg) {
-          DuelLogger.log(`Elo ${link.linkNumber} resolve: ${resMsg}`);
-          logs.push(resMsg);
+      try {
+        if (link.negated) {
+          const negMsg = `Elo ${link.linkNumber} (${link.card.name}) foi negado!`;
+          DuelLogger.log(negMsg);
+          logs.push(negMsg);
+        } else if (link.effect) {
+          const resMsg = DuelEngine.executeEffect(link.playerId, link.card, link.effect, link.target);
+          if (resMsg) {
+            DuelLogger.log(`Elo ${link.linkNumber} resolve: ${resMsg}`);
+            logs.push(resMsg);
+          }
         }
-      }
 
-      // Envia Magias/Armadilhas não-permanentes para o Cemitério após resolverem
-      if (link.card.zone === "ST_ZONE" && !["CONTINUOUS", "FIELD", "EQUIP"].includes(link.card.subtype)) {
-        CardMovement.move(link.card, "GY", { reason: "RESOLVE" });
+        if (link.card.zone === "ST_ZONE" && !["CONTINUOUS", "FIELD", "EQUIP"].includes(link.card.subtype)) {
+          CardMovement.move(link.card, "GY", { reason: "RESOLVE" });
+        }
+      } catch (e) {
+        console.error("Erro ao resolver elo da corrente:", e);
       }
     }
 

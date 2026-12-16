@@ -7,6 +7,7 @@ const ExtraDeckManager = {
     const fieldOwner = DuelEngine.players[DuelEngine.getTeamLeader(playerId)];
     const faceUpMonsters = fieldOwner.monsterZones.filter(m => m && !m.faceDown);
 
+    // 1. SINCRO: 1 Regulador + 1+ Não-Regulador com soma exata de níveis
     if (extraCard.subtype === "SYNCHRO") {
       const tuners = faceUpMonsters.filter(m => m.subtype === "TUNER");
       const nonTuners = faceUpMonsters.filter(m => m.subtype !== "TUNER");
@@ -20,30 +21,40 @@ const ExtraDeckManager = {
       return null;
     }
 
+    // 2. XYZ: 2 monstros virados para cima do mesmo Nível que o Rank do Xyz
     if (extraCard.subtype === "XYZ") {
-      const matching = faceUpMonsters.filter(m => m.level === extraCard.xyzRank && m.subtype !== "XYZ");
+      const rank = extraCard.xyzRank || extraCard.level;
+      const matching = faceUpMonsters.filter(m => m.level === rank && m.subtype !== "XYZ");
       if (matching.length >= (extraCard.xyzCount || 2)) {
         return { type: "XYZ", materials: matching.slice(0, extraCard.xyzCount || 2) };
       }
       return null;
     }
 
+    // 3. LINK: 2+ monstros virados para cima no campo
     if (extraCard.subtype === "LINK") {
-      if (faceUpMonsters.length >= (extraCard.linkMaterialsCount || 2)) {
-        return { type: "LINK", materials: faceUpMonsters.slice(0, extraCard.linkMaterialsCount || 2) };
+      const reqCount = extraCard.linkMaterialsCount || Math.min(extraCard.linkRating || 2, 3);
+      if (faceUpMonsters.length >= reqCount) {
+        return { type: "LINK", materials: faceUpMonsters.slice(0, reqCount) };
       }
       return null;
     }
 
-    if (extraCard.subtype === "FUSION" && extraCard.fusionMaterials) {
-      const available = [...p.hand, ...faceUpMonsters];
-      const used = [];
-      for (const reqId of extraCard.fusionMaterials) {
-        const found = available.find(c => c.id === reqId && !used.includes(c));
-        if (!found) return null;
-        used.push(found);
+    // 4. FUSÃO: Usa materiais específicos se cadastrados, ou 2 monstros da mão/campo para Fusões genéricas do catálogo
+    if (extraCard.subtype === "FUSION") {
+      const available = [...p.hand, ...faceUpMonsters].filter(c => c.type === "MONSTER");
+      if (extraCard.fusionMaterials && extraCard.fusionMaterials.length > 0) {
+        const used = [];
+        for (const reqId of extraCard.fusionMaterials) {
+          const found = available.find(c => c.id === reqId && !used.includes(c));
+          if (!found) return null;
+          used.push(found);
+        }
+        return { type: "FUSION", materials: used };
+      } else if (available.length >= 2) {
+        return { type: "FUSION", materials: available.slice(0, 2) };
       }
-      return { type: "FUSION", materials: used };
+      return null;
     }
 
     return null;
@@ -116,11 +127,11 @@ const ExtraDeckManager = {
     CardMovement.move(mat, "GY", { reason: "XYZ_DETACH" });
 
     const eff = xyzMonster.effects[0];
-    if (eff) {
-      xyzMonster.atk += (eff.value || 500);
-      DuelEngine.changeLP(DuelEngine.getTeamLeader(playerId), eff.value || 500, "EFFECT");
-    }
-    const msg = `${xyzMonster.name} desanexou ${mat.name} -> ganhou +500 ATK e +500 LP!`;
+    const boostVal = (eff && eff.value) ? eff.value : 500;
+    xyzMonster.atk += boostVal;
+    DuelEngine.changeLP(DuelEngine.getTeamLeader(playerId), boostVal, "EFFECT");
+
+    const msg = `${xyzMonster.name} desanexou ${mat.name} -> ganhou +${boostVal} ATK e +${boostVal} LP!`;
     DuelLogger.log(msg);
     return { ok: true, msg };
   },

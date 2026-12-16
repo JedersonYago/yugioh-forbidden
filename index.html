@@ -27,7 +27,7 @@
       <header class="ygo-menu-topbar">
         <div class="ygo-brand-tag">
           <span class="millennium-diamond">◆</span>
-          <span>DUEL DISK SYSTEM v6.0</span>
+          <span>DUEL DISK SYSTEM • FULL DATABASE</span>
         </div>
 
         <div class="ygo-profile-ribbon">
@@ -59,7 +59,7 @@
             </h1>
             <div class="ygo-save-pill">
               <span class="save-led"></span>
-              <span id="save-status">Verificando dados salvos...</span>
+              <span id="save-status">Carregando banco de dados oficial...</span>
             </div>
           </div>
 
@@ -108,8 +108,8 @@
           <button class="ygo-cmd-btn" onclick="UI.abrirTela('screen-deck-editor')">
             <div class="cmd-icon">🃏</div>
             <div class="cmd-text">
-              <span class="cmd-title">EDITOR DE DECKS</span>
-              <span class="cmd-desc">Monte seu Main Deck (40-60) e Extra Deck</span>
+              <span class="cmd-title">EDITOR DE DECKS (+13.000 CARDS)</span>
+              <span class="cmd-desc">Monte qualquer deck com o catálogo completo</span>
             </div>
             <span class="cmd-arrow">▶</span>
           </button>
@@ -168,7 +168,6 @@
       <div id="campaign-stages-list" class="campaign-stages-list"></div>
     </div>
 
-    <!-- MODAL DE DIÁLOGO PRÉ-DUELO -->
     <div id="campaign-dialogue-modal" class="modal hidden">
       <div class="campaign-dialogue-box">
         <div class="dlg-header">
@@ -419,7 +418,7 @@
       </div>
     </div>
 
-    <!-- TELA DE RESULTADO DO DUELO (COM DROP DA CAMPANHA) -->
+    <!-- TELA DE RESULTADO DO DUELO -->
     <div id="result-modal" class="modal hidden">
       <div class="result-card" id="result-card-box">
         <div class="result-subtitle" id="result-reason">PONTOS DE VIDA ZERADOS</div>
@@ -438,7 +437,7 @@
     </div>
   </section>
 
-  <!-- TELA 4: EDITOR DE DECKS -->
+  <!-- TELA 4: EDITOR DE DECKS COMPLETO (CATÁLOGO +13.000 CARTAS) -->
   <section id="screen-deck-editor" class="screen psp-editor-screen">
     <div class="editor-shell">
       <header class="editor-topbar">
@@ -446,8 +445,9 @@
           <span class="psp-tag">DECK RECIPE</span>
           <h2>LABORATÓRIO DE DECKS</h2>
         </div>
-        <div class="editor-status-msg" id="editor-status-msg">Clique no Baú à direita para adicionar ou no Deck para remover.</div>
+        <div class="editor-status-msg" id="editor-status-msg">Clique no catálogo à direita para adicionar ou no Deck para remover.</div>
         <div class="editor-top-actions">
+          <button class="btn-small" id="btn-toggle-sandbox" style="border-color:#ffd166; color:#ffd166;" onclick="DeckEditor.alternarModoLivre()">MODO: LIVRE (TODAS x3)</button>
           <button class="btn-small" onclick="DeckEditor.ordenarDeck()">ORDENAR</button>
           <button class="btn-small" onclick="DeckEditor.limparDeck()">LIMPAR</button>
           <button class="btn-primary" style="padding:7px 14px; font-size:12px;" onclick="DeckEditor.salvarDeck()">SALVAR DECK</button>
@@ -465,7 +465,7 @@
             <span class="psp-tag">TAG FORCE</span>
           </div>
           <div class="psp-effect-box" id="editor-inspector-desc" style="flex:1; height:auto;">
-            Inspecione qualquer card do seu Baú ou Baralho para ver requisitos de invocação e efeitos.
+            Inspecione qualquer card do catálogo completo ou do seu baralho para ver atributos e efeitos.
           </div>
         </aside>
 
@@ -489,12 +489,12 @@
 
         <div class="editor-trunk-col">
           <div class="section-bar">
-            <span>BAÚ DE CARTAS (TRUNK)</span>
+            <span>CATÁLOGO DE CARTAS</span>
             <span id="editor-trunk-total" style="color:#ffd166; font-size:11px;">0 CARDS</span>
           </div>
 
           <div class="trunk-controls">
-            <input type="text" id="trunk-search-input" class="trunk-search" placeholder="Buscar por nome ou efeito..." oninput="DeckEditor.render()">
+            <input type="text" id="trunk-search-input" class="trunk-search" placeholder="Buscar entre +13.000 cards (ex: Dragão, Mago, Olhos Azuis, Herói)..." oninput="DeckEditor.onBuscaChange()">
             <div class="trunk-filter-tabs">
               <button class="filter-tab active" data-filter="ALL" onclick="DeckEditor.setFiltro('ALL', this)">TODOS</button>
               <button class="filter-tab" data-filter="MONSTER" onclick="DeckEditor.setFiltro('MONSTER', this)">MONSTROS</button>
@@ -505,6 +505,13 @@
           </div>
 
           <div id="editor-trunk-grid" class="editor-card-grid trunk-grid"></div>
+
+          <!-- Paginação Rápida -->
+          <div class="trunk-pagination">
+            <button class="btn-small" id="btn-prev-page" onclick="DeckEditor.mudarPagina(-1)">◀ ANTERIOR</button>
+            <span id="trunk-page-info">Página 1 de 1</span>
+            <button class="btn-small" id="btn-next-page" onclick="DeckEditor.mudarPagina(1)">PRÓXIMA ▶</button>
+          </div>
         </div>
       </div>
     </div>
